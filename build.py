@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Static generator for Paycheck Per State."""
-import json, os, html, shutil
+import json, os, html, shutil, re
 from content import BLOGS, BLOG_FAQS, OT_SECTIONS, NT_SECTIONS
 ROOT=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(ROOT,'dist')
 SITE='https://paycheckperstate.com'; BRAND='Paycheck Per State'; DATE='December 17, 2026'
@@ -390,5 +390,16 @@ def build():
  open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
  sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>2026-12-17</lastmod></url>\n' for u in urls)+'</urlset>\n'
  open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
+ # Relative internal links, so the same build works at a domain root and
+ # under a project subpath such as github.io/paycheckperstate/.
+ for dirpath,_,files in os.walk(OUT):
+  for name in files:
+   if not name.endswith('.html'): continue
+   path=os.path.join(dirpath,name)
+   depth=len(os.path.relpath(dirpath,OUT).split(os.sep)) if dirpath!=OUT else 0
+   prefix='../'*depth if depth else './'
+   text=open(path).read()
+   text=re.sub(r'(href|src)="/(?!/)',r'\1="'+prefix,text)
+   open(path,'w').write(text)
  print('pages',len(urls)); [print(u) for u in urls]
 if __name__=='__main__': build()
