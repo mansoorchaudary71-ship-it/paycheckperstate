@@ -192,9 +192,40 @@ EXTRA_CSS = """
 @media(max-width:900px){.hero h1{font-size:52px;letter-spacing:-2px}}
 """
 EXTRA_CSS += """
-.hero,.hero-panel,.page-hero,.page-hero:before,.stub-back,.hero-card,
-.ten-sec,.mini-stub,.hero-field,.hero .btn,.hero-nav .contact{
-  border-radius:0!important}
+/* Full-bleed hero sections: hard corners on the section and its split panel
+   only. Cards, tabs, fields and buttons inside keep their rounded corners. */
+:root{--edge:max(0px,calc((100vw - 1240px)/2))}
+body.home .wrap{padding-top:0}
+.hero,.page-hero{width:100vw;max-width:none;
+  margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+  border-radius:0!important;box-shadow:none}
+.hero-panel,.page-hero:before{border-radius:0!important}
+.hero-nav{padding-left:calc(var(--edge) + 38px);padding-right:calc(var(--edge) + 38px)}
+.hero-copy{width:calc(var(--edge) + 720px);max-width:72%;padding-left:calc(var(--edge) + 46px)}
+.ten-sec{left:calc(var(--edge) + 46px)}
+.stub-back{right:calc(var(--edge) + 84px)}
+.hero-card{right:calc(var(--edge) + 48px)}
+.coin{right:calc(var(--edge) + 54px)}
+.page-hero{padding-left:calc(var(--edge) + 48px);padding-right:calc(var(--edge) + 48px)}
+.page-hero .copy{max-width:680px}
+.mini-stub{right:calc(var(--edge) + 42px)}
+.stub-back,.hero-card{border-radius:32px}
+.ten-sec{border-radius:26px}
+.mini-stub{border-radius:28px}
+.hero-field{border-radius:18px}
+.hero .btn,.hero-nav .contact{border-radius:999px}
+@media(max-width:900px){
+  .hero-copy{width:100%;max-width:none;padding-left:30px}
+  .ten-sec{left:auto}
+  .stub-back{right:64px}.hero-card{right:30px}.coin{right:26px}
+  .page-hero{padding-left:26px;padding-right:26px}
+  .mini-stub{right:26px}
+}
+@media(max-width:560px){
+  .hero-nav{padding-left:20px;padding-right:20px}
+  .hero-copy{padding-left:24px}
+  .stub-back{right:34px}.hero-card{right:18px}.coin{right:14px}
+}
 """
 EXTRA_CSS += """
 /* Premium hover system: buttons, tabs, nav, cards, links */
