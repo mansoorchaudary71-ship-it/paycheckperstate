@@ -308,6 +308,26 @@ EXTRA_CSS += """
 }
 @media(prefers-reduced-motion:reduce){.photo-fan{scroll-behavior:auto}.fan-arrow:hover{transform:translateY(-50%)}}
 """
+EXTRA_CSS += """
+/* Press feedback and ripple on every button and tab */
+button,.btn,.rail-cta,.fan-arrow,.contact,.arrow,.rail-nav a,.photo-tab,
+.foot-links a,.foot-states a{-webkit-tap-highlight-color:transparent}
+.btn,.rail-cta,.contact,.foot-links a,.foot-states a{position:relative;overflow:hidden}
+button:active,.btn:active,.rail-cta:active{transform:translateY(1px) scale(.965);
+  box-shadow:0 6px 16px rgba(1,45,52,.35),inset 0 2px 8px rgba(1,45,52,.25);transition-duration:.07s}
+.contact:active,.foot-links a:active,.foot-states a:active{transform:translateY(1px) scale(.96);transition-duration:.07s}
+.arrow:active{transform:translate(1px,-1px) scale(.92);transition-duration:.07s}
+.rail-nav a:active{transform:scale(.98);transition-duration:.07s}
+.photo-tab:active{transform:rotate(0) translateY(-6px) scale(.985);transition-duration:.07s}
+.fan-arrow:active{transform:translateY(-50%) scale(.92)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.75) 0,rgba(255,255,255,.35) 45%,transparent 70%);
+  transform:translate(-50%,-50%) scale(0);animation:ripple .65s var(--ease) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ripple{display:none}
+button:active,.btn:active,.rail-cta:active,.contact:active,.arrow:active,
+.rail-nav a:active,.photo-tab:active{transform:none}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 
 def page(slug,title,desc,body,schema=None):

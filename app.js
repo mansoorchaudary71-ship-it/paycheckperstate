@@ -197,8 +197,8 @@ function copySummary() {
   if (navigator.clipboard) navigator.clipboard.writeText(text);
 }
 
-/* Downloads: a real .xlsx (stored zip of spreadsheet parts) and a plain
-   PDF, both assembled here from the current summary. No server involved. */
+/* Downloads: branded .xlsx and PDF tables, both assembled here from
+   the current summary. No server involved. */
 const CRC_TABLE = (() => {
   const table = [];
   for (let n = 0; n < 256; n++) {
@@ -245,50 +245,234 @@ function zipStore(files) {
 const xmlEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function downloadExcel() {
   if (!currentSummary) return;
-  const lines = [[currentSummary.title], [], ["Inputs", "Value"],
-    ...currentSummary.inputs, [], ["Item", "Per year", "Per paycheck"],
-    ...currentSummary.rows, [], [currentSummary.note]];
-  const sheetRows = lines.map((row, i) => {
-    const cells = row.map((cell, j) => {
+  const stamp = new Date().toLocaleDateString("en-US",
+    { year: "numeric", month: "long", day: "numeric" });
+  /* Style indexes in xl/styles.xml below:
+     1 brand bar, 2 title, 3 subtitle, 4 section header, 5 table header,
+     6 label, 7 label tinted, 8 value, 9 value tinted, 10 money,
+     11 money tinted, 12 total label, 13 total money, 14 note */
+  const rows = [];
+  const add = (cells, height) => rows.push({ cells, height });
+  add([{ v: "Paycheck Per State", s: 1 }], 34);
+  add([{ v: currentSummary.title, s: 2 }], 26);
+  add([{ v: "Prepared " + stamp + "  ·  paycheckperstate.com", s: 3 }], 18);
+  add([], 8);
+  add([{ v: "YOUR INPUTS", s: 4 }], 22);
+  currentSummary.inputs.forEach(([k, v], i) => {
+    const tint = i % 2 === 1;
+    add([{ v: k, s: tint ? 7 : 6 }, { v: String(v), s: tint ? 9 : 8 }], 19);
+  });
+  add([], 8);
+  add([{ v: "Item", s: 5 }, { v: "Per year", s: 5 }, { v: "Per paycheck", s: 5 }], 24);
+  currentSummary.rows.forEach(([label, annual, per], i) => {
+    const total = /take-home|net pay|gross pay|deduction$/i.test(label) &&
+      !/tax|premium|contribution/i.test(label);
+    const tint = i % 2 === 1;
+    add([
+      { v: label, s: total ? 12 : tint ? 7 : 6 },
+      { v: annual, s: total ? 13 : tint ? 11 : 10 },
+      { v: per, s: total ? 13 : tint ? 11 : 10 }
+    ], total ? 24 : 20);
+  });
+  add([], 8);
+  add([{ v: currentSummary.note, s: 14 }], 32);
+  add([{ v: "Estimate only, not tax advice. Verify figures with the IRS and your state revenue department.", s: 14 }], 20);
+
+  const merges = ["A1:C1", "A2:C2", "A3:C3", "A5:C5"];
+  currentSummary.inputs.forEach((_, i) => merges.push("B" + (6 + i) + ":C" + (6 + i)));
+  const noteRow = rows.length - 1;
+  merges.push("A" + noteRow + ":C" + noteRow, "A" + (noteRow + 1) + ":C" + (noteRow + 1));
+
+  const sheetRows = rows.map((row, i) => {
+    const cells = row.cells.map((cell, j) => {
       const ref = String.fromCharCode(65 + j) + (i + 1);
-      return typeof cell === "number"
-        ? '<c r="' + ref + '"><v>' + cell.toFixed(2) + "</v></c>"
-        : '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(cell) + "</t></is></c>";
+      return typeof cell.v === "number"
+        ? '<c r="' + ref + '" s="' + cell.s + '"><v>' + cell.v.toFixed(2) + "</v></c>"
+        : '<c r="' + ref + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' +
+          xmlEsc(cell.v) + "</t></is></c>";
     }).join("");
-    return '<row r="' + (i + 1) + '">' + cells + "</row>";
+    return '<row r="' + (i + 1) + '" ht="' + row.height + '" customHeight="1">' + cells + "</row>";
   }).join("");
+
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00"/></numFmts>' +
+    '<fonts count="9">' +
+    '<font><sz val="11"/><name val="Calibri"/><color rgb="FF012D34"/></font>' +
+    '<font><b/><sz val="17"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>' +
+    '<font><b/><sz val="13"/><name val="Calibri"/><color rgb="FF012D34"/></font>' +
+    '<font><sz val="10"/><name val="Calibri"/><color rgb="FF5D747A"/></font>' +
+    '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>' +
+    '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF012D34"/></font>' +
+    '<font><b/><sz val="12"/><name val="Calibri"/><color rgb="FF012D34"/></font>' +
+    '<font><i/><sz val="10"/><name val="Calibri"/><color rgb="FF5D747A"/></font>' +
+    '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF0D7A4A"/></font>' +
+    '</fonts>' +
+    '<fills count="7">' +
+    '<fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF012D34"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFEFEAFF"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF00B85C"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE7F8EE"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFD9F5E4"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="3">' +
+    '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFDCEBE2"/></left><right style="thin"><color rgb="FFDCEBE2"/></right>' +
+    '<top style="thin"><color rgb="FFDCEBE2"/></top><bottom style="thin"><color rgb="FFDCEBE2"/></bottom><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFBFE8D2"/></left><right style="thin"><color rgb="FFBFE8D2"/></right>' +
+    '<top style="medium"><color rgb="FF00B85C"/></top><bottom style="thin"><color rgb="FFBFE8D2"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="15">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" indent="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" indent="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" indent="1"/></xf>' +
+    '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="right"/></xf>' +
+    '<xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="right"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="right"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="right"/></xf>' +
+    '<xf numFmtId="0" fontId="6" fillId="6" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" indent="1"/></xf>' +
+    '<xf numFmtId="164" fontId="8" fillId="6" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="right"/></xf>' +
+    '<xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+    '<pageSetup paperSize="1" orientation="portrait" fitToWidth="1" fitToHeight="1"/>' +
+    '<pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5"/>' +
+    '<printOptions horizontalCentered="1"/>' +
+    '<cols><col min="1" max="1" width="46" customWidth="1"/>' +
+    '<col min="2" max="2" width="24" customWidth="1"/>' +
+    '<col min="3" max="3" width="24" customWidth="1"/></cols>' +
+    '<sheetData>' + sheetRows + '</sheetData>' +
+    '<mergeCells count="' + merges.length + '">' +
+    merges.map(m => '<mergeCell ref="' + m + '"/>').join("") + '</mergeCells>' +
+    '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>' +
+    '</worksheet>';
+
   const blob = zipStore([
-    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
     ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
     ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Paycheck estimate" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-    ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
-    ["xl/worksheets/sheet1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + sheetRows + "</sheetData></worksheet>"]
+    ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", styles],
+    ["xl/worksheets/sheet1.xml", sheet]
   ]);
   saveBlob(blob, "paycheck-estimate.xlsx");
 }
 function downloadPDF() {
   if (!currentSummary) return;
-  const lines = [currentSummary.title, "", "Inputs"];
-  for (const [k, v] of currentSummary.inputs) lines.push(k + ": " + v);
-  lines.push("", "Summary");
-  for (const [label, annual, per] of currentSummary.rows)
-    lines.push(label + ": " + money(annual) + " a year, " + money(per) + " per paycheck");
-  lines.push("", currentSummary.note);
-  const esc = s => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-  let content = "BT /F1 16 Tf 56 770 Td (" + esc(lines[0]) + ") Tj /F1 11 Tf";
-  let first = true;
-  for (const line of lines.slice(1)) {
-    content += " 0 " + (first ? -26 : -16) + " Td (" + esc(line) + ") Tj";
-    first = false;
+  const stamp = new Date().toLocaleDateString("en-US",
+    { year: "numeric", month: "long", day: "numeric" });
+  const esc = s => String(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)")
+    .replace(/[^\x20-\x7E]/g, "-");
+  const TEAL = "0.004 0.176 0.204", GREEN = "0 0.72 0.36", MINT = "0.906 0.973 0.937",
+        LAV = "0.937 0.918 1", GREY = "0.36 0.45 0.48", WHITE = "1 1 1", INK = "0.004 0.176 0.204";
+  const pages = [];
+  let ops = [], y = 0;
+  const rect = (x, yy, w, h, color) => ops.push(color + " rg " + x + " " + yy + " " + w + " " + h + " re f");
+  const text = (x, yy, str, size, bold, color, align) => {
+    const w = String(str).length * size * (bold ? 0.58 : 0.52);
+    const xx = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + color + " rg " +
+      xx.toFixed(1) + " " + yy + " Td (" + esc(str) + ") Tj ET");
+  };
+  const newPage = (first) => {
+    if (ops.length) pages.push(ops.join("\n"));
+    ops = [];
+    rect(0, 716, 612, 76, TEAL);
+    rect(0, 710, 612, 6, GREEN);
+    ops.push(GREEN + " rg 56 756 m 64 742 l 72 756 l 64 750 l f");
+    text(84, 748, "Paycheck Per State", 21, true, WHITE);
+    text(556, 748, "paycheckperstate.com", 10, false, "0.75 0.88 0.86", "right");
+    y = 682;
+    if (first) {
+      text(56, y, currentSummary.title, 17, true, INK); y -= 20;
+      text(56, y, "Prepared " + stamp + " from your calculator inputs", 10.5, false, GREY); y -= 30;
+    }
+  };
+  const ensure = need => { if (y - need < 84) newPage(false); };
+  const sectionBar = label => {
+    ensure(30);
+    rect(56, y - 6, 500, 24, GREEN);
+    text(68, y + 1, label, 11, true, WHITE);
+    y -= 30;
+  };
+  const tableHead = cols => {
+    ensure(28);
+    rect(56, y - 6, 500, 24, TEAL);
+    text(68, y + 1, cols[0], 11, true, WHITE);
+    if (cols[1]) text(430, y + 1, cols[1], 11, true, WHITE, "right");
+    if (cols[2]) text(544, y + 1, cols[2], 11, true, WHITE, "right");
+    y -= 30;
+  };
+  newPage(true);
+  sectionBar("YOUR INPUTS");
+  currentSummary.inputs.forEach(([k, v], i) => {
+    ensure(24);
+    if (i % 2 === 1) rect(56, y - 5, 500, 19, MINT);
+    text(68, y, k, 10.5, false, INK);
+    text(544, y, v, 10.5, true, INK, "right");
+    y -= 19;
+  });
+  y -= 10;
+  tableHead(["Item", "Per year", "Per paycheck"]);
+  currentSummary.rows.forEach(([label, annual, per], i) => {
+    ensure(26);
+    const total = /take-home|net pay|gross pay|deduction$/i.test(label) &&
+      !/tax|premium|contribution/i.test(label);
+    if (total) { rect(56, y - 6, 500, 24, "0.85 0.96 0.89"); rect(56, y + 16, 500, 2, GREEN); }
+    else if (i % 2 === 1) rect(56, y - 5, 500, 19, MINT);
+    text(68, y, label, total ? 11.5 : 11, total, INK);
+    text(430, y, money(annual), total ? 11.5 : 11, total, total ? "0.05 0.48 0.29" : INK, "right");
+    text(544, y, money(per), total ? 11.5 : 11, total, total ? "0.05 0.48 0.29" : INK, "right");
+    y -= total ? 24 : 19;
+  });
+  y -= 12;
+  const wrap = (str, max) => {
+    const out = []; let line = "";
+    for (const word of String(str).split(" ")) {
+      if ((line + " " + word).trim().length > max) { out.push(line.trim()); line = word; }
+      else line += " " + word;
+    }
+    if (line.trim()) out.push(line.trim());
+    return out;
+  };
+  ensure(70);
+  rect(56, y - 44, 500, 56, LAV);
+  let ny = y + 2;
+  for (const line of wrap(currentSummary.note, 92).slice(0, 2)) {
+    text(68, ny, line, 10, false, GREY); ny -= 14;
   }
-  content += " ET";
+  text(68, ny, "Estimate only, not tax advice. Verify with the IRS and your state revenue department.", 10, false, GREY);
+  pages.push(ops.join("\n"));
+
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-    "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    "<< /Type /Pages /Kids [" + pages.map((_, i) => (3 + i * 2) + " 0 R").join(" ") +
+      "] /Count " + pages.length + " >>"
   ];
+  pages.forEach((content, i) => {
+    const foot = "\nBT /F1 9 Tf " + GREY + " rg 56 42 Td (Paycheck Per State - paycheckperstate.com) Tj ET" +
+      "\nBT /F1 9 Tf " + GREY + " rg 520 42 Td (Page " + (i + 1) + " of " + pages.length + ") Tj ET";
+    const full = content + foot;
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " +
+      (4 + i * 2) + " 0 R /Resources << /Font << /F1 " + (3 + pages.length * 2) +
+      " 0 R /F2 " + (4 + pages.length * 2) + " 0 R >> >> >>");
+    objects.push("<< /Length " + full.length + " >>\nstream\n" + full + "\nendstream");
+  });
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
   let pdf = "%PDF-1.4\n";
   const offsets = [];
   objects.forEach((body, i) => {
@@ -404,5 +588,22 @@ document.addEventListener("DOMContentLoaded", () => {
     fan.addEventListener("scroll", syncArrows, { passive: true });
     window.addEventListener("resize", syncArrows);
     syncArrows();
+  }
+  /* Ripple press effect on every button and tab */
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.addEventListener("pointerdown", event => {
+      const target = event.target.closest(
+        "button, .btn, .rail-cta, .fan-arrow, .contact, .arrow, .rail-nav a, .photo-tab, .foot-links a, .foot-states a");
+      if (!target || target.disabled) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2.2;
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      ripple.style.width = ripple.style.height = size + "px";
+      ripple.style.left = (event.clientX - rect.left) + "px";
+      ripple.style.top = (event.clientY - rect.top) + "px";
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+    });
   }
 });
