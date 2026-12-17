@@ -93,7 +93,7 @@ for path in pages:
     for href in re.findall(r'(?:href|src)="([^"#]+)"', raw):
         if href.startswith(("http", "mailto:", "tel:")):
             continue
-        target = os.path.normpath(os.path.join(base, href))
+        target = os.path.normpath(os.path.join(base, href.split("?")[0]))
         if href.endswith("/"):
             target = os.path.join(target, "index.html")
         if not os.path.exists(target):

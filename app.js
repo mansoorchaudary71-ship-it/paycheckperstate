@@ -606,7 +606,13 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => ripple.remove(), 700);
     });
   }
-  /* Header search: states, guides and calculators */
+});
+
+/* Header search: states, guides and calculators. Runs on its own so a
+   problem elsewhere on the page can never stop the search button. */
+function initSearch() {
+  if (document.body.dataset.searchReady) return;
+  document.body.dataset.searchReady = "1";
   const SEARCH_INDEX = [
     ["Paycheck Calculator by State", "Calculator", "", "home all states salary take home net pay"],
     ["All State Paycheck Calculators", "Calculator", "paycheck-calculator/", "hub compare states choose"],
@@ -693,7 +699,9 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.classList.remove("open");
       if (lastFocus) lastFocus.focus();
     };
-    openers.forEach(btn => btn.addEventListener("click", open));
+    document.addEventListener("click", e => {
+      if (e.target.closest("[data-search-open]")) open();
+    });
     overlay.querySelector(".search-close").addEventListener("click", close);
     overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
     input.addEventListener("input", render);
@@ -710,4 +718,8 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (e.key === "Escape" && overlay.classList.contains("open")) close();
     });
   }
-});
+}
+if (document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", initSearch);
+else
+  initSearch();

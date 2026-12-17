@@ -6,7 +6,7 @@ engine.py, and state page copy in statecontent.py. The browser code in
 app.js receives the same figures as JSON, so static examples and live
 results cannot drift apart.
 """
-import json, os, html, shutil, re
+import json, os, html, shutil, re, hashlib
 from content import BLOGS, BLOG_FAQS, OT_SECTIONS, NT_SECTIONS
 from taxdata import (SITE_URL, BRAND, DATE, PHONE_DISPLAY, PHONE_TEL, FED,
                      SS_WAGE_BASE, SS_RATE, MEDICARE_RATE, ADDL_MEDICARE_RATE,
@@ -408,7 +408,66 @@ body,button,input,select{font-family:"Mona Sans",system-ui,-apple-system,sans-se
 .nav a[href$="/blog/"],.hero-nav a[href$="/blog/"]{display:none}
 .nav .logo,.hero-nav .logo{font-size:21px}}
 """
+EXTRA_CSS += """
+/* R6F tool cards in one straight row: premium dashboard styling, no tilt */
+.tool-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px 0;align-items:stretch}
+.tool-card{position:relative;overflow:hidden;border-radius:26px;padding:28px;min-height:225px;
+  background:#fff;border:1px solid #edf1f1;box-shadow:0 26px 48px rgba(1,45,52,.18);
+  transform:none;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.tool-card:hover,.tool-card:focus-within{transform:translateY(-6px);
+  box-shadow:0 34px 62px rgba(1,45,52,.26)}
+.tool-card h3{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin:0 0 10px;padding-right:66px}
+.tool-card h3 a{color:var(--teal);text-decoration:none}
+.tool-card h3 a::after{content:'';position:absolute;inset:0;z-index:3}
+.tool-card p{font-size:15px;line-height:1.55;color:#476068;margin:0;padding-right:52px}
+.tool-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  padding:7px 11px;border-radius:999px;margin-bottom:16px;background:#e5f7ee;color:#00875a}
+.tool-badge{position:absolute;top:18px;right:18px;background:#ffd166;color:var(--teal);font-weight:900;
+  border-radius:999px;padding:9px 13px;box-shadow:0 10px 20px rgba(0,0,0,.16);z-index:2}
+.tool-arrow{position:absolute;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;background:#00c853;color:#fff;font-weight:900;font-size:20px;
+  box-shadow:0 12px 24px rgba(0,200,83,.35);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.tool-card:hover .tool-arrow,.tool-card:focus-within .tool-arrow{transform:translateX(3px);
+  box-shadow:0 16px 32px rgba(0,200,83,.5)}
+.tool-mini{margin-top:18px;display:flex;gap:8px;padding-right:56px}
+.tool-mini i{height:34px;flex:1;border-radius:10px;background:#e5f7ee}
+.tool-mini i.on{background:#00c853}
+.tool-card.dark{background:linear-gradient(150deg,#012d34,#07505c);color:#fff;
+  box-shadow:0 32px 60px rgba(1,45,52,.32)}
+.tool-card.dark h3 a{color:#fff}
+.tool-card.dark p{color:#c7d8db}
+.tool-card.dark .tool-tag{background:rgba(255,255,255,.15);color:#c9bfff}
+.tool-card.dark .tool-mini i{background:rgba(255,255,255,.14)}
+.tool-card.dark .tool-mini i.on{background:#c9bfff}
+.tool-card.guides .tool-tag{background:#fff3d6;color:#9a6b00}
+.tool-card.guides .tool-mini i{background:#fff3d6}
+.tool-card.guides .tool-mini i.on{background:#ffd166}
+@media(max-width:860px){.tool-row{grid-template-columns:1fr}.tool-card{min-height:0}}
+@media(hover:none){.tool-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.tool-card:hover,.tool-card:focus-within{transform:none}}
+"""
+EXTRA_CSS += """
+/* Dribbble search pill, replicated exactly: light grey pill, magnifier, Search */
+.search-btn,.hero-nav .search-btn{display:inline-flex;align-items:center;gap:8px;
+  height:40px;min-width:190px;margin:0;padding:0 16px;border:0;border-radius:999px;
+  background:#f3f3f4;color:#6e6d7a;font-size:14px;font-weight:500;letter-spacing:0;
+  box-shadow:none;backdrop-filter:none;cursor:pointer;
+  transition:background .2s ease,color .2s ease}
+.search-btn svg,.hero-nav .search-btn svg{width:16px;height:16px;flex:none;color:#9e9ea7;
+  transition:color .2s ease}
+.search-btn span{flex:1;text-align:left}
+.search-btn:hover,.hero-nav .search-btn:hover{background:#e7e7e9;color:#0d0c22;
+  transform:none;box-shadow:none}
+.search-btn:hover svg,.hero-nav .search-btn:hover svg{color:#0d0c22}
+.search-btn:active,.hero-nav .search-btn:active{transform:scale(.98)}
+.search-btn:focus-visible{outline:2px solid #0d0c22;outline-offset:2px}
+@media(max-width:900px){.search-btn,.hero-nav .search-btn{min-width:0;width:40px;height:40px;
+  padding:0;justify-content:center;border-radius:50%}
+.search-btn span{display:none}}
+@media(prefers-reduced-motion:reduce){.search-btn:active{transform:none}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
+ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
 def page(slug,title,desc,body,schema=None):
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
@@ -422,15 +481,15 @@ def page(slug,title,desc,body,schema=None):
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
-<body class="{"home" if not slug else "page"}"><header><nav class="nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="contact" href="/contact/">Contact us</a></nav></header>
+<link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
+<body class="{"home" if not slug else "page"}"><header><nav class="nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
 <main class="wrap">{crumb}{body}</main>
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
 <nav class="foot-states" aria-label="State calculators">{''.join(f'<a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a>' for x in STATES)}<a href="/overtime-calculator/">Overtime</a><a href="/no-tax-on-overtime-calculator/">No tax on overtime</a><a href="/blog/">Guides</a></nav>
 <p class="small">{BRAND} is founded and operated by Muhammad Mansoor Haidar, Founder &amp; Lead Operator, H3, Johar Town, Lahore, Pakistan. Call or WhatsApp {PHONE_DISPLAY}, Monday to Saturday, 09:00 to 18:00 PKT. Email <a href="mailto:support@paycheckperstate.com" style="color:#fff">support@paycheckperstate.com</a>. Independent site: not affiliated with the IRS or any state revenue department.</p>
 <p class="small">Last updated {DATE}. Tax figures are date-stamped on each page and reviewed every January and after any state rate change.</p></div></footer>
-<script src="/assets/app.js" defer></script></body></html>"""
+<script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>"""
  d=os.path.join(OUT,slug) if slug else OUT; os.makedirs(d,exist_ok=True)
  open(os.path.join(d,'index.html'),'w').write(html_doc); return canon
 def download_row():
@@ -692,7 +751,7 @@ def build():
   f'<button type="button" class="fan-arrow fan-next" data-fan-scroll="1" aria-label="Scroll state calculators right">&#8594;</button></div>')
 
  home=f"""<section class="hero"><div class="hero-panel" aria-hidden="true"></div>
-<nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="contact" href="/contact/">Contact us</a></nav>
+<nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav>
 <div class="hero-copy"><h1>Paycheck Calculator<br>by State (2026)</h1>
 <p class="hero-sub">What do you really earn? Your pay stub, stacked in 3D, gross on top, truth at the bottom.</p>
 <a class="btn" href="/paycheck-calculator/">Calculate my pay →</a></div>
@@ -703,9 +762,9 @@ def build():
 <h2>Pick your state</h2><p>Each calculator applies 2026 federal brackets, Social Security and Medicare, then that state's own income tax, local tax options and employee premiums. Nothing you type leaves your browser, and every result can be downloaded as an Excel file or PDF.</p>
 <h2>Choose your state</h2>{photo_fan}
 <h2>Why state matters</h2><p>Texas and Florida take no state income tax from wages, Washington charges WA Cares and Paid Leave premiums instead, and Minnesota's top rate reaches 9.85% and Pennsylvania adds local earned income tax in most municipalities. On the same $75,000 salary that gap is thousands of dollars a year, which is why a national average paycheck calculator misleads almost everyone. Each state page here uses that state's own 2026 rate structure, a worked example, and a salary table from $40,000 to $150,000.</p>
-<h2>More tools and guides</h2><div class="grid"><div class="card"><h3><a href="/overtime-calculator/">Overtime calculator</a></h3><p>Time-and-a-half and double-time pay for extra hours.</p></div>
-<div class="card"><h3><a href="/no-tax-on-overtime-calculator/">No tax on overtime calculator</a></h3><p>Estimate the overtime premium deduction and its limits.</p></div>
-<div class="card"><h3><a href="/blog/">Paycheck guides</a></h3><p>How paycheck taxes work, Form W-4, gross vs net, and state comparisons.</p></div></div>
+<h2>More tools and guides</h2><div class="tool-row"><div class="tool-card"><span class="tool-badge" aria-hidden="true">1.5×</span><span class="tool-tag">Calculator</span><h3><a href="/overtime-calculator/">Overtime calculator</a></h3><p>Time-and-a-half and double-time pay for extra hours.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div>
+<div class="tool-card dark"><span class="tool-badge" aria-hidden="true">2026</span><span class="tool-tag">Deduction</span><h3><a href="/no-tax-on-overtime-calculator/">No tax on overtime calculator</a></h3><p>Estimate the overtime premium deduction and its limits.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div>
+<div class="tool-card guides"><span class="tool-badge" aria-hidden="true">W-4</span><span class="tool-tag">Guides</span><h3><a href="/blog/">Paycheck guides</a></h3><p>How paycheck taxes work, Form W-4, gross vs net, and state comparisons.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div></div>
 <h2>How each calculator works</h2><p>Enter salary or hourly rate, pay frequency, filing status and pre-tax deductions. The estimate applies 2026 federal brackets after the standard deduction, Social Security at 6.2% up to the $184,500 wage base, Medicare at 1.45% plus 0.9% above $200,000, then your state's own rate structure. Local tax, dependents, W-4 steps and bonus withholding are fields you control, because they vary by city and household. Nothing typed into a calculator leaves your browser.</p>
 <h2>Same salary, different states</h2><p>On $75,000, a single filer keeps about {money(tx['net'])} a year in Texas and about {money(il['net'])} in Illinois. Federal tax and FICA are identical; the entire gap is the state layer. That is why each state has its own page with its own rate, worked example and salary table instead of one national average. Start with the <a href="/blog/no-income-tax-states/">no-income-tax states guide</a> if a move is on the table, or <a href="/blog/how-paycheck-taxes-work/">how paycheck taxes work</a> for the deduction order.</p>
 <h2>Common mistakes when estimating take-home pay</h2><p><strong>Using the top bracket as your tax rate.</strong> Brackets are marginal: each rate applies only to income inside that slice, so your effective rate is always lower than your top rate. <strong>Forgetting FICA.</strong> Social Security and Medicare take 7.65% of most wages before income tax is even considered, which surprises people pricing a first salary. <strong>Ignoring local tax.</strong> Pennsylvania municipalities, Ohio cities and some Michigan cities tax wages on top of the state rate; the Pennsylvania, Ohio and Michigan calculators price that layer. <strong>Annualising one heavy paycheck.</strong> Overtime and bonuses make single deposits look larger than the year will be. <strong>Comparing gross offers across states.</strong> A $78,000 offer in a taxed state can deposit less than $75,000 in Texas once state tax is priced, which is exactly the comparison the state pages make side by side.</p>
@@ -802,7 +861,7 @@ def build():
  for slug,title,text in trust:
   urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {DATE}.</p>'))
  # 404, robots, sitemap
- open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="/paycheck-calculator/">All state calculators</a></p></main></body></html>')
+ open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"></head><body><main class="wrap"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="/paycheck-calculator/">All state calculators</a></p></main></body></html>')
  open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
  sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>2026-12-17</lastmod></url>\n' for u in urls)+'</urlset>\n'
  open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
