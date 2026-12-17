@@ -83,7 +83,7 @@ body.home header{display:none}body.home .wrap{padding-top:22px}
 .hero-nav .contact{border:1.5px solid #fff;border-radius:999px;padding:11px 24px;color:#fff!important}
 .hero-nav .arrow{width:46px;height:46px;margin-left:-22px;font-size:18px}
 .hero-copy{position:relative;z-index:3;padding:148px 46px;width:60%}
-.hero h1{font-size:88px;line-height:.99;letter-spacing:-4.2px;font-weight:900;color:var(--teal);margin:0;max-width:none}
+.hero h1{font-size:82px;line-height:.99;letter-spacing:-3.9px;font-weight:900;color:var(--teal);margin:0;max-width:none}
 .hero h1:after{display:none}
 .hero-sub{font-size:19px;line-height:1.55;color:#435e64;max-width:450px;margin:30px 0 34px}
 .hero .btn{margin-top:0}
@@ -189,7 +189,7 @@ EXTRA_CSS = """
 .adv{margin-top:18px;border:1px solid var(--hairline);border-radius:16px;padding:6px 16px 16px}
 .adv summary{cursor:pointer;font-weight:800;color:var(--teal);padding:10px 0}
 .src-list li{margin:6px 0}
-@media(max-width:900px){.hero h1{font-size:52px;letter-spacing:-2px}}
+@media(max-width:900px){.hero h1{font-size:50px;letter-spacing:-1.9px}}
 """
 EXTRA_CSS += """
 /* Full-bleed hero sections: hard corners on the section and its split panel
