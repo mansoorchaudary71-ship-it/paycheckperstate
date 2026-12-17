@@ -32,6 +32,21 @@ STATES=[
  ('Washington','washington','WA','paycheck calculator washington',1500,1,1.90,'no state income tax on wages','none',{},'Washington Department of Revenue'),
  ('New Mexico','new-mexico','NM','new mexico paycheck calculator',900,0,0.90,'six brackets from 1.50% to 5.90% on income after the federal standard deduction','brackets',{'ded':16100,'br':[(5500,.015),(16500,.032),(33500,.043),(66500,.047),(210000,.049),(10**9,.059)]},'New Mexico Taxation and Revenue Department'),
 ]
+
+# Homepage landmark photos: slug -> (landmark, image, file page, credit)
+LANDMARKS={
+ 'texas':('The Alamo, San Antonio','https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Alamo_pano_%28cropped3%29.jpg/500px-Alamo_pano_%28cropped3%29.jpg','https://commons.wikimedia.org/wiki/File:Alamo_pano.jpg','Daniel Schwen, CC BY-SA 4.0'),
+ 'florida':('St. Augustine Lighthouse','https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/St._Augustine_Lighthouse_Main_View.jpg/500px-St._Augustine_Lighthouse_Main_View.jpg','https://commons.wikimedia.org/wiki/File:St._Augustine_Lighthouse_Main_View.jpg','Viktoriya Sorochuk, CC BY-SA 4.0'),
+ 'ohio':('Roebling Bridge, Cincinnati','https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/The_Roebling_Suspension_Bridge_in_December_2021.jpg/500px-The_Roebling_Suspension_Bridge_in_December_2021.jpg','https://commons.wikimedia.org/wiki/File:The_Roebling_Suspension_Bridge_in_December_2021.jpg','Kaleeb18, CC BY-SA 4.0'),
+ 'illinois':('Willis Tower, Chicago','https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Willis_Tower%2C_Chicago_September_2016-26.jpg/500px-Willis_Tower%2C_Chicago_September_2016-26.jpg','https://commons.wikimedia.org/wiki/File:Willis_Tower,_Chicago_September_2016-26.jpg','Alvesgaspar, CC BY-SA 4.0'),
+ 'pennsylvania':('Liberty Bell, Philadelphia','https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Liberty_Bell,_Philadelphia.jpg/500px-Liberty_Bell,_Philadelphia.jpg','https://commons.wikimedia.org/wiki/File:Liberty_Bell,_Philadelphia.jpg','Ben Schumin, CC BY-SA 3.0'),
+ 'michigan':('Mackinac Bridge','https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Mackinac_Bridge.jpg/500px-Mackinac_Bridge.jpg','https://commons.wikimedia.org/wiki/File:Mackinac_Bridge.jpg','Jeffness, via Wikimedia Commons'),
+ 'minnesota':('Split Rock Lighthouse','https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Split_Rock_Light_Station.jpg/500px-Split_Rock_Light_Station.jpg','https://commons.wikimedia.org/wiki/File:Split_Rock_Light_Station.jpg','MichaelDPhotos, CC BY-SA 4.0'),
+ 'utah':('Delicate Arch','https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Delicate_Arch_-_Arches_National_Park%2C_Utah7.jpg/500px-Delicate_Arch_-_Arches_National_Park%2C_Utah7.jpg','https://commons.wikimedia.org/wiki/File:Delicate_Arch_-_Arches_National_Park,_Utah7.jpg','Todd Petrie, CC BY 2.0'),
+ 'wisconsin':('State Capitol, Madison','https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Wisconsin_State_Capitol_Building_6.jpg/500px-Wisconsin_State_Capitol_Building_6.jpg','https://commons.wikimedia.org/wiki/File:Wisconsin_State_Capitol_Building_6.jpg','Wikideas1, CC0 1.0'),
+ 'washington':('Space Needle, Seattle','https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Seattle_%28WA%2C_USA%29%2C_Space_Needle_--_2022_--_1570.jpg/500px-Seattle_%28WA%2C_USA%29%2C_Space_Needle_--_2022_--_1570.jpg','https://commons.wikimedia.org/wiki/File:Seattle_(WA,_USA),_Space_Needle_--_2022_--_1570.jpg','Dietmar Rabich, CC BY-SA 4.0'),
+ 'new-mexico':('Albuquerque Balloon Fiesta','https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABQ_Balloon_Fiesta_%284000537375%29.jpg/500px-ABQ_Balloon_Fiesta_%284000537375%29.jpg','https://commons.wikimedia.org/wiki/File:ABQ_Balloon_Fiesta_(4000537375).jpg','John Fowler, CC BY 2.0'),
+}
 def state_tax(s,gross):
  kind=s[8];p=s[9]
  if kind=='none': return 0
@@ -141,6 +156,23 @@ tr.hl td{background:var(--mint);font-weight:750}
 .rail-bar{height:12px;background:#ece7ff;border-radius:999px;margin:22px 0 8px;max-width:520px;overflow:hidden}.rail-bar i{display:block;height:100%;background:linear-gradient(90deg,#2ee88a,#00c853);border-radius:999px;transition:width .35s ease}.rail-note{font-size:13px;color:var(--muted);max-width:520px}
 .rail-cta{display:inline-block;margin-top:20px;background:linear-gradient(135deg,#2ee88a,#00c853);color:#fff!important;text-decoration:none;border-radius:999px;padding:13px 24px;font-weight:850;box-shadow:0 14px 28px rgba(0,200,83,.36)}
 .rail-cta:hover{transform:translateY(-1px)}
+
+.photo-fan-wrap{margin:24px 0 10px;padding:34px 26px 30px;border-radius:34px;background:linear-gradient(135deg,#ffffff,#eafff3 55%,#efe8ff);box-shadow:var(--shadow-soft);overflow:hidden}
+.photo-fan{display:flex;align-items:center;overflow-x:auto;padding:26px 18px 34px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.photo-tab{position:relative;flex:0 0 205px;height:300px;margin-left:-36px;border:7px solid #fff;border-radius:24px;overflow:hidden;background:#dcebe2;box-shadow:0 28px 50px rgba(1,45,52,.30);text-decoration:none;scroll-snap-align:center;transition:transform .25s ease,box-shadow .25s ease}
+.photo-tab:first-child{margin-left:0}
+.photo-tab:nth-child(odd){transform:rotate(-6deg)}
+.photo-tab:nth-child(even){transform:rotate(5deg) translateY(12px)}
+.photo-tab.featured{flex-basis:250px;height:335px;transform:rotate(2deg);z-index:3}
+.photo-tab:hover,.photo-tab:focus-visible{transform:rotate(0) translateY(-16px) scale(1.04);z-index:6;box-shadow:0 38px 64px rgba(1,45,52,.38)}
+.photo-tab img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-tab .keep{position:absolute;top:12px;left:12px;background:#37e08b;color:var(--teal);font-weight:900;font-size:12px;padding:6px 10px;border-radius:999px;z-index:2}
+.photo-tab .ov{position:absolute;left:0;right:0;bottom:0;padding:42px 15px 14px;color:#fff;background:linear-gradient(transparent,rgba(1,45,52,.93))}
+.photo-tab .ov b{display:block;font-size:21px;line-height:1.1;letter-spacing:-.4px}
+.photo-tab .ov span{display:block;font-size:12.5px;font-weight:750;opacity:.94;margin-top:3px}
+.photo-credits{font-size:12px;line-height:1.7;color:var(--muted);margin:4px 6px 0}
+.photo-credits a{color:var(--muted)}
+@media(max-width:640px){.photo-fan-wrap{padding:20px 8px 22px;border-radius:28px}.photo-fan{padding:22px 14px 30px}.photo-tab{flex-basis:178px;height:262px;margin-left:-30px}.photo-tab.featured{flex-basis:215px;height:292px}}
 @media(max-width:760px){.rail-tabs{flex-direction:column}.rail-nav{width:100%;display:flex;overflow-x:auto;padding:12px;gap:6px;scrollbar-width:none}.rail-nav::-webkit-scrollbar{display:none}.rail-head{display:none}.rail-nav a{white-space:nowrap;border-radius:999px;padding:9px 15px}.rail-nav a span{display:none}.rail-nav a.on{border-radius:999px;margin-right:0}.rail-body{padding:24px}.rail-big{font-size:38px}}
 @media(max-width:900px){.page-hero{padding:34px 26px 300px}.page-hero:before{width:100%;height:270px;top:auto;bottom:0;border-radius:40px 40px 0 0}.page-hero .copy{width:100%}.mini-stub{right:26px;top:auto;bottom:34px;width:290px}}
 @media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero h1{font-size:64px;letter-spacing:-3px}.ten-sec{position:relative;left:auto;bottom:auto;margin:34px 30px 600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
@@ -296,6 +328,21 @@ def build():
  urls=[]
  cards=''.join(f'<div class="card"><h3><a href="/{s[1]}-paycheck-calculator/">{s[0]} paycheck calculator</a></h3><p>{s[0]}: {s[7]}.</p><p class="small">Example: $75,000 salary → {money(example(s)[4])} every two weeks.</p></div>' for s in STATES)
  tx=example(STATES[0]); oh=example(STATES[2])
+ fan_order=['illinois','texas','washington','florida','ohio','pennsylvania','michigan','minnesota','utah','wisconsin','new-mexico']
+ by_slug={x[1]:x for x in STATES}
+ fan_cards=''
+ for slug in fan_order:
+  x=by_slug[slug];lm=LANDMARKS[slug];net=example(x)[3];bi=example(x)[4]
+  featured=' featured' if slug=='texas' else ''
+  eager='eager' if slug=='texas' else 'lazy'
+  fan_cards+=(f'<a class="photo-tab{featured}" href="/{slug}-paycheck-calculator/" aria-label="{x[0]} paycheck calculator">'
+   f'<span class="keep">{net/750:.1f}% keep</span>'
+   f'<img src="{lm[1]}" alt="{lm[0]}, {x[0]}" width="640" height="480" loading="{eager}" decoding="async">'
+   f'<span class="ov"><b>{x[0]}</b><span>{lm[0]} \u00b7 {money(bi)} / paycheck</span></span></a>')
+ photo_credits=' \u00b7 '.join(f'{by_slug[slug][0]}: <a href="{LANDMARKS[slug][2]}" rel="noopener">{LANDMARKS[slug][3]}</a>' for slug in fan_order)
+ photo_fan=(f'<div class="photo-fan-wrap"><div class="photo-fan" aria-label="State paycheck calculators">{fan_cards}</div>'
+  f'<p class="photo-credits">Landmark photos via Wikimedia Commons, cropped for display. {photo_credits}.</p></div>')
+
  home=f"""<section class="hero"><div class="hero-panel" aria-hidden="true"></div>
 <nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav>
 <div class="hero-copy"><h1>What do<br>you really<br>earn?</h1>
@@ -306,7 +353,7 @@ def build():
 <span class="coin" aria-hidden="true">$</span></aside>
 <div class="ten-sec"><b>10 sec</b>to your real number</div></section>
 <h2>Paycheck calculator by state</h2><p>Pick your state to estimate federal tax, Social Security, Medicare and state income tax on every paycheck, with the 2026 figures shown openly and nothing you type leaving your browser. The Ohio example above uses a $75,000 salary, single filer, no pre-tax deductions: $6,250 gross a month, about ${(oh[0]+oh[1]+oh[2])/12:,.0f} in taxes, and about ${oh[3]/12:,.0f} kept.</p>
-<h2>Choose your state</h2><div class="grid">{cards}</div>
+<h2>Choose your state</h2>{photo_fan}
 <h2>Why state matters</h2><p>Texas, Florida and Washington take no state income tax from wages, while Minnesota's top rate reaches 9.85% and Pennsylvania adds local earned income tax in most municipalities. On the same $75,000 salary that gap is thousands of dollars a year, which is why a national average paycheck calculator misleads almost everyone. Each state page here uses that state's own 2026 rate structure, a worked example, and a salary table from $40,000 to $150,000.</p>
 <h2>More tools and guides</h2><div class="grid"><div class="card"><h3><a href="/overtime-calculator/">Overtime calculator</a></h3><p>Time-and-a-half and double-time pay for extra hours.</p></div>
 <div class="card"><h3><a href="/no-tax-on-overtime-calculator/">No tax on overtime calculator</a></h3><p>Estimate the overtime premium deduction and its limits.</p></div>
