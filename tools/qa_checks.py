@@ -157,6 +157,59 @@ if '"@type": "Organization"' not in home_raw and '"@type":"Organization"' not in
     failures.append("home Organization schema missing")
 print("content-standard checks done")
 
+
+# Final content-standard gates: no FAQ padding, grammar, date honesty, unique estimate notes.
+PADDING = ["run your own salary through the calculator to see the size clearly",
+           "keep the stub that proves the exact line you are questioning here",
+           "small differences usually trace to benefits, credits, or recorded work location",
+           "compare the next stub against your state calculator before changing any elections",
+           "your state page shows the same rule priced on a full salary example",
+           "check the official source listed below if your employer disagrees with it",
+           "payroll can correct the record faster when the exact line is named",
+           "the methodology page sets out the calculation order used on this site"]
+estimate_sentences = {}
+for path in sorted(pages):
+    rel = os.path.relpath(path, dist)
+    raw = open(path).read()
+    low = raw.lower()
+    for phrase in PADDING:
+        if phrase in low:
+            failures.append(f"{rel} FAQ padding phrase")
+    if "an Utah" in raw:
+        failures.append(f"{rel} an Utah grammar")
+    body_text = re.sub(r"<[^>]+>", " ", raw)
+    if re.search(r"\b[a-z]{3,} (Compare|Check|Keep|Run|Ask|Confirm|Update) ", body_text):
+        # sentence starters after a lowercase word with no period (mistakes renderer guard)
+        for m in re.finditer(r"\b([a-z]{3,}) (Compare|Check|Keep|Run|Ask|Confirm|Update) ", body_text):
+            if m.group(1) not in ("then", "and", "but", "or", "to", "you", "payroll", "employers"):
+                failures.append(f"{rel} possible missing period before {m.group(2)}")
+                break
+pa_raw = open(os.path.join(dist, "pennsylvania-paycheck-calculator", "index.html")).read()
+if "Last verified" in pa_raw:
+    failures.append("pennsylvania claims Last verified while health FSA is unverified")
+hub_raw = open(os.path.join(dist, "paycheck-calculator", "index.html")).read()
+if "Estimate vs. actual withholding" not in hub_raw:
+    failures.append("hub missing estimate-vs-withholding note")
+nt_raw = open(os.path.join(dist, "no-tax-on-overtime-calculator", "index.html")).read()
+for fid in ("ntrate", "nthours", "ntweeks", "ntstatus", "ntmagi"):
+    if f'<label for="{fid}">' not in nt_raw:
+        failures.append(f"no-tax input {fid} label missing for=")
+for slug in ("texas", "florida", "ohio", "illinois", "pennsylvania", "michigan",
+             "minnesota", "utah", "wisconsin", "washington", "new-mexico"):
+    raw = open(os.path.join(dist, f"{slug}-paycheck-calculator", "index.html")).read()
+    m = re.search(r"Estimate vs\. actual withholding.*?<p>(.*?)</p>", raw, re.S)
+    if not m:
+        failures.append(f"{slug} estimate note missing")
+        continue
+    for sentence in re.split(r"(?<=[.!?]) ", re.sub(r"<[^>]+>", " ", m.group(1))):
+        key = sentence.strip().lower()
+        if len(key.split()) >= 8:
+            estimate_sentences.setdefault(key, []).append(slug)
+for sentence, slugs in estimate_sentences.items():
+    if len(slugs) > 1:
+        failures.append(f"estimate note sentence repeated on {slugs}: {sentence[:60]}")
+print("final content gates done")
+
 # Internal links resolve.
 missing = []
 for path in pages:
