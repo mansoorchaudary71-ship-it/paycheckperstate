@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Hand-checked maths cases and site checks. Run after python3 build.py."""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from taxdata import STATE_BY_SLUG as S  # noqa: E402
+from engine import compute  # noqa: E402
+
+failures = []
+
+
+def check(label, actual, expected, tol=0.01):
+    ok = abs(actual - expected) <= tol
+    print(f"{'ok  ' if ok else 'FAIL'} {label}: {actual:,.2f} (expected {expected:,.2f})")
+    if not ok:
+        failures.append(label)
+
+
+# $75,000 single, biweekly. Federal: taxable 58,900 -> 1,240 + 5,100 + 1,330.
+# FICA: 75,000 x 7.65% = 5,737.50.
+for slug, state_tax, net in [
+        ("texas", 0, 61592.50),
+        ("pennsylvania", 2302.50, 59237.50),   # less 52.50 UC contribution
+        ("ohio", 1619.00, 59973.50),           # 332 + 2.75% x 46,800
+        ("illinois", 3567.71, 58024.79),       # (75,000-2,925) x 4.95%
+        ("minnesota", 3576.61, 57685.89),      # less 330 paid leave premium
+        ("washington", 0, 60552.13)]:          # less 435 + 605.37 premiums
+    r = compute(S[slug])
+    check(f"{slug} federal", r["federal"], 7670)
+    check(f"{slug} state tax", r["state"], state_tax)
+    check(f"{slug} take-home", r["net"], net)
+
+# Married filing jointly, Texas $75,000: taxable 42,800 -> 2,480 + 2,160.
+r = compute(S["texas"], status="joint")
+check("joint federal", r["federal"], 4640)
+check("joint take-home", r["net"], 64622.50)
+
+# 6% 401(k) on $75,000 = $4,500. Federal saves 22% = $990. FICA unchanged.
+# Pennsylvania state tax unchanged; Michigan saves 4.25% of $4,500.
+r = compute(S["pennsylvania"], k401_pct=6)
+check("401k federal", r["federal"], 6680)
+check("401k FICA", r["social"] + r["medicare"], 5737.50)
+check("401k PA state tax (still taxed)", r["state"], 2302.50)
+check("401k MI state tax", compute(S["michigan"], k401_pct=6)["state"], 2745.50)
+
+# $5,000 bonus, Texas, flat 22%: 1,100 federal + 382.50 FICA.
+r = compute(S["texas"], bonus=5000)
+check("bonus federal withholding", r["bonus"]["federal"], 1100)
+check("bonus FICA", r["bonus"]["fica"], 382.50)
+check("bonus net", r["bonus"]["net"], 3517.50)
+
+# Hourly with overtime: $25 x 40 + $37.50 x 5 = $1,187.50 gross.
+check("overtime week gross", 25 * 40 + 37.50 * 5, 1187.50)
+
+# Local examples on $75,000.
+check("Philadelphia wage tax", compute(S["pennsylvania"], local_id="philly_res")["local"], 2801.25)
+check("Detroit city tax", compute(S["michigan"], local_id="detroit_res")["local"], 1785.60)
+check("Columbus city tax", compute(S["ohio"], local_id="columbus")["local"], 1875.00)
+
+# Built-site checks.
+dist = os.path.join(ROOT, "dist")
+pages = []
+for dirpath, _, files in os.walk(dist):
+    for name in files:
+        if name.endswith(".html"):
+            pages.append(os.path.join(dirpath, name))
+for path in sorted(pages):
+    raw = open(path).read()
+    rel = os.path.relpath(path, dist)
+    if rel != "404.html":
+        if raw.count("<h1") != 1:
+            failures.append(f"{rel} h1 count {raw.count('<h1')}")
+        if 'rel="canonical" href="https://paycheckperstate.com' not in raw:
+            failures.append(f"{rel} canonical")
+    for match in re.findall(r'application/ld\+json">(.*?)</script>', raw, re.S):
+        try:
+            json.loads(match)
+        except json.JSONDecodeError:
+            failures.append(f"{rel} bad JSON-LD")
+    if "$0.00</div>" in raw and "result" in raw:
+        failures.append(f"{rel} zero result in raw HTML")
+print(f"checked {len(pages)} built pages for h1, canonical, JSON-LD, pre-filled results")
+
+# Internal links resolve.
+missing = []
+for path in pages:
+    raw = open(path).read()
+    base = os.path.dirname(path)
+    for href in re.findall(r'(?:href|src)="([^"#]+)"', raw):
+        if href.startswith(("http", "mailto:", "tel:")):
+            continue
+        target = os.path.normpath(os.path.join(base, href))
+        if href.endswith("/"):
+            target = os.path.join(target, "index.html")
+        if not os.path.exists(target):
+            missing.append(f"{os.path.relpath(path, dist)} -> {href}")
+print(f"missing internal links: {len(missing)}")
+failures += missing
+
+if failures:
+    print("\nFAILURES:")
+    for f in failures:
+        print(" -", f)
+    sys.exit(1)
+print("\nAll QA checks passed.")
