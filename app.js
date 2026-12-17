@@ -382,4 +382,27 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+  /* Premium arrows scrolling the homepage state photo tabs */
+  const fan = document.querySelector(".photo-fan");
+  const fanArrows = document.querySelectorAll("[data-fan-scroll]");
+  if (fan && fanArrows.length) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const syncArrows = () => {
+      const max = fan.scrollWidth - fan.clientWidth;
+      fanArrows.forEach(btn => {
+        const dir = Number(btn.dataset.fanScroll);
+        btn.disabled = dir < 0 ? fan.scrollLeft <= 4 : fan.scrollLeft >= max - 4;
+      });
+    };
+    fanArrows.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const amount = Math.min(760, Math.max(320, fan.clientWidth * 0.8));
+        fan.scrollBy({ left: Number(btn.dataset.fanScroll) * amount,
+          behavior: reduceMotion ? "auto" : "smooth" });
+      });
+    });
+    fan.addEventListener("scroll", syncArrows, { passive: true });
+    window.addEventListener("resize", syncArrows);
+    syncArrows();
+  }
 });

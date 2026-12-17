@@ -285,6 +285,29 @@ a{transition:color .25s ease}
 @media(prefers-reduced-motion:reduce){.btn::after,button::after,.rail-cta::after{display:none}
 .btn:hover,button:hover,.rail-cta:hover,.photo-tab:hover,.grid .card:hover{transform:none}}
 """
+EXTRA_CSS += """
+/* Premium scroll arrows on both sides of the homepage state tabs */
+.photo-fan-wrap{position:relative}
+.photo-fan{padding-left:74px;padding-right:74px;scroll-behavior:smooth}
+.fan-arrow{position:absolute;top:50%;z-index:9;width:58px;height:58px;margin:0;padding:0;
+  display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:linear-gradient(145deg,#0a454f,#012d34);color:#fff;
+  border:2px solid rgba(255,255,255,.85);font-size:30px;font-weight:900;line-height:1;
+  box-shadow:0 20px 42px rgba(1,45,52,.42),0 0 0 6px rgba(46,232,138,.16),inset 0 1px 0 rgba(255,255,255,.35);
+  transform:translateY(-50%);transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .35s ease,opacity .3s ease}
+.fan-prev{left:12px}.fan-next{right:12px}
+.fan-arrow:hover{background:linear-gradient(145deg,#2ee88a,#00b85c);color:var(--teal);
+  transform:translateY(-50%) scale(1.1);
+  box-shadow:0 26px 52px rgba(0,200,83,.55),0 0 0 8px rgba(46,232,138,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.fan-arrow:active{transform:translateY(-50%) scale(.96)}
+.fan-arrow:disabled{opacity:.32;cursor:default;pointer-events:none;box-shadow:0 10px 24px rgba(1,45,52,.25)}
+@media(max-width:640px){
+  .photo-fan{padding-left:58px;padding-right:58px}
+  .fan-arrow{width:46px;height:46px;font-size:24px}
+  .fan-prev{left:5px}.fan-next{right:5px}
+}
+@media(prefers-reduced-motion:reduce){.photo-fan{scroll-behavior:auto}.fan-arrow:hover{transform:translateY(-50%)}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 
 def page(slug,title,desc,body,schema=None):
@@ -303,7 +326,7 @@ def page(slug,title,desc,body,schema=None):
 <body class="{"home" if not slug else "page"}"><header><nav class="nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav></header>
 <main class="wrap">{crumb}{body}</main>
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
-<p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a></p>
+<p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
 <nav class="foot-states" aria-label="State calculators">{''.join(f'<a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a>' for x in STATES)}<a href="/overtime-calculator/">Overtime</a><a href="/no-tax-on-overtime-calculator/">No tax on overtime</a><a href="/blog/">Guides</a></nav>
 <p class="small">{BRAND} is founded and operated by Muhammad Mansoor Haidar, Founder &amp; Lead Operator, H3, Johar Town, Lahore, Pakistan. Call or WhatsApp {PHONE_DISPLAY}, Monday to Saturday, 09:00 to 18:00 PKT. Email <a href="mailto:support@paycheckperstate.com" style="color:#fff">support@paycheckperstate.com</a>. Independent site: not affiliated with the IRS or any state revenue department.</p>
 <p class="small">Last updated {DATE}. Tax figures are date-stamped on each page and reviewed every January and after any state rate change.</p></div></footer>
@@ -563,9 +586,10 @@ def build():
    f'<span class="keep">{net/750:.1f}% keep</span>'
    f'<img src="{lm[1]}" alt="{lm[0]}, {x['name']}" width="640" height="480" loading="{eager}" decoding="async">'
    f'<span class="ov"><b>{x['name']}</b><span>{lm[0]} \u00b7 {money(bi)} / paycheck</span></span></a>')
- photo_credits=' \u00b7 '.join(f'{by_slug[slug]['name']}: <a href="{LANDMARKS[slug][2]}" rel="noopener">{LANDMARKS[slug][3]}</a>' for slug in fan_order)
- photo_fan=(f'<div class="photo-fan-wrap"><div class="photo-fan" aria-label="State paycheck calculators">{fan_cards}</div>'
-  f'<p class="photo-credits">Landmark photos via Wikimedia Commons, cropped for display. {photo_credits}.</p></div>')
+ photo_fan=(f'<div class="photo-fan-wrap">'
+  f'<button type="button" class="fan-arrow fan-prev" data-fan-scroll="-1" aria-label="Scroll state calculators left">&#8592;</button>'
+  f'<div class="photo-fan" aria-label="State paycheck calculators">{fan_cards}</div>'
+  f'<button type="button" class="fan-arrow fan-next" data-fan-scroll="1" aria-label="Scroll state calculators right">&#8594;</button></div>')
 
  home=f"""<section class="hero"><div class="hero-panel" aria-hidden="true"></div>
 <nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav>
@@ -655,11 +679,26 @@ def build():
  'disclaimer':'<h2>Simplifications to know</h2><p>Estimates annualise liability and divide across pay periods, which can differ from per-period withholding tables by small amounts. Some state credits, exemptions and local taxes are fields you enter rather than built-in rules, and each state page says which. Benefits, garnishments and employer-specific deductions are outside the estimate unless you enter them.</p><h2>Verify before deciding</h2><p>Before a move, a job change or a withholding change, confirm the figures against IRS Publication 15-T, your state revenue department and your own pay stub.</p>'}
  trust_desc={'about':'About Paycheck Per State: independent state paycheck calculators founded and operated by Muhammad Mansoor Haidar, with 2026 IRS and state sources shown openly.','contact':'Contact Paycheck Per State for corrections and questions: support@paycheckperstate.com, call or WhatsApp {PHONE_DISPLAY}, Monday to Saturday 09:00 to 18:00 PKT.','privacy-policy':'Privacy policy: calculators run in your browser, salary inputs are never sent to a server, stored or shared, and this site sets no tracking cookies.','terms-of-use':'Terms of use: free paycheck estimates for general information only, not tax, legal or financial advice. All figures are date-stamped for tax year 2026.','cookie-policy':'Cookie policy: this site sets no tracking cookies of its own and does not store calculator inputs. Any future cookie will be listed here before use.','disclaimer':'Disclaimer: results are estimates from published 2026 rates and stated simplifications. Verify figures with official sources before deciding.'}
  trust += [('methodology','Methodology','How every estimate is calculated: order of deductions, 2026 sources, bonus and W-4 handling, and what the calculators deliberately leave out.'),
- ('changelog','Changelog','Dated record of rate, formula and content changes, with the official source behind each correction.')]
+ ('changelog','Changelog','Dated record of rate, formula and content changes, with the official source behind each correction.'),
+ ('photo-credits','Photo Credits','The state landmark photographs on the homepage come from Wikimedia Commons. Each photographer, licence and original file is credited below.')]
  extra['methodology'] = METHODOLOGY
  extra['changelog'] = CHANGELOG
+ credit_rows=''.join(
+  f'<tr><td>{by_slug[slug]["name"]}</td><td>{LANDMARKS[slug][0]}</td>'
+  f'<td><a href="{LANDMARKS[slug][2]}" rel="noopener">{LANDMARKS[slug][3]}</a></td></tr>'
+  for slug in fan_order)
+ extra['photo-credits'] = (
+  '<h2>Landmark photographs</h2>'
+  '<p>Homepage state cards use landmark photographs hosted on Wikimedia Commons. '
+  'Images are cropped and resized for display; no other change is made. '
+  'Each row links to the original Commons file page, where the full licence text and original image are available. '
+  'Where a licence is Creative Commons Attribution-ShareAlike, adapted versions must be shared under the same licence terms.</p>'
+  f'<table><thead><tr><th>State</th><th>Landmark</th><th>Photographer and licence</th></tr></thead><tbody>{credit_rows}</tbody></table>'
+  '<p>If you are a photographer listed here and want a credit corrected, email '
+  '<a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a> with the file name.</p>')
  trust_desc['methodology'] = 'Paycheck Per State methodology: formulas, order of calculation, 2026 IRS and state sources, and what the estimates do not include.'
  trust_desc['changelog'] = 'Paycheck Per State changelog: dated tax figure, formula and content changes with official sources.'
+ trust_desc['photo-credits'] = 'Photo credits for the homepage state landmark photographs: photographer, Creative Commons licence and Wikimedia Commons source file for every image.'
  for slug,title,text in trust:
   urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {DATE}.</p>'))
  # 404, robots, sitemap
