@@ -606,4 +606,108 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => ripple.remove(), 700);
     });
   }
+  /* Header search: states, guides and calculators */
+  const SEARCH_INDEX = [
+    ["Paycheck Calculator by State", "Calculator", "", "home all states salary take home net pay"],
+    ["All State Paycheck Calculators", "Calculator", "paycheck-calculator/", "hub compare states choose"],
+    ["Texas (TX) Paycheck Calculator", "State", "texas-paycheck-calculator/", "tx texas no state income tax"],
+    ["Florida (FL) Paycheck Calculator", "State", "florida-paycheck-calculator/", "fl florida no state income tax"],
+    ["Ohio (OH) Paycheck Calculator", "State", "ohio-paycheck-calculator/", "oh ohio columbus city tax"],
+    ["Illinois (IL) Paycheck Calculator", "State", "illinois-paycheck-calculator/", "il illinois flat tax chicago"],
+    ["Pennsylvania (PA) Paycheck Calculator", "State", "pennsylvania-paycheck-calculator/", "pa pennsylvania philadelphia wage tax local eit"],
+    ["Michigan (MI) Paycheck Calculator", "State", "michigan-paycheck-calculator/", "mi michigan detroit city tax"],
+    ["Minnesota (MN) Paycheck Calculator", "State", "minnesota-paycheck-calculator/", "mn minnesota paid leave premium"],
+    ["Utah (UT) Paycheck Calculator", "State", "utah-paycheck-calculator/", "ut utah taxpayer credit"],
+    ["Wisconsin (WI) Paycheck Calculator", "State", "wisconsin-paycheck-calculator/", "wi wisconsin brackets"],
+    ["Washington (WA) Paycheck Calculator", "State", "washington-paycheck-calculator/", "wa washington wa cares paid leave no income tax"],
+    ["New Mexico (NM) Paycheck Calculator", "State", "new-mexico-paycheck-calculator/", "nm new mexico brackets"],
+    ["Overtime Calculator", "Calculator", "overtime-calculator/", "overtime time and a half double time hourly"],
+    ["No Tax on Overtime Calculator", "Calculator", "no-tax-on-overtime-calculator/", "overtime deduction premium irs"],
+    ["Paycheck Guides", "Guide", "blog/", "guides blog learn"],
+    ["How Paycheck Taxes Work", "Guide", "blog/how-paycheck-taxes-work/", "federal fica deductions explained"],
+    ["Form W-4 Explained", "Guide", "blog/w4-explained/", "w4 w-4 withholding dependents steps"],
+    ["Gross Pay vs Net Pay", "Guide", "blog/gross-vs-net-pay/", "gross net pay stub difference"],
+    ["States With No Income Tax on Wages", "Guide", "blog/no-income-tax-states/", "no income tax texas florida washington move"],
+    ["Methodology", "Guide", "methodology/", "formulas sources how calculated"]
+  ];
+  const openers = document.querySelectorAll("[data-search-open]");
+  if (openers.length) {
+    const css = document.querySelector('link[href*="assets/style.css"]');
+    const base = css ? css.getAttribute("href").replace(/assets\/style\.css.*$/, "") : "./";
+    const overlay = document.createElement("div");
+    overlay.className = "search-overlay";
+    overlay.innerHTML =
+      '<div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">' +
+      '<div class="search-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/>' +
+      '<path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+      '<input type="text" inputmode="search" autocomplete="off" placeholder="Search states, guides, calculators..." aria-label="Search states, guides and calculators">' +
+      '<button type="button" class="search-close" aria-label="Close search">&#10005;</button></div>' +
+      '<ul class="search-results"></ul>' +
+      '<div class="search-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navigate</span>' +
+      '<span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>';
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector("input");
+    const list = overlay.querySelector(".search-results");
+    let active = 0, current = [], lastFocus = null;
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+      current = SEARCH_INDEX
+        .map(([title, cat, url, keys]) => {
+          const hay = (title + " " + cat + " " + keys).toLowerCase();
+          if (!terms.every(t => hay.includes(t))) return null;
+          let score = 0;
+          if (title.toLowerCase().startsWith(q)) score += 5;
+          if (title.toLowerCase().includes(q)) score += 3;
+          if (keys.includes(q)) score += 2;
+          return { title, cat, url, score };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 9);
+      active = 0;
+      list.innerHTML = current.length
+        ? current.map((r, i) =>
+            '<li><a href="' + base + r.url + '" class="' + (i === active ? "active" : "") + '">' +
+            '<span class="cat ' + (r.cat === "Guide" ? "guide" : r.cat === "Calculator" ? "tool" : "") + '">' + r.cat + "</span>" +
+            "<span><b>" + r.title + "</b><small>/" + r.url + "</small></span></a></li>").join("")
+        : '<li class="search-empty">No match for &ldquo;' + input.value.trim() +
+          '&rdquo;. Try a state name, &ldquo;overtime&rdquo; or &ldquo;W-4&rdquo;.</li>';
+    };
+    const setActive = i => {
+      const links = list.querySelectorAll("a");
+      if (!links.length) return;
+      active = (i + links.length) % links.length;
+      links.forEach((a, j) => a.classList.toggle("active", j === active));
+      links[active].scrollIntoView({ block: "nearest" });
+    };
+    const open = () => {
+      lastFocus = document.activeElement;
+      overlay.classList.add("open");
+      input.value = "";
+      render();
+      setTimeout(() => input.focus(), 30);
+    };
+    const close = () => {
+      overlay.classList.remove("open");
+      if (lastFocus) lastFocus.focus();
+    };
+    openers.forEach(btn => btn.addEventListener("click", open));
+    overlay.querySelector(".search-close").addEventListener("click", close);
+    overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === "Enter") {
+        const link = list.querySelectorAll("a")[active];
+        if (link) window.location.href = link.href;
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open(); }
+      else if (e.key === "Escape" && overlay.classList.contains("open")) close();
+    });
+  }
 });

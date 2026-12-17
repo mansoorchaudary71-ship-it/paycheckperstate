@@ -61,7 +61,7 @@ LANDMARKS={
 }
 CSS="""
 :root{--teal:#012d34;--teal-2:#023a43;--mint:#e7f8ee;--mint-2:#f4fbf6;--green:#1fd67a;--green-dark:#0d7a4a;--lav:#cfc4f5;--lav-soft:#efeaff;--ink:#012d34;--muted:#5d747a;--hairline:#dcebe2;--shadow:0 26px 60px rgba(1,45,52,.18);--shadow-soft:0 16px 38px rgba(1,45,52,.10)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{overflow-x:hidden;max-width:100%}.calc>*,.grid>*,.hero>*{min-width:0}input,select,table{max-width:100%}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#ffffff,#f3f0fb 55%,#ffffff);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{overflow-x:hidden;max-width:100%}.calc>*,.grid>*,.hero>*{min-width:0}input,select,table{max-width:100%}body{margin:0;font-family:"Mona Sans",system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#ffffff,#f3f0fb 55%,#ffffff);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:var(--green-dark);text-underline-offset:3px}a:hover{color:#075c37}:focus-visible{outline:3px solid rgba(31,214,122,.6);outline-offset:3px;border-radius:8px}
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--hairline)}
 .nav{max-width:1240px;margin:auto;display:flex;gap:34px;align-items:center;padding:20px 38px;white-space:nowrap;font-size:15px;font-weight:750}
@@ -328,6 +328,86 @@ button:active,.btn:active,.rail-cta:active{transform:translateY(1px) scale(.965)
 button:active,.btn:active,.rail-cta:active,.contact:active,.arrow:active,
 .rail-nav a:active,.photo-tab:active{transform:none}}
 """
+EXTRA_CSS += """
+/* Header search */
+.search-btn{display:inline-flex;align-items:center;gap:9px;margin:0;padding:10px 18px;
+  border-radius:999px;border:1.5px solid var(--teal);background:rgba(255,255,255,.75);
+  color:var(--teal);font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:none;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s ease,color .25s ease}
+.search-btn kbd{font:inherit;font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;
+  background:var(--mint);border:1px solid #bfe8d2;color:var(--green-dark)}
+.search-btn:hover{background:linear-gradient(135deg,#2ee88a,#00b85c);color:#fff;transform:translateY(-2px);
+  box-shadow:0 16px 32px rgba(0,200,83,.45)}
+.search-btn:hover kbd{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.4);color:#fff}
+.hero-nav .search-btn{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.08);color:#fff}
+.hero-nav .search-btn kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#cfe6e0}
+.hero-nav .search-btn:hover{background:linear-gradient(135deg,#2ee88a,#00b85c);color:#fff}
+.search-overlay{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;
+  padding:9vh 18px 18px;background:rgba(1,45,52,.55);backdrop-filter:blur(8px)}
+.search-overlay.open{display:flex}
+.search-panel{width:min(640px,100%);background:#fff;border-radius:26px;overflow:hidden;
+  box-shadow:0 40px 90px rgba(1,45,52,.5);animation:searchIn .3s var(--ease)}
+@keyframes searchIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.search-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--hairline);
+  background:linear-gradient(135deg,#fff,var(--mint))}
+.search-head svg{flex:none;color:var(--green-dark)}
+.search-head input{flex:1;border:0;background:transparent;padding:4px 0;font-size:18px;font-weight:700;color:var(--teal)}
+.search-head input:focus{outline:none;box-shadow:none}
+.search-close{flex:none;width:38px;height:38px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--mint);color:var(--teal);font-size:17px;box-shadow:none}
+.search-close:hover{background:linear-gradient(135deg,#2ee88a,#00b85c);color:#fff}
+.search-results{list-style:none;margin:0;padding:10px;max-height:52vh;overflow-y:auto}
+.search-results li{margin:0}
+.search-results a{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;
+  text-decoration:none;color:var(--teal);transition:background .2s ease,transform .25s var(--ease)}
+.search-results a:hover,.search-results a.active{background:linear-gradient(120deg,var(--mint),var(--lav-soft));transform:translateX(4px)}
+.search-results .cat{flex:none;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+  padding:5px 9px;border-radius:999px;background:var(--teal);color:#fff;min-width:86px;text-align:center}
+.search-results .cat.guide{background:#7c5cd6}.search-results .cat.tool{background:#00a854}
+.search-results b{display:block;font-size:16px;line-height:1.3}
+.search-results small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.search-empty{padding:26px 20px;text-align:center;color:var(--muted);font-weight:700}
+.search-foot{padding:12px 20px;border-top:1px solid var(--hairline);background:#fbfdfc;
+  font-size:12.5px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.search-foot kbd{font:inherit;font-weight:800;background:var(--mint);border:1px solid #bfe8d2;
+  border-radius:6px;padding:1px 6px;color:var(--green-dark)}
+@media(max-width:900px){.search-btn span,.search-btn kbd{display:none}
+.search-btn{padding:10px 12px;border-radius:50%}}
+@media(prefers-reduced-motion:reduce){.search-panel{animation:none}
+.search-results a:hover,.search-results a.active{transform:none}}
+"""
+EXTRA_CSS += """
+/* Dribbble-style header buttons in Mona Sans */
+body,button,input,select{font-family:"Mona Sans",system-ui,-apple-system,sans-serif}
+.nav,.hero-nav{font-weight:600;letter-spacing:-.01em}
+.logo{letter-spacing:-.04em}
+.search-btn{gap:10px;padding:11px 20px 11px 16px;border:0;background:#f3f3f4;color:#6e6d7a;
+  font-size:14.5px;font-weight:600;min-width:210px;justify-content:flex-start}
+.search-btn svg{color:#9e9ea7;flex:none}
+.search-btn span{flex:1;text-align:left}
+.search-btn kbd{margin-left:auto;background:#fff;border:1px solid #e7e7e9;color:#9e9ea7;
+  font-size:10.5px;padding:2px 6px;border-radius:6px}
+.search-btn:hover{background:#e7e7e9;color:#0d0c22;transform:none;box-shadow:none}
+.search-btn:hover svg{color:#0d0c22}
+.search-btn:hover kbd{background:#fff;border-color:#d9d9de;color:#6e6d7a}
+.hero-nav .search-btn{background:rgba(255,255,255,.12);color:#d7e6e2;backdrop-filter:blur(6px)}
+.hero-nav .search-btn svg{color:#a9c6c0}
+.hero-nav .search-btn kbd{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#cfe6e0}
+.hero-nav .search-btn:hover{background:rgba(255,255,255,.22);color:#fff}
+.hero-nav .search-btn:hover svg{color:#fff}
+.contact{border:0!important;background:#012d34;color:#fff!important;padding:12px 26px!important;
+  font-weight:700;font-size:14.5px;letter-spacing:-.01em;
+  transition:background .25s ease,transform .3s var(--ease),box-shadow .3s var(--ease)}
+.contact:hover{background:#0a454f;color:#fff!important;transform:translateY(-1px);
+  box-shadow:0 14px 30px rgba(1,45,52,.35)}
+.hero-nav .contact{background:#fff;color:#012d34!important;padding:12px 26px}
+.hero-nav .contact:hover{background:#2ee88a;color:#012d34!important;box-shadow:0 14px 32px rgba(0,200,83,.5)}
+.nav .arrow,.hero-nav .arrow{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+@media(max-width:900px){.search-btn{min-width:0;padding:11px 12px}}
+@media(max-width:640px){.nav{gap:16px;padding:14px 16px}
+.nav a[href$="/blog/"],.hero-nav a[href$="/blog/"]{display:none}
+.nav .logo,.hero-nav .logo{font-size:21px}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 
 def page(slug,title,desc,body,schema=None):
@@ -341,9 +421,9 @@ def page(slug,title,desc,body,schema=None):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
-<body class="{"home" if not slug else "page"}"><header><nav class="nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav></header>
+<body class="{"home" if not slug else "page"}"><header><nav class="nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav></header>
 <main class="wrap">{crumb}{body}</main>
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
@@ -612,7 +692,7 @@ def build():
   f'<button type="button" class="fan-arrow fan-next" data-fan-scroll="1" aria-label="Scroll state calculators right">&#8594;</button></div>')
 
  home=f"""<section class="hero"><div class="hero-panel" aria-hidden="true"></div>
-<nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav>
+<nav class="hero-nav" aria-label="Main"><a class="logo" href="/">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="contact" href="/contact/">Contact us</a><a class="arrow" href="/contact/" aria-label="Contact us">↗</a></nav>
 <div class="hero-copy"><h1>Paycheck Calculator<br>by State (2026)</h1>
 <p class="hero-sub">What do you really earn? Your pay stub, stacked in 3D, gross on top, truth at the bottom.</p>
 <a class="btn" href="/paycheck-calculator/">Calculate my pay →</a></div>
