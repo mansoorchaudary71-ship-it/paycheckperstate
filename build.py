@@ -96,8 +96,6 @@ body.home header{display:none}body.home .wrap{padding-top:22px}
 .hero-field{border:1.5px solid #dbe6e4;background:#fff;border-radius:18px;padding:17px 20px;margin-top:18px;font-size:17px;color:#7b8b8d;box-shadow:inset 0 2px 5px rgba(4,47,53,.05);display:flex;justify-content:space-between}
 .hero-field b{color:var(--teal)}
 .hero-card .net{font-size:62px;font-weight:900;letter-spacing:-2.6px;margin-top:22px;line-height:1.05;color:#00a854}
-.ten-sec{position:absolute;z-index:4;left:46px;bottom:30px;width:292px;padding:20px 30px;border-radius:26px;background:linear-gradient(145deg,#ddd0fb,#bda6f2);color:var(--teal);box-shadow:0 24px 48px rgba(150,120,230,.40),inset 0 1px 0 rgba(255,255,255,.7);font-size:18px}
-.ten-sec b{font-size:58px;letter-spacing:-2.4px;display:block;line-height:1.08;font-weight:900}
 .coin{position:absolute;z-index:7;right:54px;bottom:88px;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6c9,#ffd84d 45%,#e0a800 100%);color:#8a6400;display:grid;place-items:center;font-size:37px;font-weight:900;box-shadow:0 18px 34px rgba(190,140,0,.45),inset 0 -6px 12px rgba(160,110,0,.45),inset 0 4px 8px rgba(255,255,255,.8)}
 .btn{display:inline-block;margin-top:20px;background:linear-gradient(145deg,#123f47,#012d34);color:#fff!important;text-decoration:none;border-radius:999px;padding:19px 38px;font-weight:850;font-size:18px;box-shadow:0 16px 32px rgba(4,47,53,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn:hover{transform:translateY(-1px)}
@@ -176,8 +174,8 @@ tr.hl td{background:var(--mint);font-weight:750}
 @media(max-width:640px){.photo-fan-wrap{padding:20px 8px 22px;border-radius:28px}.photo-fan{padding:22px 14px 30px}.photo-tab{flex-basis:178px;height:262px;margin-left:-30px}.photo-tab.featured{flex-basis:215px;height:292px}}
 @media(max-width:760px){.rail-tabs{flex-direction:column}.rail-nav{width:100%;display:flex;overflow-x:auto;padding:12px;gap:6px;scrollbar-width:none}.rail-nav::-webkit-scrollbar{display:none}.rail-head{display:none}.rail-nav a{white-space:nowrap;border-radius:999px;padding:9px 15px}.rail-nav a span{display:none}.rail-nav a.on{border-radius:999px;margin-right:0}.rail-body{padding:24px}.rail-big{font-size:38px}}
 @media(max-width:900px){.page-hero{padding:34px 26px 300px}.page-hero:before{width:100%;height:270px;top:auto;bottom:0;border-radius:40px 40px 0 0}.page-hero .copy{width:100%}.mini-stub{right:26px;top:auto;bottom:34px;width:290px}}
-@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero h1{font-size:64px;letter-spacing:-3px}.ten-sec{position:relative;left:auto;bottom:auto;margin:34px 30px 600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
-@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:54px;letter-spacing:-2.4px}.hero-sub{font-size:17px}.ten-sec{margin:30px 24px 560px;width:250px}.ten-sec b{font-size:46px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}.coin{width:66px;height:66px;font-size:30px;right:14px;bottom:48px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
+@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero h1{font-size:64px;letter-spacing:-3px}.hero-copy{padding-bottom:600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
+@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:54px;letter-spacing:-2.4px}.hero-sub{font-size:17px}.hero-copy{padding-bottom:560px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}.coin{width:66px;height:66px;font-size:30px;right:14px;bottom:48px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 """
 EXTRA_CSS = """
@@ -202,7 +200,6 @@ body.home .wrap{padding-top:0}
 .hero-panel,.page-hero:before{border-radius:0!important}
 .hero-nav{padding-left:calc(var(--edge) + 38px);padding-right:calc(var(--edge) + 38px)}
 .hero-copy{width:calc(var(--edge) + 720px);max-width:72%;padding-left:calc(var(--edge) + 46px)}
-.ten-sec{left:calc(var(--edge) + 46px)}
 .stub-back{right:calc(var(--edge) + 84px)}
 .hero-card{right:calc(var(--edge) + 48px)}
 .coin{right:calc(var(--edge) + 54px)}
@@ -210,13 +207,11 @@ body.home .wrap{padding-top:0}
 .page-hero .copy{max-width:680px}
 .mini-stub{right:calc(var(--edge) + 42px)}
 .stub-back,.hero-card{border-radius:32px}
-.ten-sec{border-radius:26px}
 .mini-stub{border-radius:28px}
 .hero-field{border-radius:18px}
 .hero .btn,.hero-nav .contact{border-radius:999px}
 @media(max-width:900px){
   .hero-copy{width:100%;max-width:none;padding-left:30px}
-  .ten-sec{left:auto}
   .stub-back{right:64px}.hero-card{right:30px}.coin{right:26px}
   .page-hero{padding-left:26px;padding-right:26px}
   .mini-stub{right:26px}
@@ -863,7 +858,7 @@ def build():
 <aside aria-label="Example Ohio paycheck estimate"><div class="stub-back"><h2>Gross pay</h2><div class="gross">$6,250</div><p class="small">Gross pay per month, before anything is taken</p></div>
 <div class="hero-card"><h2>Ohio net pay</h2><div class="hero-field"><span>Taxes per month</span><b>−${(75000-oh['net'])/12:,.0f}</b></div><div class="net">${oh['monthly']:,.0f}</div><p class="small">Monthly take-home pay, {oh['keep']:.1f}% keep</p></div>
 <span class="coin" aria-hidden="true">$</span></aside>
-<div class="ten-sec"><b>10 sec</b>to your real number</div></section>
+</section>
 <h2>Pick your state</h2><p>Each calculator applies 2026 federal brackets, Social Security and Medicare, then that state's own income tax, local tax options and employee premiums. Nothing you type leaves your browser, and every result can be downloaded as an Excel file or PDF.</p>
 <h2>Choose your state</h2>{photo_fan}
 <h2>Why state matters</h2><p>Texas and Florida take no state income tax from wages, Washington charges WA Cares and Paid Leave premiums instead, and Minnesota's top rate reaches 9.85% and Pennsylvania adds local earned income tax in most municipalities. On the same $75,000 salary that gap is thousands of dollars a year, which is why a national average paycheck calculator misleads almost everyone. Each state page here uses that state's own 2026 rate structure, a worked example, and a salary table from $40,000 to $150,000.</p>
