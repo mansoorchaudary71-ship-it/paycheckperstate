@@ -61,6 +61,13 @@ check("Philadelphia wage tax", compute(S["pennsylvania"], local_id="philly_res")
 check("Detroit city tax", compute(S["michigan"], local_id="detroit_res")["local"], 1785.60)
 check("Columbus city tax", compute(S["ohio"], local_id="columbus")["local"], 1875.00)
 
+# Audit regressions D-04 D-05 D-06 D-10.
+check("MN 400k joint state tax", compute(S["minnesota"], gross=400000, status="joint")["state"], 27778.28)
+check("MN 400k joint 2 children state tax", compute(S["minnesota"], gross=400000, status="joint", children=2)["state"], 27026.53)
+check("Philadelphia taxes pre-tax", compute(S["pennsylvania"], k401_pct=10, other=6000, local_id="philly_res")["local"], 2801.25)
+check("Detroit exemption per person", compute(S["michigan"], status="joint", children=2, local_id="detroit_res")["local"], 1742.40)
+check("NM dependent deduction", compute(S["new-mexico"], status="joint", children=3)["state"], 1085.40)
+
 # Built-site checks.
 dist = os.path.join(ROOT, "dist")
 pages = []
@@ -81,6 +88,8 @@ for path in sorted(pages):
             json.loads(match)
         except json.JSONDecodeError:
             failures.append(f"{rel} bad JSON-LD")
+    if re.search(r"\{[A-Z_]+\}", raw):
+        failures.append(f"{rel} placeholder")
     if "$0.00</div>" in raw and "result" in raw:
         failures.append(f"{rel} zero result in raw HTML")
 print(f"checked {len(pages)} built pages for h1, canonical, JSON-LD, pre-filled results")

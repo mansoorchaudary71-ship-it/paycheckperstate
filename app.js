@@ -33,8 +33,13 @@ function stateTax(st, gross, status, k401, other, deps) {
   }
   if (st.kind === "mn") {
     let ded = st.ded[status];
-    if (wages > 244400) ded *= 1 - 0.8 * Math.min(1, (wages - 244400) / (1107750 - 244400));
-    return bracket(Math.max(0, wages - ded - st.dep_exempt * deps), st.br[status]);
+    const reduction = 0.03 * Math.max(0, Math.min(wages, 337800) - 244400) +
+      0.10 * Math.max(0, wages - 337800);
+    ded -= Math.min(reduction, 0.8 * ded);
+    const depLimit = { single: 244500, head: 305600, joint: 366700 }[status];
+    const depFactor = wages > depLimit
+      ? Math.max(0, 1 - 0.02 * Math.ceil((wages - depLimit) / 2500)) : 1;
+    return bracket(Math.max(0, wages - ded - st.dep_exempt * deps * depFactor), st.br[status]);
   }
   if (st.kind === "wi")
     return bracket(Math.max(0, wages - wiDeduction(wages, status) - st.exempt * persons(status, deps)), st.br[status]);
@@ -44,7 +49,13 @@ function stateTax(st, gross, status, k401, other, deps) {
     credit -= st.phaseout_rate * Math.max(0, wages - st.credit_base[status]);
     return Math.max(0, wages * st.rate - Math.max(0, credit));
   }
-  if (st.kind === "nm") return bracket(Math.max(0, wages - TAX.fed[status].ded), st.br[status]);
+  if (st.kind === "nm") {
+    const depDed = (status === "joint" || status === "head") ? 4000 * Math.max(0, deps - 1) : 0;
+    const threshold = status === "single" ? 20000 : 30000;
+    const rate = status === "single" ? 0.15 : 0.10;
+    const lowExempt = Math.max(0, 2500 - rate * Math.max(0, wages - threshold)) * persons(status, deps);
+    return bracket(Math.max(0, wages - TAX.fed[status].ded - depDed - lowExempt), st.br[status]);
+  }
   return 0;
 }
 function federalTax(gross, status, k401, other, children, otherDeps, step3, step4a, step4b) {
@@ -62,11 +73,11 @@ function fica(gross, status, other) {
     Math.max(0, wages - TAX.addl_threshold[status]) * TAX.addl_rate;
   return [ss, med];
 }
-function localTax(st, optionId, customRate, gross, k401, other) {
+function localTax(st, optionId, customRate, gross, k401, other, status, deps) {
   for (const opt of st.local || []) {
     if (opt.id === optionId) {
       const rate = opt.rate === null ? customRate : opt.rate;
-      const base = Math.max(0, gross - other - (opt.k401_taxable ? 0 : k401) - (opt.exempt || 0));
+      const base = Math.max(0, gross - (opt.other_taxable ? 0 : other) - (opt.k401_taxable ? 0 : k401) - (opt.exempt || 0) * persons(status || "single", deps || 0));
       return base * (rate || 0);
     }
   }
@@ -89,7 +100,7 @@ function computePay(st, inp) {
     inp.otherDeps, inp.step3, inp.step4a, inp.step4b) + inp.step4c * inp.periods;
   const [ss, med] = fica(inp.gross, inp.status, inp.other);
   const state = stateTax(st, inp.gross, inp.status, k401, inp.other, deps);
-  const local = localTax(st, inp.localId, inp.localRate, inp.gross, k401, inp.other);
+  const local = localTax(st, inp.localId, inp.localRate, inp.gross, k401, inp.other, inp.status, deps);
   const items = payrollRows(st, inp.payrollOn, inp.gross);
   let net = inp.gross - k401 - inp.other - fed - ss - med - state - local -
     items.reduce((a, r) => a + r[1], 0);
@@ -109,7 +120,7 @@ function computePay(st, inp) {
     const [ss2, med2] = fica(inp.gross + inp.bonus, inp.status, inp.other);
     const bFica = (ss2 - ss) + (med2 - med);
     const bState = stateTax(st, inp.gross + inp.bonus, inp.status, k401, inp.other, deps) - state;
-    const bLocal = localTax(st, inp.localId, inp.localRate, inp.gross + inp.bonus, k401, inp.other) - local;
+    const bLocal = localTax(st, inp.localId, inp.localRate, inp.gross + inp.bonus, k401, inp.other, inp.status, deps) - local;
     const bItems = payrollRows(st, inp.payrollOn, inp.gross + inp.bonus)
       .reduce((a, r) => a + r[1], 0) - items.reduce((a, r) => a + r[1], 0);
     result.bonus = { gross: inp.bonus, federal: bFed, fica: bFica, state: bState,
@@ -121,16 +132,53 @@ function computePay(st, inp) {
   return result;
 }
 const money = x => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const num = id => { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; };
+const num = id => { const el = document.getElementById(id); return el ? (parseFloat(String(el.value).replace(/[$,]/g, "")) || 0) : 0; };
+function clampInputs() {
+  const rules = { gross:[0,1e9], hourly:[0,1e6], hpw:[0,168], k401:[0,90], otherPretax:[0,1e9],
+    children:[0,20], otherDeps:[0,20], step3:[0,1e9], step4a:[0,1e9], step4b:[0,1e9],
+    step4c:[0,1e9], bonus:[0,1e9], localRate:[0,20], rate:[0,1e6], hours:[0,168],
+    ntrate:[0,1e6], nthours:[0,128], ntweeks:[0,52], ntmagi:[0,1e12] };
+  let changed = false;
+  for (const [id,[lo,hi]] of Object.entries(rules)) {
+    const el = document.getElementById(id); if (!el || el.value === "") continue;
+    let v = parseFloat(String(el.value).replace(/[$,]/g, ""));
+    if (!Number.isFinite(v)) v = lo;
+    const c = Math.min(hi, Math.max(lo, v));
+    if (c !== v) { el.value = c; changed = true; }
+  }
+  const msg = document.getElementById("inputMsg");
+  if (msg) msg.textContent = changed ? "Some values were outside the allowed range and were adjusted to the nearest valid value." : "";
+  return changed;
+}
 let currentSummary = null;
 
+function syncStateOptions(st) {
+  const host = document.getElementById("stateOptions");
+  if (!host || host.dataset.slug === st.slug) return;
+  host.dataset.slug = st.slug;
+  let html = "";
+  if ((st.local || []).length) {
+    html += '<label for="localSel">Local income tax<select id="localSel">' +
+      st.local.map(o => '<option value="' + o.id + '">' + o.label + "</option>").join("") +
+      '</select></label><label for="localRate">Custom local rate % (only for the custom option)' +
+      '<input id="localRate" type="number" value="1" min="0" max="20" step="0.01" inputmode="decimal"></label>';
+  }
+  if ((st.payroll || []).length) {
+    html += '<fieldset class="adv"><legend>State employee premiums</legend>' +
+      st.payroll.map(i => '<label class="check"><input type="checkbox" data-payroll="' + i.id + '"' +
+        (i.default ? " checked" : "") + "> " + i.label + "</label>").join("") + "</fieldset>";
+  }
+  host.innerHTML = html;
+}
 function calc() {
   const box = document.getElementById("calc");
   if (!box) return;
   const stateSelect = document.getElementById("stateSel");
   const slug = stateSelect ? stateSelect.value : box.dataset.state;
   const st = TAX.states[slug];
-  const hourly = num("hourly"), hpw = num("hpw") || 40;
+  syncStateOptions(st);
+  clampInputs();
+  const hourly = num("hourly"), hpw = num("hpw");
   const gross = hourly > 0 ? hourly * hpw * 52 : num("gross");
   const periods = parseInt(document.getElementById("freq").value, 10);
   const payrollOn = new Set();
@@ -145,6 +193,8 @@ function calc() {
     localId: localSel ? localSel.value : "none", localRate: num("localRate") / 100,
     payrollOn
   };
+  inp.other = Math.min(inp.other, inp.gross);
+  inp.step4c = Math.min(inp.step4c, inp.gross / periods || 0);
   const r = computePay(st, inp);
   const rows = [["Gross pay", inp.gross]];
   if (r.k401) rows.push(["401(k) / 403(b) deferral", -r.k401]);
@@ -152,7 +202,7 @@ function calc() {
   rows.push(["Federal income tax", -r.federal], ["Social Security", -r.social],
     ["Medicare", -r.medicare]);
   if (st.kind !== "none") rows.push([st.name + " state income tax", -r.state]);
-  if (r.local) rows.push(["Local income tax", -r.local]);
+  if (r.local) { const opt=(st.local||[]).find(o=>o.id===inp.localId); rows.push([opt?opt.label:"Local income tax", -r.local]); }
   for (const [label, value] of r.items) rows.push([label, -value]);
   if (r.bonus) {
     rows.push(["Bonus gross", r.bonus.gross]);
@@ -174,7 +224,8 @@ function calc() {
       ? "<h3>Bonus breakdown</h3><p>Bonus " + money(r.bonus.gross) +
         ": federal withholding " + money(r.bonus.federal) + ", FICA " + money(r.bonus.fica) +
         ", state " + money(r.bonus.state) + ", local and premiums " +
-        money(r.bonus.local + r.bonus.items) + ". Net bonus " + money(r.bonus.net) + ".</p>"
+        money(r.bonus.local + r.bonus.items) + ". Net bonus " + money(r.bonus.net) +
+        ". The per-paycheck headline spreads this net bonus evenly across the year; a separate bonus check will differ.</p>"
       : "";
   }
   currentSummary = {
@@ -185,16 +236,21 @@ function calc() {
       ["Children under 17", inp.children], ["Other dependents", inp.otherDeps],
       ["W-4 Step 3 extra credits", money(inp.step3)], ["W-4 Step 4a other income", money(inp.step4a)],
       ["W-4 Step 4b deductions", money(inp.step4b)], ["W-4 Step 4c extra per paycheck", money(inp.step4c)],
-      ["Bonus", money(inp.bonus)], ["Bonus method", inp.bonusMethod]],
-    rows: rows.map(([label, value]) => [label, value, value / periods]),
+      ["Bonus", money(inp.bonus)], ["Bonus method", inp.bonusMethod],
+      ["Hourly rate", money(hourly)], ["Hours per week", hpw],
+      ["Local tax option", ((st.local||[]).find(o=>o.id===inp.localId)||{}).label || "None"],
+      ["Custom local rate %", inp.localRate*100],
+      ["State premiums on", [...inp.payrollOn].join(", ") || "None"]],
+    rows: rows.map(([label, value]) => [label, value, value / periods]), periodLabel: "Per paycheck",
     note: "Estimate only, not tax advice. Built in your browser from your current inputs."
   };
 }
 function copySummary() {
   if (!currentSummary) return;
-  const text = currentSummary.title + "\n" + currentSummary.rows
-    .map(r => r[0] + ": " + money(r[1]) + " a year").join("\n");
-  if (navigator.clipboard) navigator.clipboard.writeText(text);
+  const text = currentSummary.title + "\nInputs\n" + currentSummary.inputs.map(r=>r[0]+": "+r[1]).join("\n") +
+    "\nResults\n" + currentSummary.rows.map(r => r[0] + ": " + money(r[1]) + " a year, " + money(r[2]) + " per period").join("\n");
+  const done=()=>{const m=document.getElementById("copyMsg"); if(m)m.textContent="Summary copied.";};
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(done); else done();
 }
 
 /* Downloads: branded .xlsx and PDF tables, both assembled here from
@@ -263,7 +319,7 @@ function downloadExcel() {
     add([{ v: k, s: tint ? 7 : 6 }, { v: String(v), s: tint ? 9 : 8 }], 19);
   });
   add([], 8);
-  add([{ v: "Item", s: 5 }, { v: "Per year", s: 5 }, { v: "Per paycheck", s: 5 }], 24);
+  add([{ v: "Item", s: 5 }, { v: "Per year", s: 5 }, { v: currentSummary.periodLabel || "Per paycheck", s: 5 }], 24);
   currentSummary.rows.forEach(([label, annual, per], i) => {
     const total = /take-home|net pay|gross pay|deduction$/i.test(label) &&
       !/tax|premium|contribution/i.test(label);
@@ -426,7 +482,7 @@ function downloadPDF() {
     y -= 19;
   });
   y -= 10;
-  tableHead(["Item", "Per year", "Per paycheck"]);
+  tableHead(["Item", "Per year", currentSummary.periodLabel || "Per paycheck"]);
   currentSummary.rows.forEach(([label, annual, per], i) => {
     ensure(26);
     const total = /take-home|net pay|gross pay|deduction$/i.test(label) &&
@@ -496,6 +552,7 @@ function saveBlob(blob, name) {
 
 /* Overtime tools */
 function overtime() {
+  clampInputs();
   const rate = num("rate"), hours = num("hours");
   const multEl = document.getElementById("mult");
   if (!multEl) return;
@@ -513,17 +570,19 @@ function overtime() {
     inputs: [["Hourly rate", money(rate)], ["Total hours this week", hours], ["Multiplier", mult + "x"]],
     rows: [["Regular pay", regPay, regPay], ["Overtime pay", otPay, otPay],
       ["Overtime premium portion", premium, premium], ["Gross pay for the week", regPay + otPay, regPay + otPay]],
-    note: "Gross pay before taxes and deductions. Estimate only." };
+    note: "Gross pay before taxes and deductions. Estimate only.", periodLabel: "This week" };
 }
 function ntcalc() {
+  clampInputs();
   const rate = num("ntrate"), otHours = num("nthours"), weeks = num("ntweeks");
   const statusEl = document.getElementById("ntstatus");
   if (!statusEl) return;
   const joint = statusEl.value === "joint";
+  const mfs = statusEl.value === "mfs";
   const magi = num("ntmagi");
   const qualified = rate * 0.5 * otHours * weeks;
   const cap = joint ? 25000 : 12500;
-  let deduction = Math.min(qualified, cap);
+  let deduction = mfs ? 0 : Math.min(qualified, cap);
   const threshold = joint ? 300000 : 150000;
   if (magi > threshold) deduction = Math.max(0, deduction - Math.floor((magi - threshold) / 1000) * 100);
   document.getElementById("ntTotal").textContent = money(deduction);
@@ -537,7 +596,7 @@ function ntcalc() {
       ["Modified adjusted gross income", money(magi)]],
     rows: [["Qualified overtime premium", qualified, qualified],
       ["Deduction cap", cap, cap], ["Estimated deduction", deduction, deduction]],
-    note: "Deduction estimate only. Qualified overtime is the FLSA-required premium portion; see IRS FS-2026-13." };
+    note: "Deduction estimate only. Qualified overtime is the FLSA-required premium portion; see IRS FS-2026-13.", periodLabel: "Amount" };
 }
 
 /* State rail tabs on the hub */
@@ -545,13 +604,14 @@ document.addEventListener("DOMContentLoaded", () => {
   calc(); overtime(); ntcalc();
   const box = document.getElementById("calc");
   if (box) box.addEventListener("input", calc);
+  document.querySelectorAll(".rail-nav a.on").forEach(a=>a.scrollIntoView({block:"nearest",inline:"center"}));
   const tabs = document.querySelector("[data-tabs]");
   if (tabs) {
     tabs.querySelectorAll(".rail-nav a").forEach(link => {
       link.addEventListener("click", event => {
         if (window.innerWidth > 900) event.preventDefault();
-        tabs.querySelectorAll(".rail-nav a").forEach(a => a.classList.remove("on"));
-        link.classList.add("on");
+        tabs.querySelectorAll(".rail-nav a").forEach(a => {a.classList.remove("on");a.removeAttribute("aria-current");});
+        link.classList.add("on"); link.setAttribute("aria-current","true");
         const set = (sel, value) => { const el = tabs.querySelector(sel); if (el) el.textContent = value; };
         set(".rail-lab", link.dataset.name + " take-home · $75,000 salary");
         set(".rail-big", link.dataset.bi);
@@ -647,7 +707,7 @@ function initSearch() {
       '<div class="search-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
       '<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/>' +
       '<path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
-      '<input type="text" inputmode="search" autocomplete="off" placeholder="Search states, guides, calculators..." aria-label="Search states, guides and calculators">' +
+      '<input type="text" inputmode="search" autocomplete="off" placeholder="Search states..." aria-label="Search states, guides and calculators">' +
       '<button type="button" class="search-close" aria-label="Close search">&#10005;</button></div>' +
       '<ul class="search-results"></ul>' +
       '<div class="search-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navigate</span>' +
@@ -677,7 +737,7 @@ function initSearch() {
         ? current.map((r, i) =>
             '<li><a href="' + base + r.url + '" class="' + (i === active ? "active" : "") + '">' +
             '<span class="cat ' + (r.cat === "Guide" ? "guide" : r.cat === "Calculator" ? "tool" : "") + '">' + r.cat + "</span>" +
-            "<span><b>" + r.title + "</b><small>/" + r.url + "</small></span></a></li>").join("")
+            "<span><b>" + r.title + "</b><small>" + r.cat + "</small></span></a></li>").join("")
         : '<li class="search-empty">No match for &ldquo;' + input.value.trim() +
           '&rdquo;. Try a state name, &ldquo;overtime&rdquo; or &ldquo;W-4&rdquo;.</li>';
     };
@@ -691,12 +751,14 @@ function initSearch() {
     const open = () => {
       lastFocus = document.activeElement;
       overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
       input.value = "";
       render();
       setTimeout(() => input.focus(), 30);
     };
     const close = () => {
       overlay.classList.remove("open");
+      document.body.style.overflow = "";
       if (lastFocus) lastFocus.focus();
     };
     document.addEventListener("click", e => {
@@ -705,6 +767,14 @@ function initSearch() {
     overlay.querySelector(".search-close").addEventListener("click", close);
     overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
     input.addEventListener("input", render);
+    overlay.addEventListener("keydown", e => {
+      if (e.key !== "Tab") return;
+      const focusable = [...overlay.querySelectorAll("input,button,a[href]")].filter(el=>el.offsetParent!==null);
+      if (!focusable.length) return;
+      const first=focusable[0], last=focusable[focusable.length-1];
+      if (e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+      else if (!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+    });
     input.addEventListener("keydown", e => {
       if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }

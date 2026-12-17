@@ -58,10 +58,17 @@ def state_tax(state, gross, status="single", k401=0.0, other=0.0, deps=0):
             return 0.0
         return state["base_tax"] + (balance - state["threshold"]) * state["rate"]
     if kind == "mn":
+        # Minn. Stat. 290.0123 subd. 5; 2026 thresholds: MN DOR inflation
+        # amounts https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf
         ded = state["ded"][status]
-        if wages > 244400:  # deduction phases down by up to 80%
-            ded *= 1 - 0.8 * min(1.0, (wages - 244400) / (1107750 - 244400))
-        taxable = max(0.0, wages - ded - state["dep_exempt"] * deps)
+        reduction = 0.03 * max(0.0, min(wages, 337800) - 244400) + 0.10 * max(0.0, wages - 337800)
+        ded -= min(reduction, 0.8 * ded)
+        # Dependent exemption phase-out, Minn. Stat. 290.0121 subd. 2.
+        dep_limit = {"single": 244500, "head": 305600, "joint": 366700}[status]
+        dep_factor = 1.0
+        if wages > dep_limit:
+            dep_factor = max(0.0, 1 - 0.02 * math.ceil((wages - dep_limit) / 2500))
+        taxable = max(0.0, wages - ded - state["dep_exempt"] * deps * dep_factor)
         return bracket(taxable, state["br"][status])
     if kind == "wi":
         ded = wi_standard_deduction(wages, status)
@@ -74,7 +81,14 @@ def state_tax(state, gross, status="single", k401=0.0, other=0.0, deps=0):
         credit -= state["phaseout_rate"] * max(0.0, wages - state["credit_base"][status])
         return max(0.0, wages * state["rate"] - max(0.0, credit))
     if kind == "nm":
-        taxable = max(0.0, wages - FED[status]["ded"])
+        # Dependent deduction (joint/head, after first) and low/middle-income
+        # exemption: NMSA 7-2-39 and 7-2-5.8; NM TRD dependent deduction
+        # https://www.tax.newmexico.gov/wp-content/uploads/2026/08/2020.01.24_NM-Income-Tax-changes-for-the-coming-filing-season.pdf
+        dep_ded = 4000 * max(0, deps - 1) if status in ("joint", "head") else 0
+        threshold, rate = (20000, 0.15) if status == "single" else (30000, 0.10)
+        per_person = max(0.0, 2500 - rate * max(0.0, wages - threshold))
+        low_exempt = per_person * persons(status, deps)
+        taxable = max(0.0, wages - FED[status]["ded"] - dep_ded - low_exempt)
         return bracket(taxable, state["br"][status])
     return 0.0
 
@@ -101,12 +115,14 @@ def fica(gross, status="single", other=0.0):
     return ss, med
 
 
-def local_tax(state, option_id, custom_rate, gross, k401=0.0, other=0.0):
+def local_tax(state, option_id, custom_rate, gross, k401=0.0, other=0.0, status="single", deps=0):
     for opt in state.get("local", []):
         if opt["id"] == option_id:
             rate = custom_rate if opt["rate"] is None else opt["rate"]
-            base = gross - other - (0.0 if opt.get("k401_taxable") else k401)
-            base = max(0.0, base - opt.get("exempt", 0))
+            # Philadelphia taxes Section 125/HSA/FSA too (other_taxable):
+            # https://www.phila.gov/2020-06-15-what-types-of-income-are-not-subject-to-the-wage-tax/
+            base = gross - (0.0 if opt.get("other_taxable") else other) - (0.0 if opt.get("k401_taxable") else k401)
+            base = max(0.0, base - opt.get("exempt", 0) * persons(status, deps))
             return base * (rate or 0)
     return 0.0
 
@@ -133,7 +149,7 @@ def compute(state, gross=75000.0, status="single", periods=26, k401_pct=0.0,
                       step3_extra, step4a, step4b) + step4c * periods
     ss, med = fica(gross, status, other)
     st = state_tax(state, gross, status, k401, other, deps)
-    loc = local_tax(state, local_id, local_rate, gross, k401, other)
+    loc = local_tax(state, local_id, local_rate, gross, k401, other, status, deps)
     items = payroll_items(state, payroll_on, gross)
     deductions = k401 + other + fed + ss + med + st + loc + sum(v for _, v in items)
     result = {
@@ -152,7 +168,7 @@ def compute(state, gross=75000.0, status="single", periods=26, k401_pct=0.0,
             b_fed += max(0.0, bonus - BONUS_HIGH_THRESHOLD) * BONUS_HIGH_RATE
         ss2, med2 = fica(gross + bonus, status, other)
         b_state = (state_tax(state, gross + bonus, status, k401, other, deps) - st)
-        b_local = (local_tax(state, local_id, local_rate, gross + bonus, k401, other) - loc)
+        b_local = (local_tax(state, local_id, local_rate, gross + bonus, k401, other, status, deps) - loc)
         b_items = sum(v for _, v in payroll_items(state, payroll_on, gross + bonus)) \
             - sum(v for _, v in items)
         b_fica = (ss2 - ss) + (med2 - med)

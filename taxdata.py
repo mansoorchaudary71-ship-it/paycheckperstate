@@ -147,8 +147,8 @@ STATES = [
         # 2026 rate and the page says so.
         "local": [
             {"id": "none", "label": "No local tax selected", "rate": 0},
-            {"id": "philly_res", "label": "Philadelphia resident wage tax, 3.735%", "rate": 0.03735, "k401_taxable": True},
-            {"id": "philly_nonres", "label": "Philadelphia non-resident wage tax, 3.425%", "rate": 0.03425, "k401_taxable": True},
+            {"id": "philly_res", "label": "Philadelphia resident wage tax, 3.735%", "rate": 0.03735, "k401_taxable": True, "other_taxable": True},
+            {"id": "philly_nonres", "label": "Philadelphia non-resident wage tax, 3.425%", "rate": 0.03425, "k401_taxable": True, "other_taxable": True},
             {"id": "custom", "label": "Local earned income tax, enter rate", "rate": None, "k401_taxable": True},
         ],
         "payroll": [
@@ -179,7 +179,7 @@ STATES = [
             {"id": "detroit_nonres", "label": "Detroit non-resident, 1.2%", "rate": 0.012, "exempt": 600},
             {"id": "gr_res", "label": "Grand Rapids resident, 1.5%", "rate": 0.015, "exempt": 600},
             {"id": "gr_nonres", "label": "Grand Rapids non-resident, 0.75%", "rate": 0.0075, "exempt": 600},
-            {"id": "custom", "label": "Another Michigan city, enter rate", "rate": None},
+            {"id": "custom", "label": "Another Michigan city, enter rate", "rate": None, "exempt": 600},
         ],
         "payroll": [],
     },
