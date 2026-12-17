@@ -124,7 +124,7 @@ if not os.path.exists(os.path.join(dist, "ads.txt")):
 # FAQ count and answer length on calculator and guide pages.
 for path in sorted(pages):
     rel = os.path.relpath(path, dist)
-    if rel in ("404.html", "blog/index.html") or "/blog/" not in "/" + rel and "calculator" not in rel and rel != "index.html":
+    if rel in ("404.html",) or "/blog/" not in "/" + rel and "calculator" not in rel and rel != "index.html":
         continue
     raw = open(path).read()
     answers = re.findall(r"<details><summary>.*?</summary><p>(.*?)</p></details>", raw, re.S)
@@ -134,6 +134,27 @@ for path in sorted(pages):
         words = len(re.sub(r"<[^>]+>", " ", answer).split())
         if not (40 <= words <= 60):
             failures.append(f"{rel} FAQ answer {words} words")
+
+# Mobile paragraph length, state-specific notes, grammar, answer-first lede.
+for path in sorted(pages):
+    rel = os.path.relpath(path, dist)
+    raw = open(path).read()
+    body = re.sub(r"<details>.*?</details>", "", raw, flags=re.S)
+    for para in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S):
+        words = len(re.sub(r"<[^>]+>", " ", para).split())
+        if words > 55:
+            failures.append(f"{rel} paragraph {words} words")
+    if "Pennsylvania note:" in raw and "pennsylvania" not in rel:
+        failures.append(f"{rel} carries Pennsylvania note")
+    if "a Illinois" in raw or "a Ohio" in raw:
+        failures.append(f"{rel} a/an grammar")
+    if "-paycheck-calculator" in rel and "paycheck-calculator/index" not in rel:
+        m = re.search(r'<p class="lede">(.*?)</p>', raw, re.S)
+        if m and len(re.sub(r"<[^>]+>", " ", m.group(1)).split()) > 45:
+            failures.append(f"{rel} lede over 45 words")
+home_raw = open(os.path.join(dist, "index.html")).read()
+if '"@type": "Organization"' not in home_raw and '"@type":"Organization"' not in home_raw:
+    failures.append("home Organization schema missing")
 print("content-standard checks done")
 
 # Internal links resolve.

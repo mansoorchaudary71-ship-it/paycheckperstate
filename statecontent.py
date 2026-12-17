@@ -4,7 +4,7 @@ its deductions, its worked example, its mistakes and its questions.
 
 STATE_CONTENT = {
 "pennsylvania": {
- "intro": "A PA paycheck calculator has to handle three layers most states do not stack: a flat 3.07% state tax from the first dollar, a local earned income tax in most municipalities, and a 0.07% employee unemployment contribution. On $75,000 single, that is $2,302.50 of state tax and $52.50 of unemployment contribution before any local tax.",
+ "intro": "Pennsylvania taxes wages at a flat 3.07% from the first dollar. Most municipalities add a local earned income tax, and employees pay a 0.07% unemployment contribution. On $75,000 single, state tax is $2,302.50 plus $52.50, before local tax and FICA.",
  "what": [
   "Pennsylvania gives no standard deduction and no personal exemption. The 3.07% rate hits compensation from dollar one, and filing status does not change it, which is why a married couple and a single filer on the same salary owe the same state tax here. Federal tax and FICA sit on top in the usual way: 6.2% Social Security to the $184,500 wage base and 1.45% Medicare on all wages.",
   "The rule that catches people is retirement saving. Employee 401(k) and 403(b) deferrals stay in Pennsylvania taxable compensation even though they leave federal taxable wages, so raising your deferral does not shrink the state line. Section 125 health premiums do come out of Pennsylvania wages, and HSA contributions follow the federal treatment. Then most workers owe a local earned income tax, withheld at the higher of the resident rate where they live and the non-resident rate where they work, plus a local services tax capped at $52 a year."],
@@ -28,7 +28,7 @@ STATE_CONTENT = {
    "No. Pennsylvania allows no standard deduction, no personal exemption and no itemized deductions against compensation. The flat 3.07% applies from the first dollar, which is why lower earners feel the state tax more here than in states that exempt the first slice of income.")],
 },
 "michigan": {
- "intro": "Michigan charges a flat 4.25% state income tax for 2026 after a $5,900 exemption for each person on the return, and 24 cities add their own income tax on top. A single filer on $75,000 outside those cities pays $2,936.75 of state tax; move that job into Detroit as a resident and the city takes another $1,785.60.",
+ "intro": "Michigan taxes wages at a flat 4.25% after a $5,900 exemption per person, and 24 cities add their own income tax. On $75,000 single outside those cities, state tax is $2,936.75; a Detroit resident pays $1,785.60 more in city tax, plus FICA.",
  "what": [
   "The exemption does the work a standard deduction does elsewhere. Single and head of household filers subtract $5,900, a joint return subtracts $11,800, and each dependent adds another $5,900 before the 4.25% rate applies. Michigan tax starts from federal adjusted gross income, so 401(k) deferrals, Section 125 health premiums and payroll HSA contributions all reduce Michigan wages the same way they reduce federal wages.",
   "There is no employee unemployment contribution and no state paid-leave premium in Michigan; unemployment insurance is financed by employer taxes. The extra layer is city tax. Detroit charges 2.4% to residents and 1.2% to non-residents who work in the city, Grand Rapids charges 1.5% and 0.75%, and most other taxing cities charge 1% and 0.5%, each with a per-person exemption such as Detroit's $600."],
@@ -52,7 +52,7 @@ STATE_CONTENT = {
    "No. Michigan unemployment benefits are paid for by taxes on employers, so nothing for unemployment insurance comes out of your paycheck. There is also no state paid-leave premium for employees in 2026. Your stub deductions are federal tax, FICA, state tax and any city tax.")],
 },
 "minnesota": {
- "intro": "An MN paycheck calculator for 2026 needs two things older estimates miss: four state brackets from 5.35% to 9.85% after a $15,300 single standard deduction, and the Minnesota Paid Leave premium that started on January 1, 2026. On $75,000 single, state tax is $3,576.61 and the employee premium adds up to $330 a year.",
+ "intro": "Minnesota taxes wages in four brackets, 5.35% to 9.85%, after a $15,300 single standard deduction. The Paid Leave premium started January 1, 2026. On $75,000 single, state tax is $3,576.61 and the employee premium adds up to $330, plus FICA.",
  "what": [
   "Minnesota is a graduated state with real filing-status differences. The standard deduction is $15,300 single, $30,600 joint and $23,000 head of household, each dependent adds a $5,300 exemption, and the bracket thresholds widen for joint and head of household filers. At high incomes the standard deduction is reduced under Minn. Stat. 290.0123, by up to 80%, and the dependent exemption phases out under section 290.0121. This calculator applies both reductions rather than using the headline amounts at every income.",
   "The new line on the stub is Paid Leave. The total premium is 0.88% of wages for large employers, and your employer may deduct up to 0.44% of wages from your pay, on wages up to $185,000. Some employers cover more than half, so 0.44% is a ceiling, not a promise; the toggle in the calculator lets you switch it off if your employer pays the whole premium. Minnesota has no local income tax, so there is no city layer to add."],
@@ -76,7 +76,7 @@ STATE_CONTENT = {
    "It is $15,300 for single filers, $30,600 for married filing jointly and $23,000 for head of household, plus a $5,300 exemption for each dependent. At incomes above $244,400 the deduction phases down by up to 80%, which this calculator applies automatically.")],
 },
 "wisconsin": {
- "intro": "This paycheck calculator WI workers need for 2026 handles Wisconsin's sliding standard deduction, the part most estimates get wrong. Four brackets run from 3.50% to 7.65%, and the deduction shrinks as income rises: on $75,000 single it is $7,374.40, not the $13,960 maximum, giving state tax of $2,943.52.",
+ "intro": "Wisconsin taxes wages in four brackets, 3.50% to 7.65%, and its standard deduction shrinks as income rises. On $75,000 single the deduction is $7,374.40, not the $13,960 maximum, so state tax is $2,943.52, plus federal tax and FICA.",
  "what": [
   "Wisconsin does not print one standard deduction number because there isn't one. A single filer keeps the full $13,960 only up to $20,119 of income; above that the deduction falls by 12 cents per extra dollar and reaches zero at $136,453. Joint filers start at $25,840 and lose 19.778% of income over $29,040, while head of household starts at $18,030 with a steeper first slope. On top sits a flat $700 exemption for you, a spouse on a joint return and each dependent.",
   "Brackets differ by filing status too: single and head of household share thresholds of $15,110, $51,950 and $332,720, while joint thresholds are $20,150, $69,260 and $443,630. Wisconsin starts from federal adjusted gross income, so 401(k) deferrals, Section 125 premiums and HSA contributions reduce state wages. There is no local income tax and no employee unemployment or paid-leave premium; unemployment insurance is financed solely by employer contributions."],
@@ -103,7 +103,7 @@ STATE_CONTENT = {
 
 STATE_CONTENT.update({
 "ohio": {
- "intro": "Ohio rebuilt its income tax for 2026: no state tax on the first $26,050 of Ohio taxable income, then $332 plus a flat 2.75% on the rest. A single filer on $75,000 pays $1,619 of state tax, and a Columbus worker adds 2.5% city tax, which is larger than the state line itself.",
+ "intro": "Ohio charges no state tax on the first $26,050 of Ohio taxable income, then $332 plus 2.75% on the rest. On $75,000 single, state tax is $1,619. A Columbus worker adds 2.5% city tax, more than the state line, plus FICA.",
  "what": [
   "There is no Ohio standard deduction. Relief comes from a per-person exemption that steps down with income: $2,400 at $40,000 or less, $2,150 to $80,000, $1,900 above that, and nothing once modified adjusted gross income reaches $500,000. A joint return claims the exemption twice and each dependent adds one more, but the $26,050 threshold and the $332 base charge are the same for every filing status.",
   "The cliff at the threshold is real. Taxable income of $26,050 owes nothing; one dollar more owes $332.03, because the $332 covers the first slice once you cross the line. Ohio tax starts from federal adjusted gross income, so 401(k) deferrals reduce state tax. City tax is different: Ohio municipal qualifying wages add 401(k) deferrals back, while Section 125 premiums still come out. Some school districts also levy an income tax on residents, which this calculator does not add."],
@@ -127,7 +127,7 @@ STATE_CONTENT.update({
    "Some do. Residents of a taxing school district pay a separate school district income tax, withheld by employers, with rates set by each district. This calculator covers state and city tax; check your stub or district for a school district line before treating the estimate as complete.")],
 },
 "illinois": {
- "intro": "Illinois keeps it simple and steep: a flat 4.95% state income tax after a $2,925 exemption for each person on the return. A single filer on $75,000 pays $3,567.71 of Illinois tax, the highest state line among the flat-tax states on this site, with no brackets to soften the first dollars.",
+ "intro": "Illinois taxes wages at a flat 4.95% after a $2,925 exemption for each person on the return, with no brackets. On $75,000 single, Illinois tax is $3,567.71, the highest flat-tax state line here, plus federal tax and FICA.",
  "what": [
   "The exemption is the only relief. Single and head of household filers subtract $2,925, a joint return subtracts $5,850, and each dependent adds $2,925 more, with an extra $1,000 for a taxpayer or spouse who is 65 or older or legally blind. The exemption disappears entirely when federal adjusted gross income passes $250,000, or $500,000 on a joint return, a cliff this calculator applies.",
   "Illinois base income starts from federal adjusted gross income, so pre-tax 401(k) deferrals, Section 125 health premiums and payroll HSA contributions all reduce Illinois wages. There is no standard deduction and no itemized deduction to claim instead. Reciprocity matters at the borders: residents of Iowa, Kentucky, Michigan and Wisconsin who work in Illinois can claim exemption from Illinois withholding with Form IL-W-5-NR and be taxed by their home state instead."],
@@ -151,7 +151,7 @@ STATE_CONTENT.update({
    "No city wage tax is added in this calculator for Chicago or other Illinois cities. Your deductions are federal tax, FICA and the flat 4.95% Illinois tax after exemptions. Chicago's higher sales and property taxes affect your budget, but they do not come out of the paycheck.")],
 },
 "utah": {
- "intro": "Utah charges a flat 4.45% for 2026, down from 4.5%, but the rate is only half the design. Instead of a standard deduction, Utah gives a taxpayer credit worth 6% of the federal standard deduction, then claws it back as income rises. On $75,000 single the credit left is $234.05, so state tax is $3,103.45.",
+ "intro": "Utah taxes wages at a flat 4.45%, then gives a taxpayer credit worth 6% of the federal standard deduction, phased out as income rises. On $75,000 single the credit left is $234.05, so state tax is $3,103.45, plus FICA.",
  "what": [
   "The credit starts at $966 for a single filer, 6% of the $16,100 federal standard deduction, and $1,932 on a joint return, with about $130 more for each dependent. It then shrinks by 1.3 cents for every dollar of Utah income over $18,696 single, $28,045 head of household or $37,392 joint. A single filer runs out of credit near $93,000 of income; a joint return keeps some credit to roughly $186,000.",
   "Because the credit phases out, Utah's effective rate climbs with income even though the statutory rate is flat: about 2.8% at $40,000 single and the full 4.45% once the credit is gone. Utah taxable income starts from federal adjusted gross income, so 401(k) deferrals, Section 125 premiums and HSA contributions reduce it, and a bigger deferral also slows the credit clawback. If adjusted gross income is below the federal standard deduction, Utah tax is zero."],
@@ -175,7 +175,7 @@ STATE_CONTENT.update({
    "The rate cut to 4.45% was enacted during the 2026 session and applied back to January 1, 2026. Paychecks early in the year may have been withheld at the old 4.5% pace. The annual liability uses 4.45%, so any early over-withholding settles when you file.")],
 },
 "new-mexico": {
- "intro": "A New Mexico paycheck calculator needs six brackets, from 1.50% to 5.90%, applied to income after the federal standard deduction. A single filer on $75,000 has $58,900 of New Mexico taxable income and pays $2,359.30 of state tax, a lower line than most states on this site despite the 5.90% top rate.",
+ "intro": "New Mexico taxes wages in six brackets, 1.50% to 5.90%, after the federal standard deduction. On $75,000 single, taxable income is $58,900 and state tax is $2,359.30, plus federal tax and FICA. No city wage tax is added.",
  "what": [
   "New Mexico borrows the federal standard deduction: $16,100 single, $32,200 joint and $24,150 head of household for 2026. Brackets then run 1.50%, 3.20%, 4.30%, 4.70%, 4.90% and 5.90%, with joint and head of household thresholds roughly half again as wide as single thresholds. The top 5.90% rate only begins above $210,000 of taxable income single, or $315,000 joint, so most wage earners never reach it.",
   "Because the deduction is federal, filing status moves New Mexico tax twice: once through the deduction and once through the bracket widths. A joint return on $75,000 pays noticeably less state tax than a single filer on the same salary. Taxable income starts from federal adjusted gross income, so 401(k) deferrals, Section 125 premiums and payroll HSA contributions reduce New Mexico wages. New Mexico also allows a $4,000 dependent deduction for joint and head of household filers after the first dependent, and a low- and middle-income exemption of up to $2,500 per person that phases down with income. Both are included in this calculator."],
@@ -199,7 +199,7 @@ STATE_CONTENT.update({
    "Yes. Joint and head of household filers get a $4,000 deduction for each dependent after the first, and the low- and middle-income exemption of up to $2,500 per person is applied and phased down with income. Other household credits are not included, so some families may owe less.")],
 },
 "texas": {
- "intro": "A Texas paycheck has no state income tax line at all: the Texas Constitution bars a tax on the net incomes of individuals. On $75,000 single, only federal income tax of $7,670 and FICA of $5,737.50 come out, leaving $61,592.50 a year, or $2,368.94 from each biweekly check before benefits.",
+ "intro": "Texas has no state income tax: its constitution bars a tax on individuals' net incomes, and there is no city wage tax. On $75,000 single, federal tax is $7,670 and FICA is $5,737.50, leaving $61,592.50 a year before benefits.",
  "what": [
   "What still comes out is federal. Income tax follows the 2026 brackets after the standard deduction for your filing status, Social Security takes 6.2% of wages to the $184,500 wage base, and Medicare takes 1.45% of all wages plus 0.9% above the additional Medicare threshold. Pre-tax choices still matter: a 401(k) deferral cuts federal tax but not FICA, while Section 125 health premiums and payroll HSA contributions cut both.",
   "The trade for no income tax sits outside the paycheck. Texas funds itself heavily through property tax and sales tax, so the comparison that matters is total cost of living, not the stub alone: housing, property tax on a home you own, insurance and sales tax on spending. None of that changes take-home pay, but it decides whether the Texas advantage survives the month. Run the same salary in a taxed state below to see the paycheck gap on its own."],
@@ -223,7 +223,7 @@ STATE_CONTENT.update({
    "Mainly property tax and sales tax, which are paid outside the paycheck. That is why a Texas offer should be compared on total monthly costs, including housing, property tax and insurance, rather than take-home pay alone. The paycheck advantage is real; whether it survives depends on those bills.")],
 },
 "florida": {
- "intro": "Florida does not impose a personal income tax, so a Florida paycheck carries federal tax and FICA only. On $75,000 single that leaves $61,592.50 a year before benefits, the same take-home pay as Texas, and there is no Florida form like a W-4 and no state return to file for wages.",
+ "intro": "Florida has no personal income tax and no city wage tax, so a paycheck carries federal tax and FICA only. On $75,000 single that leaves $61,592.50 a year before benefits, the same as Texas, with no state withholding form or wage return.",
  "what": [
   "The Florida Department of Revenue is explicit: no personal income tax and no filing requirement for individuals, and no state versions of the federal 1040 or W-4. What remains is the federal stack: income tax after the standard deduction, Social Security at 6.2% to the $184,500 wage base, and Medicare at 1.45% plus the 0.9% additional tax above the threshold for your filing status.",
   "Pre-tax elections still change the stub. A traditional 401(k) deferral reduces federal taxable wages but not FICA wages. Health premiums and HSA contributions through a Section 125 cafeteria plan reduce both, saving 7.65% FICA on top of federal tax. The costs Florida shifts elsewhere, such as property tax, homeowners insurance and sales tax, never touch the paycheck, so compare a Florida offer on monthly living costs as well as net pay."],
@@ -247,7 +247,7 @@ STATE_CONTENT.update({
    "Neither state taxes wages, so on the same salary, filing status and pre-tax elections the federal and FICA lines are identical and take-home pay matches to the cent. The difference between the states shows up in property tax, insurance and living costs, not in the paycheck.")],
 },
 "washington": {
- "intro": "A paycheck calculator WA workers can trust has to add back what the no-income-tax headline hides: Washington state charges no income tax on wages, but WA Cares takes 0.58% of gross wages and Paid Family and Medical Leave takes an employee share of about 0.807%. On $75,000 those premiums total $1,040.37 a year.",
+ "intro": "Washington has no income tax on wages, but employees pay WA Cares at 0.58% of gross wages and a Paid Leave share of about 0.807%. On $75,000 those premiums total $1,040.37 a year, on top of federal tax and FICA.",
  "what": [
   "Washington has no individual income tax for 2026, so there is no state bracket, deduction or exemption to model. Instead two premiums come out of gross wages. WA Cares, the long-term care program, charges employees 0.58% with no wage cap; employers do not pay a share unless they choose to, and some workers hold exemptions. Paid Leave charges a total premium of 1.13% of wages up to the $184,500 Social Security cap in 2026, and the employee share is 71.43% of that premium, about 0.807% of wages.",
   "Together the two premiums take about 1.387% of pay below the cap, which is less than most state income taxes but far from nothing. Above $184,500 the Paid Leave premium stops while WA Cares keeps going on every dollar. Both toggles are in the calculator: switch WA Cares off if you hold an exemption, and switch Paid Leave off only if your employer pays your share for you."],

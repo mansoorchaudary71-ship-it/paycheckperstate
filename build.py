@@ -526,7 +526,34 @@ table th:first-child,table td:first-child{position:sticky;left:0;background:inhe
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
+def ensure_period(t):
+    t=t.strip()
+    return t if t.endswith(('.', '!', '?')) else t+'.'
+
+def split_long_paras(body):
+    def repl2(m):
+        inner=m.group(2); attrs=m.group(1)
+        plain=re.sub(r'<[^>]+>',' ',inner)
+        if len(plain.split())<=48: return m.group(0)
+        parts=re.split(r'(?<=[.!?])\s+(?=[A-Z0-9<])',inner)
+        chunks=[];cur=''
+        for part in parts:
+            cand=(cur+' '+part).strip()
+            if cur and len(re.sub(r'<[^>]+>',' ',cand).split())>45:
+                chunks.append(cur);cur=part
+            else: cur=cand
+        if cur: chunks.append(cur)
+        return ''.join(f'<p{attrs}>{c}</p>' for c in chunks)
+    held=[]
+    def hold(m):
+        held.append(m.group(0)); return f'\x00{len(held)-1}\x00'
+    body=re.sub(r'<details>.*?</details>',hold,body,flags=re.S)
+    body=re.sub(r'<p([^>]*)>(.*?)</p>',lambda m: repl2(m),body,flags=re.S)
+    for i,h in enumerate(held): body=body.replace(f'\x00{i}\x00',h)
+    return body
+
 def page(slug,title,desc,body,schema=None):
+ body=split_long_paras(body)
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
  sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"url":canon}
  sch.setdefault('dateModified',DATE_ISO)
@@ -586,6 +613,7 @@ def calc_block(state=None):
         local_picker = (f'<label for="localSel">Local income tax<select id="localSel">{options}</select></label>'
                         '<label for="localRate">Custom local rate % (only for the custom option)'
                         '<input id="localRate" type="number" value="1" min="0" step="0.01" inputmode="decimal"></label>')
+    pa_note = (' Pennsylvania note: enter only health premiums and payroll HSA here; health FSA treatment for Pennsylvania tax is not separately verified. Pennsylvania local services tax (up to $52 a year where adopted) is not included.' if state['slug']=='pennsylvania' and not hub else '')
     payroll_checks = ''.join(
         f'<label class="check"><input type="checkbox" data-payroll="{i["id"]}"'
         f'{" checked" if i["default"] else ""}> {i["label"]}</label>'
@@ -603,7 +631,7 @@ def calc_block(state=None):
 <label for="status">Filing status<select id="status"><option value="single">Single</option><option value="joint">Married filing jointly</option><option value="head">Head of household</option></select></label><p class="small">Married filing separately is not modelled; do not use Single as a substitute.</p>
 <label for="k401">401(k) / 403(b) deferral (% of pay)<input id="k401" type="number" value="0" min="0" max="90" step="0.1" inputmode="decimal"></label>
 <label for="otherPretax">Other pre-tax per year ($, health premium, HSA, FSA)<input id="otherPretax" type="number" value="0" min="0" inputmode="decimal"></label>
-<p class="small" id="inputMsg" role="status"></p><p class="small">The two pre-tax fields are taxed differently. A 401(k) deferral reduces income tax but not Social Security or Medicare. Health premiums and HSA or FSA contributions through payroll reduce income tax and FICA. Pennsylvania note: enter only health premiums and payroll HSA here; health FSA treatment for Pennsylvania tax is not separately verified. Pennsylvania local services tax (up to $52 a year where adopted) is not included.</p>
+<p class="small" id="inputMsg" role="status"></p><p class="small">The two pre-tax fields are taxed differently. A 401(k) deferral reduces income tax but not Social Security or Medicare. Health premiums and HSA or FSA contributions through payroll reduce income tax and FICA.{pa_note}</p>
 {local_picker}{payroll_checks}
 <details class="adv"><summary>Dependents, W-4 and bonus</summary>
 <label for="children">Children under 17 (child tax credit)<input id="children" type="number" value="0" min="0" max="20"></label>
@@ -736,6 +764,26 @@ def scenario_table(state):
             f'<table><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
             f'<tbody>{body}</tbody></table>')
 
+def estimate_note(state):
+    slug=state['slug']
+    extra={
+     'texas':'With no Texas withholding line, any state tax on the stub for Texas workdays is the first thing to query with payroll.',
+     'florida':'With no Florida withholding line, a state tax deduction for Florida workdays needs an explanation from payroll.',
+     'washington':'WA Cares and Paid Leave percentages on the stub should match the toggles above; an employer paying part of the share raises take-home pay.',
+     'pennsylvania':'Pennsylvania withholding, local earned income tax and the unemployment contribution are three separate lines; check each rate on the stub.',
+     'ohio':'Ohio state withholding and city tax are separate lines, and school district tax, where it applies, is a third line this page does not model.',
+     'illinois':'Illinois withholding should reflect the per-person exemption; a missing exemption on the state form over-withholds all year.',
+     'michigan':'Michigan state withholding and city tax are separate lines; residents and non-residents of a taxing city are withheld at different city rates.',
+     'minnesota':'Minnesota withholding and the Paid Leave premium are separate lines; the premium share your employer passes on decides the second line.',
+     'utah':'Utah withholding will not show the taxpayer credit as its own line; it is folded into the state withholding calculation.',
+     'wisconsin':'Wisconsin withholding uses its own tables and exemption certificate, so the state line rarely matches a flat percentage of gross pay.',
+     'new-mexico':'New Mexico withholding follows the federal standard deduction, so a W-4 change can move both federal and state lines.',
+    }[slug]
+    return (f"This page spreads estimated annual {state['name']} and federal liability evenly across pay periods. "
+            f"Employers withhold under IRS Publication 15-T and state tables, using your W-4, benefit elections, "
+            f"work location and payroll setup, so one real deposit can differ. {extra} "
+            f"Use the estimate to compare salaries and states, then confirm withholding on your stub.")
+
 def state_body(state):
     c = STATE_CONTENT[state['slug']]
     r = example(state)
@@ -755,7 +803,7 @@ def state_body(state):
 <div class="row"><span>Take-home per month</span><b>{money(r['monthly'])}</b></div></aside></section>
 {rail_tabs(state['slug'])}
 {calc_block(state)}
-<h2>What actually comes out of a {state['name']} paycheck</h2>
+<h2>What actually comes out of {'an' if state['name'][0] in 'AEIOU' else 'a'} {state['name']} paycheck</h2>
 <p>{c['what'][0]}</p><p>{c['what'][1]}</p>
 <p>{c['local_note']}</p>
 <h2>{c['example_title']}</h2>
@@ -765,14 +813,14 @@ def state_body(state):
 <p>On $75,000 single with no pre-tax deductions or local tax, {state['name']} take-home pay is {diffs[0]} and {diffs[1]}. Compare the <a href="/{n1['slug']}-paycheck-calculator/">{n1['name']}</a> and <a href="/{n2['slug']}-paycheck-calculator/">{n2['name']}</a> calculators on identical inputs.</p>
 {neighbor_table(state)}
 <h2>Mistakes people make in {state['name']}</h2>
-<p><strong>{c['mistakes'][0].split('. ')[0]}.</strong> {' '.join(c['mistakes'][0].split('. ')[1:])}</p>
-<p><strong>{c['mistakes'][1].split('. ')[0]}.</strong> {' '.join(c['mistakes'][1].split('. ')[1:])}</p>
-<p><strong>{c['mistakes'][2].split('. ')[0]}.</strong> {' '.join(c['mistakes'][2].split('. ')[1:])}</p>
-<h2>Checking a {state['name']} pay stub</h2>
+<p><strong>{c['mistakes'][0].split('. ')[0]}.</strong> {ensure_period(' '.join(c['mistakes'][0].split('. ')[1:]))}</p>
+<p><strong>{c['mistakes'][1].split('. ')[0]}.</strong> {ensure_period(' '.join(c['mistakes'][1].split('. ')[1:]))}</p>
+<p><strong>{c['mistakes'][2].split('. ')[0]}.</strong> {ensure_period(' '.join(c['mistakes'][2].split('. ')[1:]))}</p>
+<h2>Checking {'an' if state['name'][0] in 'AEIOU' else 'a'} {state['name']} pay stub, line by line</h2>
 <p>{STATE_CHECKS[state['slug']]}</p>
 {scenario_table(state)}
 <h2>Estimate vs. actual withholding in {state['name']}</h2>
-<p>This page spreads estimated annual {state['name']} and federal liability across pay periods. Employers withhold under IRS Publication 15-T and state tables, using your W-4, benefit elections, work location and payroll setup, so one real deposit can differ. Use the estimate to compare salaries and states, then confirm withholding on your stub.</p>
+<p>{estimate_note(state)}</p>
 <h2>{state['name']} take-home pay by salary</h2>
 {salary_table(state)}
 <p>Run the same salary on the <a href="/paycheck-calculator/">all-states hub</a>. Read <a href="/blog/gross-vs-net-pay/">gross vs net pay</a>, <a href="/blog/no-income-tax-states/">no-income-tax states</a> and the <a href="/blog/w4-explained/">W-4 guide</a>; price overtime weeks in the <a href="/overtime-calculator/">overtime calculator</a>.</p>
@@ -801,6 +849,7 @@ CHANGELOG = """<h2>December 17, 2026</h2><ul>
 <li>Washington WA Cares and Paid Leave premiums and Minnesota Paid Leave premium added as toggleable deductions.</li>
 <li>Dependents and child tax credit, W-4 Steps 3 and 4, and bonus supplemental withholding added. Source: IRS Revenue Procedure 2025-32 and Publication 15-B.</li>
 <li>Every calculator gained Excel and PDF downloads built in the browser from current inputs.</li>
+<li>State openings rewritten answer-first with the rate, local layer and $75,000 result in the first lines; long paragraphs split for mobile reading; estimate notes made state-specific.</li>
 <li>Audit fixes: hub calculator now applies state premiums and local tax, Minnesota phase-downs corrected, Philadelphia wage-tax base corrected, Michigan city exemption is per person, New Mexico dependent deduction and low/middle-income exemption added, input validation and accessibility fixes applied.</li><li>All pages rewritten and rechecked against the permanent content standard: answer-first openings, five FAQs per guide and tool, stub-check sections and a second worked scenario on every state page, sources and dates aligned.</li><li>Methodology and changelog pages added; state pages rewritten with state-specific examples, mistakes and questions.</li><li>Recovery check: every page classified, none pruned or merged; hub page title made distinct from the homepage title; Google ad settings link added to the privacy and cookie policies.</li></ul>
 <p>Earlier versions used 2026 federal figures with simplified state rules. Figures are reviewed every January and after announced rate changes.</p>"""
 
@@ -870,7 +919,7 @@ def build():
 <h2>Common mistakes when estimating take-home pay</h2><p><strong>Using the top bracket as your tax rate.</strong> Brackets are marginal: each rate applies only to income inside that slice, so your effective rate is always lower than your top rate. <strong>Forgetting FICA.</strong> Social Security and Medicare take 7.65% of most wages before income tax is even considered, which surprises people pricing a first salary. <strong>Ignoring local tax.</strong> Pennsylvania municipalities, Ohio cities and some Michigan cities tax wages on top of the state rate; the Pennsylvania, Ohio and Michigan calculators price that layer. <strong>Annualising one heavy paycheck.</strong> Overtime and bonuses make single deposits look larger than the year will be. <strong>Comparing gross offers across states.</strong> A $78,000 offer in a taxed state can deposit less than $75,000 in Texas once state tax is priced, which is exactly the comparison the state pages make side by side.</p>
 <h2>Sources and review</h2><p>Federal brackets and standard deductions come from <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Revenue Procedure 2025-32</a> for tax year 2026. FICA rates follow <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751</a> and the <a href="https://www.ssa.gov/cola/factsheets/2026.html" rel="noopener">Social Security Administration wage base</a> of $184,500. Withholding limits follow <a href="https://www.eitc.irs.gov/pub/irs-pdf/p15t.pdf" rel="noopener">IRS Publication 15-T</a>. State rates come from each state revenue department named on its page. Last verified December 17, 2026. Figures are reviewed every January and after any announced mid-year rate change, and every page carries its last-updated date so an old estimate is easy to spot. Corrections with an official source link are checked and applied to the calculator, worked example and salary table together.</p>
 {home_faq_html}<script type="application/ld+json">{json.dumps(home_faq_schema)}</script>"""
- urls.append(page('',f'Paycheck Calculator by State {TAX_YEAR} | {BRAND}','Free paycheck calculators for Texas, Florida, Pennsylvania, Ohio, Illinois and more. Estimate 2026 take-home pay with federal tax, FICA and state tax shown openly.',home,{"@context":"https://schema.org","@type":"WebSite","name":BRAND,"url":SITE_URL+"/"}))
+ urls.append(page('',f'Paycheck Calculator by State {TAX_YEAR} | {BRAND}','Free paycheck calculators for Texas, Florida, Pennsylvania, Ohio, Illinois and more. Estimate 2026 take-home pay with federal tax, FICA and state tax shown openly.',home,{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":BRAND,"url":SITE_URL+"/"},{"@type":"Organization","name":BRAND,"url":SITE_URL+"/","email":"support@paycheckperstate.com","founder":{"@type":"Person","name":"Muhammad Mansoor Haidar","jobTitle":"Founder & Lead Operator"},"address":{"@type":"PostalAddress","streetAddress":"H3, Johar Town","addressLocality":"Lahore","addressCountry":"PK"}}]}))
  hub_faq_html,hub_faq_schema=faq([
   ("Which state keeps the most of a $75,000 salary?","Texas and Florida tie at the top because neither taxes wages. Washington sits just below them once WA Cares and Paid Leave premiums are counted. Federal tax and FICA are identical everywhere, so the ranking is purely the state layer on these exact inputs."),
   ("Why is Pennsylvania lower than its 3.07% rate suggests?","Pennsylvania taxes compensation from the first dollar with no standard deduction, most municipalities add local earned income tax, and employees pay a 0.07% unemployment contribution. The Pennsylvania page prices each layer separately so the combined rate is fully visible on one page."),
@@ -922,8 +971,8 @@ def build():
   ("Which guide should I read first?","Start with how paycheck taxes work if a deposit changed, the W-4 guide if you are starting a job or your household changed, gross vs net pay if stub terms are unclear, and no-income-tax states if a move or remote job is being priced."),
   ("Are guide figures the same as calculator figures?","Yes. Guides and calculators use the same 2026 federal brackets, standard deduction, Social Security wage base and state rules, checked against the official sources linked on each page. A disagreement between a guide and a calculator is treated as a defect to correct."),
   ("Do the guides replace tax advice?","No. Guides are general information with worked examples, not personal tax advice. Households with multiple jobs, large credits, equity pay or multi-state work should confirm withholding with IRS Publication 15-T, the IRS estimator, their state revenue department or a tax professional."),
-  ("How often are guides updated?","Every January when federal and state figures change, and after announced mid-year rate or premium changes. Each guide shows its verification date, links its official sources, and corrections are entered on the changelog with the source behind the change."),
-  ("Can I test a guide example on my salary?","Yes. Every guide links to the state calculator hub, and each state page runs the same inputs under that state's rules. Enter salary, filing status and pre-tax amounts once, then compare take-home pay, keep rate and each deduction line.")])
+  ("How often are guides updated?","Every January when federal and state figures change, and after announced mid-year rate or premium changes. Each guide shows its verification date, links its official sources, and corrections are entered on the changelog with the official source behind each change, so readers can see what moved and why."),
+  ("Can I test a guide example on my salary?","Yes. Every guide links to the state calculator hub, and each state page runs the same inputs under that state's rules. Enter salary, filing status and pre-tax amounts once, then compare take-home pay, keep rate and each deduction line side by side before deciding.")])
  blog_cards=''.join(f'<div class="card"><h3><a href="/blog/{b[0]}/">{b[1]}</a></h3><p>{b[2]}</p></div>' for b in blogs)
  urls.append(page('blog',f'Paycheck Guides | {BRAND}','Plain-English paycheck guides for 2026: how paycheck taxes work, Form W-4 explained, gross vs net pay, and states with no income tax on wages compared.',f'<h1>Paycheck Guides</h1><p>Plain-English explanations of the numbers on your pay stub: how the three tax layers stack, what Form W-4 actually controls, why gross and net differ so much, and what zero state income tax is really worth. Each guide uses 2026 figures and links back to the state calculators so you can test your own salary.</p><div class="grid">{blog_cards}</div><h2>Which guide answers which question</h2><p>If a deposit changed and you do not know why, start with how paycheck taxes work: it walks the deduction order from gross pay to net, including why Social Security withholding stops late in the year for high earners. If you are starting a job or your household changed, the W-4 guide covers each step of the form and when a new one is worth filing. If the words on your stub are the problem, gross vs net pay defines every common line. If a move or remote job is on the table, the no-income-tax states guide prices Texas, Florida and Washington against taxed states on the same salary, then lists the housing, insurance and sales-tax checks that decide whether the saving survives.</p><h2>How the guides and calculators fit together</h2><p>Guides explain one mechanism at a time; state calculators price that mechanism under the rules of a named state. A claim in a guide, such as the $184,500 Social Security wage base or the $2,200 child amount on Form W-4, is the same figure the calculators use, checked against the official source linked at the end of the guide. If a guide and a calculator ever disagree, that is a defect: email the page and figure so both can be corrected together and logged on the changelog.</p><h2>Sources</h2><p>Last verified December 17, 2026. Federal figures come from <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Revenue Procedure 2025-32</a>, <a href="https://www.eitc.irs.gov/pub/irs-pdf/p15t.pdf" rel="noopener">IRS Publication 15-T</a> and the <a href="https://www.ssa.gov/cola/factsheets/2026.html" rel="noopener">Social Security Administration</a>. State figures link to each revenue department from the state page.</p>{blog_faq_html}<script type="application/ld+json">{json.dumps(blog_faq_schema)}</script><h2>Start with your state</h2><p>Guides explain the system; calculators price it. Pick your state from the <a href="/paycheck-calculator/">paycheck calculator hub</a>, then read the guide that matches your question. Every guide uses 2026 figures, states its sources, and links back to the calculators so each claim can be tested on your own salary rather than taken on trust.</p>'))
  for slug,title,desc in blogs:
