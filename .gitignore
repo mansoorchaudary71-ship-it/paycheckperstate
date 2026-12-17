@@ -1,0 +1,8 @@
+dist/
+notes/
+internal/
+*notes*.md
+*-notes.md
+*.local.md
+.DS_Store
+__pycache__/
