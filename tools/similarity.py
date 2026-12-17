@@ -3,7 +3,7 @@
 
 Reads the built pages in dist/, strips header, footer, scripts and the
 calculator form labels, then reports Jaccard overlap of 5-word shingles
-for every pair. No pair should exceed about 60%.
+for every pair. No pair should exceed 25%.
 """
 import itertools
 import os
@@ -56,10 +56,10 @@ def main():
     print("\nHighest pairs:")
     for overlap, a, b in worst[:5]:
         print(f"  {a} / {b}: {overlap:.1f}%")
-    if worst and worst[0][0] > 60:
-        print("FAIL: a pair exceeds 60% overlap")
+    if worst and worst[0][0] > 25:
+        print("FAIL: a pair exceeds 25% overlap")
         return 1
-    print("PASS: no pair exceeds 60% overlap")
+    print("PASS: no pair exceeds 25% overlap")
     return 0
 
 

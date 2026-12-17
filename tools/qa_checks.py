@@ -94,6 +94,48 @@ for path in sorted(pages):
         failures.append(f"{rel} zero result in raw HTML")
 print(f"checked {len(pages)} built pages for h1, canonical, JSON-LD, pre-filled results")
 
+# Content-standard checks: banned phrases, meta length, dates, ads.txt.
+BANNED = ["in today's fast-paced world", "it is important to note", "let's dive in",
+          "delve", "navigate the complexities", "unlock", "seamless",
+          "game-changer", "comprehensive guide", "in conclusion", "lorem ipsum"]
+for path in sorted(pages):
+    raw = open(path).read()
+    rel = os.path.relpath(path, dist)
+    if rel == "404.html":
+        continue
+    low = raw.lower()
+    for phrase in BANNED:
+        if phrase in low:
+            failures.append(f"{rel} banned phrase: {phrase}")
+    if "\\$" in raw:
+        failures.append(f"{rel} escaped dollar sign")
+    meta = re.search(r'name="description" content="([^"]+)"', raw)
+    if not meta or not (110 <= len(meta.group(1)) <= 170):
+        failures.append(f"{rel} meta description length {len(meta.group(1)) if meta else 0}")
+    if '"dateModified": "2026-12-17"' not in raw:
+        failures.append(f"{rel} dateModified mismatch")
+    if "December 17, 2026" not in raw:
+        failures.append(f"{rel} visible date missing")
+sitemap = open(os.path.join(dist, "sitemap.xml")).read()
+if sitemap.count("<lastmod>2026-12-17</lastmod>") != 29:
+    failures.append("sitemap lastmod count/date mismatch")
+if not os.path.exists(os.path.join(dist, "ads.txt")):
+    failures.append("ads.txt missing")
+# FAQ count and answer length on calculator and guide pages.
+for path in sorted(pages):
+    rel = os.path.relpath(path, dist)
+    if rel in ("404.html", "blog/index.html") or "/blog/" not in "/" + rel and "calculator" not in rel and rel != "index.html":
+        continue
+    raw = open(path).read()
+    answers = re.findall(r"<details><summary>.*?</summary><p>(.*?)</p></details>", raw, re.S)
+    if len(answers) < 5:
+        failures.append(f"{rel} FAQ count {len(answers)}")
+    for answer in answers:
+        words = len(re.sub(r"<[^>]+>", " ", answer).split())
+        if not (40 <= words <= 60):
+            failures.append(f"{rel} FAQ answer {words} words")
+print("content-standard checks done")
+
 # Internal links resolve.
 missing = []
 for path in pages:

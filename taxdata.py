@@ -8,7 +8,9 @@ December 17, 2026. Review each January and after any rate change.
 # og:image, the sitemap and robots.txt all read from it.
 SITE_URL = "https://paycheckperstate.com"
 BRAND = "Paycheck Per State"
+TAX_YEAR = 2026
 DATE = "December 17, 2026"
+DATE_ISO = "2026-12-17"
 PHONE_DISPLAY = "+92 340 9290101"
 PHONE_TEL = "+923409290101"
 
@@ -46,6 +48,8 @@ IRS_SOURCES = [
      "https://www.ssa.gov/cola/factsheets/2026.html"),
     ("IRS Publication 15-B (cafeteria plans, HSA, supplemental wages)",
      "https://www.irs.gov/pub/irs-pdf/p15b.pdf"),
+    ("IRS Publication 15-T, federal income tax withholding methods",
+     "https://www.eitc.irs.gov/pub/irs-pdf/p15t.pdf"),
 ]
 
 # State records. kind drives the formula in build.py and in the browser code;
@@ -55,7 +59,7 @@ STATES = [
         "name": "Texas", "slug": "texas", "abbr": "TX", "kind": "none",
         "phrase": "texas paycheck calculator",
         "rule": "no state income tax",
-        "meta": "Texas paycheck calculator 2026: no state income tax, so only federal tax and FICA come out. See take-home pay by salary and pay schedule.",
+        "meta": "Texas paycheck calculator 2026: no state income tax, so only federal tax and FICA come out. See take-home pay by salary, filing status and pay schedule.",
         "sources": [("Texas Constitution, Article VIII, Section 24-a (no tax on net incomes of individuals)",
                      "https://tcss.legis.texas.gov/resources/CN/htm/CN.8/CN.8.24-a.htm")],
         "neighbors": ["florida", "new-mexico"],
@@ -66,7 +70,7 @@ STATES = [
         "name": "Florida", "slug": "florida", "abbr": "FL", "kind": "none",
         "phrase": "florida paycheck calculator",
         "rule": "no state income tax",
-        "meta": "Florida paycheck calculator 2026: Florida has no personal income tax and no state W-4. Estimate federal tax, FICA and take-home pay.",
+        "meta": "Florida paycheck calculator 2026: Florida has no personal income tax and no state W-4. Estimate federal tax, FICA, pre-tax deductions and take-home pay.",
         "sources": [("Florida Department of Revenue, no personal income tax",
                      "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466")],
         "neighbors": ["texas", "ohio"],
@@ -82,7 +86,7 @@ STATES = [
         # Exemption per person by income, ORC 5747.025; indexing suspended
         # 2025-2026, $0 at $500,000 modified AGI from 2026.
         "exempt_tiers": [(40000, 2400), (80000, 2150), (499999, 1900), (10**9, 0)],
-        "meta": "Ohio paycheck calculator 2026: no state tax up to $26,050, then $332 plus 2.75%. Add Columbus city tax and see your real take-home pay.",
+        "meta": "Ohio paycheck calculator 2026: no state tax up to $26,050 of taxable income, then $332 plus 2.75%. Add Columbus city tax and see real take-home pay.",
         "sources": [
             ("Ohio Revised Code 5747.02, 2026 rate schedule",
              "https://codes.ohio.gov/assets/laws/revised-code/authenticated/57/5747/5747.02/9-30-2025/5747.02-9-30-2025.pdf"),
@@ -108,7 +112,7 @@ STATES = [
         "rule": "flat 4.95% after a $2,925 exemption per person",
         "rate": 0.0495, "exempt": 2925,
         "exempt_agi_limit": {"single": 250000, "head": 250000, "joint": 500000},
-        "meta": "Illinois paycheck calculator 2026: flat 4.95% state tax after a $2,925 exemption for each person on the return. See take-home pay now.",
+        "meta": "Illinois paycheck calculator 2026: flat 4.95% state tax after a $2,925 exemption for each person on the return. See take-home pay by salary now.",
         "sources": [
             ("Illinois Department of Revenue, exemption allowance $2,925 for 2026",
              "https://tax.illinois.gov/questionsandanswers/answer.851.html"),
@@ -126,7 +130,7 @@ STATES = [
         "phrase": "pa paycheck calculator",
         "rule": "flat 3.07% from the first dollar, 401(k) contributions still taxed",
         "rate": 0.0307,
-        "meta": "PA paycheck calculator 2026: flat 3.07% state tax, 401(k) still taxed by Pennsylvania, plus local earned income tax. See take-home pay.",
+        "meta": "PA paycheck calculator 2026: flat 3.07% state tax from the first dollar, 401(k) still taxed by Pennsylvania, plus local earned income tax. See net pay.",
         "sources": [
             ("Pennsylvania Department of Revenue, tax rates",
              "https://www.pa.gov/agencies/revenue/resources/tax-rates"),
@@ -161,7 +165,7 @@ STATES = [
         "phrase": "paycheck calculator michigan",
         "rule": "flat 4.25% after a $5,900 exemption per person, city tax in 24 cities",
         "rate": 0.0425, "exempt": 5900,
-        "meta": "Michigan paycheck calculator 2026: flat 4.25% after a $5,900 exemption per person. Add Detroit or Grand Rapids city tax and see net pay.",
+        "meta": "Michigan paycheck calculator 2026: flat 4.25% after a $5,900 exemption for each person. Add Detroit or Grand Rapids city tax and see take-home pay.",
         "sources": [
             ("Michigan Treasury, 2026 individual income tax rate stays 4.25%",
              "https://www.michigan.gov/treasury/news/2026/04/15/state-individual-income-tax-rate-for-2026-tax-year-determined"),
@@ -195,7 +199,7 @@ STATES = [
             "joint": [(48700, .0535), (193480, .068), (337930, .0785), (10**9, .0985)],
             "head": [(41010, .0535), (164800, .068), (270060, .0785), (10**9, .0985)],
         },
-        "meta": "MN paycheck calculator 2026: Minnesota brackets from 5.35% to 9.85%, $15,300 single standard deduction, and the new paid leave premium.",
+        "meta": "MN paycheck calculator 2026: Minnesota brackets from 5.35% to 9.85%, $15,300 single standard deduction, dependent exemptions and paid leave premium.",
         "sources": [
             ("Minnesota Department of Revenue, 2026 brackets, standard deduction and dependent exemption",
              "https://www.revenue.state.mn.us/press-release/2025-12-16/minnesota-income-tax-brackets-standard-deduction-and-dependent-exemption"),
@@ -223,7 +227,7 @@ STATES = [
         # 2026 amounts: Utah Legislature 2026 Tax Credit Review.
         "credit_rate": 0.06, "dep_amount": 2167, "phaseout_rate": 0.013,
         "credit_base": {"single": 18696, "joint": 37392, "head": 28045},
-        "meta": "Utah paycheck calculator 2026: flat 4.45% state tax with the taxpayer credit applied and phased out correctly. See your take-home pay.",
+        "meta": "Utah paycheck calculator 2026: flat 4.45% state tax with the taxpayer credit applied and phased out as income rises. See take-home pay by salary.",
         "sources": [
             ("Utah Code 59-10-104, 4.45% rate from January 1, 2026",
              "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S104.html"),
@@ -248,7 +252,7 @@ STATES = [
             "head": [(15110, .035), (51950, .044), (332720, .053), (10**9, .0765)],
             "joint": [(20150, .035), (69260, .044), (443630, .053), (10**9, .0765)],
         },
-        "meta": "Paycheck calculator WI 2026: Wisconsin brackets from 3.50% to 7.65% with the sliding standard deduction worked out for your income.",
+        "meta": "Paycheck calculator WI 2026: Wisconsin brackets from 3.50% to 7.65% with the sliding standard deduction and $700 exemptions worked out for your income.",
         "sources": [
             ("Wisconsin Department of Revenue, tax rates",
              "https://www.revenue.wi.gov/Pages/FAQS/pcs-taxrates.aspx"),
@@ -265,7 +269,7 @@ STATES = [
         "name": "Washington", "slug": "washington", "abbr": "WA", "kind": "none",
         "phrase": "paycheck calculator wa",
         "rule": "no state income tax, but WA Cares and Paid Leave premiums come out",
-        "meta": "Paycheck calculator WA 2026: Washington state has no income tax, but WA Cares 0.58% and Paid Leave premiums still come out of your pay.",
+        "meta": "Paycheck calculator WA 2026: Washington state has no income tax, but WA Cares at 0.58% and Paid Leave premiums still come out of every paycheck.",
         "sources": [
             ("Washington Department of Revenue, income tax",
              "https://dor.wa.gov/taxes-rates/income-tax"),
@@ -296,10 +300,12 @@ STATES = [
             "joint": [(8000, .015), (25000, .032), (50000, .043), (100000, .047), (315000, .049), (10**9, .059)],
             "head": [(8000, .015), (25000, .032), (50000, .043), (100000, .047), (315000, .049), (10**9, .059)],
         },
-        "meta": "New Mexico paycheck calculator 2026: six state brackets from 1.50% to 5.90% on income after the federal standard deduction. See net pay.",
+        "meta": "New Mexico paycheck calculator 2026: six state brackets from 1.50% to 5.90% after the federal standard deduction, dependent deduction and exemption.",
         "sources": [
             ("New Mexico Legislature analysis, income tax brackets",
              "https://www.nmlegis.gov/sessions/25 Regular/AgencyAnalysis/SB0140_333.pdf"),
+            ("New Mexico Taxation and Revenue Department, dependent deduction",
+             "https://www.tax.newmexico.gov/wp-content/uploads/2026/08/2020.01.24_NM-Income-Tax-changes-for-the-coming-filing-season.pdf"),
         ],
         "neighbors": ["texas", "utah"],
         "local": [],
