@@ -191,6 +191,12 @@ EXTRA_CSS = """
 .src-list li{margin:6px 0}
 @media(max-width:900px){.hero h1{font-size:52px;letter-spacing:-2px}}
 """
+EXTRA_CSS += """
+/* Hard sharp edges on hero panels, Owncap style */
+.hero,.hero-panel,.page-hero,.page-hero:before,.stub-back,.hero-card,
+.ten-sec,.mini-stub,.hero-field,.hero .btn,.hero-nav .contact{
+  border-radius:0!important}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 
 def page(slug,title,desc,body,schema=None):
