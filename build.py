@@ -196,6 +196,64 @@ EXTRA_CSS += """
 .ten-sec,.mini-stub,.hero-field,.hero .btn,.hero-nav .contact{
   border-radius:0!important}
 """
+EXTRA_CSS += """
+/* Premium hover system: buttons, tabs, nav, cards, links */
+:root{--ease:cubic-bezier(.22,1,.36,1);--glow:0 18px 38px rgba(0,200,83,.42)}
+.btn,button,.rail-cta{position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .35s var(--ease),color .25s ease}
+.btn::after,button::after,.rail-cta::after{content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.38) 50%,transparent 68%);
+  transform:translateX(-130%) skewX(-18deg);transition:transform .65s var(--ease);pointer-events:none}
+.btn:hover,button:hover,.rail-cta:hover{transform:translateY(-3px) scale(1.015)}
+.btn:hover{box-shadow:0 24px 46px rgba(4,47,53,.45),0 0 0 1px rgba(46,232,138,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+button:hover,.rail-cta:hover{box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:hover::after,button:hover::after,.rail-cta:hover::after{transform:translateX(130%) skewX(-18deg)}
+.btn:active,button:active,.rail-cta:active{transform:translateY(-1px) scale(.985);transition-duration:.08s}
+.nav a:not(.logo),.hero-nav a:not(.logo):not(.contact):not(.arrow){position:relative;transition:color .25s ease}
+.nav a:not(.logo)::after,.hero-nav a:not(.logo):not(.contact):not(.arrow)::after{content:'';position:absolute;left:0;right:100%;bottom:2px;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,#2ee88a,#00b85c);transition:right .35s var(--ease)}
+.nav a:not(.logo):hover::after,.hero-nav a:not(.logo):not(.contact):not(.arrow):hover::after{right:0}
+.contact{transition:background .3s var(--ease),color .3s ease,box-shadow .3s var(--ease),transform .3s var(--ease)}
+.contact:hover{background:var(--teal);color:#fff!important;transform:translateY(-2px);box-shadow:0 14px 28px rgba(1,45,52,.35)}
+.hero-nav .contact:hover{background:#fff;color:var(--teal)!important;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.arrow{transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s ease}
+.arrow:hover{transform:translate(3px,-3px) rotate(8deg) scale(1.08);box-shadow:0 16px 32px rgba(0,190,100,.55)}
+.logo{transition:transform .3s var(--ease)}.logo:hover{transform:translateY(-1px)}
+.rail-nav a{position:relative;transition:background .3s var(--ease),color .25s ease,padding-left .3s var(--ease),transform .3s var(--ease)}
+.rail-nav a:not(.on):hover{background:linear-gradient(90deg,rgba(46,232,138,.22),rgba(255,255,255,.05));color:#fff;padding-left:30px}
+.rail-nav a:not(.on):hover span{opacity:1;color:#5ff0a4}
+.rail-nav a.on{transition:box-shadow .35s var(--ease),transform .35s var(--ease)}
+.rail-nav a.on:hover{transform:translateX(4px);box-shadow:0 16px 34px rgba(0,200,83,.55)}
+.photo-tab{transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.photo-tab img{transition:transform .6s var(--ease),filter .45s ease}
+.photo-tab:hover img,.photo-tab:focus-visible img{transform:scale(1.09);filter:saturate(1.12)}
+.photo-tab .keep{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.photo-tab:hover .keep{transform:translateY(-2px) scale(1.06);box-shadow:0 10px 22px rgba(0,200,83,.5)}
+.photo-tab .ov{transition:padding-bottom .35s var(--ease)}
+.photo-tab:hover .ov{padding-bottom:20px}
+.grid .card{position:relative;transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .3s ease}
+.grid .card::before{content:'';position:absolute;left:24px;right:24px;top:0;height:4px;border-radius:0 0 99px 99px;
+  background:linear-gradient(90deg,#2ee88a,#cfc4f5);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.grid .card:hover{transform:translateY(-7px) rotate(-.3deg);box-shadow:0 30px 58px rgba(1,45,52,.22);border-color:#bfe8d2}
+.grid .card:hover::before{transform:scaleX(1)}
+.card h3 a{transition:color .25s ease}.stat{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.stat:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(1,45,52,.16)}
+.foot-links a,.foot-states a{transition:background .3s ease,color .25s ease,transform .3s var(--ease),border-color .3s ease,box-shadow .3s var(--ease)}
+.foot-links a:hover,.foot-states a:hover{background:linear-gradient(135deg,#2ee88a,#00c853);color:#fff;border-color:transparent;transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,200,83,.4)}
+.crumb a{transition:color .25s ease}.crumb a:hover{color:var(--green-dark);text-decoration:underline}
+details{transition:border-color .3s ease,box-shadow .35s var(--ease),transform .35s var(--ease)}
+details:hover{border-color:#bfe8d2;box-shadow:0 16px 34px rgba(1,45,52,.12);transform:translateY(-2px)}
+summary{transition:color .25s ease}summary:hover{color:#00a854}
+input,select{transition:border-color .25s ease,box-shadow .3s var(--ease)}
+input:hover,select:hover{border-color:#8fd9b4}
+tbody tr{transition:background .2s ease}tbody tr:hover td{background:rgba(231,248,238,.65)}
+.calc .card:last-child tbody tr:hover td{background:rgba(255,255,255,.07)}
+a{transition:color .25s ease}
+@media(hover:none){.btn:hover,button:hover,.rail-cta:hover,.grid .card:hover,.stat:hover,details:hover,
+.foot-links a:hover,.foot-states a:hover,.arrow:hover,.contact:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.btn::after,button::after,.rail-cta::after{display:none}
+.btn:hover,button:hover,.rail-cta:hover,.photo-tab:hover,.grid .card:hover{transform:none}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 
 def page(slug,title,desc,body,schema=None):
