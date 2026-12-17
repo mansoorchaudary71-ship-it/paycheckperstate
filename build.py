@@ -466,6 +466,40 @@ EXTRA_CSS += """
 .search-btn span{display:none}}
 @media(prefers-reduced-motion:reduce){.search-btn:active{transform:none}}
 """
+EXTRA_CSS += """
+/* Hover keeps font colour: lift, shadow and background may change,
+   text colour stays exactly as at rest so it never turns unreadable. */
+a:hover{color:var(--green-dark)}
+.logo:hover{color:var(--teal)}
+.foot .logo:hover{color:#fff}
+.nav a:not(.logo):hover,.hero-nav a:not(.logo):not(.contact):not(.search-btn):hover{color:var(--teal)}
+.card h3 a:hover,.tool-card h3 a:hover{color:var(--teal)}
+.tool-card.dark h3 a:hover{color:#fff}
+.crumb a:hover{color:var(--muted)}
+summary:hover,.adv summary:hover{color:inherit}
+.btn:hover{color:#fff!important}
+button:hover{color:var(--teal)}
+.rail-cta,.rail-cta:hover{color:var(--teal)!important}
+.contact:hover{background:#0a454f;color:#fff!important}
+.hero-nav .contact:hover{background:var(--mint);color:#012d34!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.search-btn:hover,.hero-nav .search-btn:hover{color:#6e6d7a}
+.search-btn:hover svg,.hero-nav .search-btn:hover svg{color:#9e9ea7}
+.search-close:hover{background:#d7f2e3;color:var(--teal)}
+.search-results a:hover,.search-results a.active{color:var(--teal)}
+.rail-nav a:hover{color:#cfe0e3}
+.rail-nav a:not(.on):hover{color:#cfe0e3}
+.rail-nav a:not(.on):hover span{color:inherit;opacity:.72}
+.rail-nav a.on:hover{color:#fff}
+.rail-nav a.on:hover span{color:inherit;opacity:.92}
+.photo-tab:hover{color:inherit}
+.photo-tab:hover .ov{color:#fff}
+.photo-tab:hover .keep{color:var(--teal)}
+.fan-arrow:hover{background:linear-gradient(145deg,#0d5561,#023a43);color:#fff}
+.foot-links a:hover{background:rgba(255,255,255,.18);color:#fff}
+.foot-states a:hover{background:rgba(255,255,255,.14);color:#bcd8d2}
+.arrow:hover{color:var(--teal)!important}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
