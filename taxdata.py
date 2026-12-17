@@ -11,8 +11,6 @@ BRAND = "Paycheck Per State"
 TAX_YEAR = 2026
 DATE = "December 17, 2026"
 DATE_ISO = "2026-12-17"
-PHONE_DISPLAY = "+92 340 9290101"
-PHONE_TEL = "+923409290101"
 
 # Federal brackets and standard deduction: IRS Rev. Proc. 2025-32
 # https://www.irs.gov/pub/irs-drop/rp-25-32.pdf

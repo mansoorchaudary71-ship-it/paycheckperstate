@@ -584,19 +584,30 @@ function ntcalc() {
   const cap = joint ? 25000 : 12500;
   let deduction = mfs ? 0 : Math.min(qualified, cap);
   const threshold = joint ? 300000 : 150000;
-  if (magi > threshold) deduction = Math.max(0, deduction - Math.floor((magi - threshold) / 1000) * 100);
+  const phaseOut = magi > threshold ? Math.ceil((magi - threshold) / 1000) * 100 : 0;
+  deduction = Math.max(0, deduction - phaseOut);
+  const overtimeGross = rate * 1.5 * otHours * weeks;
+  const socialSecurity = overtimeGross * 0.062;
+  const medicare = overtimeGross * 0.0145;
   document.getElementById("ntTotal").textContent = money(deduction);
   document.getElementById("ntRows").innerHTML =
     "<tr><td>Qualified overtime premium</td><td>" + money(qualified) + "</td></tr>" +
     "<tr><td>Deduction cap</td><td>" + money(cap) + "</td></tr>" +
-    "<tr><td>Estimated deduction</td><td>" + money(deduction) + "</td></tr>";
+    "<tr><td>Phase-out reduction</td><td>" + money(phaseOut) + "</td></tr>" +
+    "<tr><td>Estimated deduction</td><td>" + money(deduction) + "</td></tr>" +
+    "<tr><td>Annual overtime gross pay</td><td>" + money(overtimeGross) + "</td></tr>" +
+    "<tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>" + money(socialSecurity) + "</td></tr>" +
+    "<tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>" + money(medicare) + "</td></tr>";
   currentSummary = { title: "No tax on overtime deduction estimate 2026",
     inputs: [["Hourly rate", money(rate)], ["Overtime hours a week", otHours],
-      ["Weeks with overtime", weeks], ["Filing status", joint ? "Married filing jointly" : "Single / head of household"],
+      ["Weeks with overtime", weeks], ["Filing status", joint ? "Married filing jointly" : (mfs ? "Married filing separately (not eligible)" : "Single / head of household")],
       ["Modified adjusted gross income", money(magi)]],
     rows: [["Qualified overtime premium", qualified, qualified],
-      ["Deduction cap", cap, cap], ["Estimated deduction", deduction, deduction]],
-    note: "Deduction estimate only. Qualified overtime is the FLSA-required premium portion; see IRS FS-2026-13.", periodLabel: "Amount" };
+      ["Deduction cap", cap, cap], ["Phase-out reduction", phaseOut, phaseOut],
+      ["Estimated deduction", deduction, deduction], ["Annual overtime gross pay", overtimeGross, overtimeGross],
+      ["Social Security on overtime (6.2%, before wage-base limit)", socialSecurity, socialSecurity],
+      ["Medicare on overtime (1.45%, before additional Medicare)", medicare, medicare]],
+    note: "Federal deduction estimate only. FICA still applies to all overtime pay, subject to the Social Security wage base and additional Medicare threshold; state tax may still apply. Qualified overtime is the FLSA-required premium portion.", periodLabel: "Amount" };
 }
 
 /* State rail tabs on the hub */
