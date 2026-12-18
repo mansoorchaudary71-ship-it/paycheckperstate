@@ -257,6 +257,17 @@ for weight in re.findall(r"font-weight:(\d+)", type_block):
         failures.append(f"light typography override has bulky weight {weight}")
 print("light typography gate done")
 
+# Responsive summary gate: 3 stat tiles must shrink inside the card and
+# calculator tables must fit on mobile (no third-tile overflow).
+resp_block = css[css.rfind("Responsive summary tiles"):]
+for selector in (".sum-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}",
+                 ".sum-tiles>div{min-width:0}",
+                 ".calc,.calc .card{min-width:0}",
+                 ".calc table{display:table;table-layout:fixed"):
+    if selector not in resp_block:
+        failures.append(f"responsive summary override missing {selector}")
+print("responsive summary gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

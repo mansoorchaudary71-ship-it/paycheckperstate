@@ -619,6 +619,40 @@ EXTRA_CSS += """
   box-shadow:0 14px 30px rgba(0,0,0,.35)}
 }
 """
+EXTRA_CSS += """
+/* Responsive summary tiles + calculator tables: the 3 stat tiles always
+   share the card width (minmax(0,1fr) lets money values shrink instead of
+   pushing the third tile off-screen), and calculator tables fit the card
+   on mobile instead of scrolling sideways. Applies to every calculator
+   (hub, 11 states, overtime, no-tax-on-overtime). */
+.calc,.calc .card{min-width:0}
+.sum-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sum-tiles>div{min-width:0}
+.sum-tiles span{display:block;line-height:1.35;overflow-wrap:break-word}
+.sum-tiles b{white-space:nowrap;font-variant-numeric:tabular-nums;
+ font-size:clamp(15px,1.6vw,19px);letter-spacing:-.02em}
+.calc table{width:100%;max-width:100%}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.stat-row{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+@media(max-width:640px){
+ .calc .card{padding:20px 16px}
+ .sum-tiles{gap:8px}
+ .sum-tiles>div{padding:10px 8px;border-radius:14px}
+ .sum-tiles span{font-size:9.5px;letter-spacing:.04em}
+ .sum-tiles b{font-size:clamp(12.5px,3.7vw,15px);margin-top:4px}
+ .calc table{display:table;table-layout:fixed;overflow:visible}
+ .calc th,.calc td{padding:10px 7px;font-size:13px;overflow-wrap:break-word}
+ .calc table:has(>thead th:nth-child(3)) th:first-child,
+ .calc table:has(>thead th:nth-child(3)) td:first-child{width:38%}
+ table{max-width:100%}
+ th,td{padding:10px 9px}
+ .calc th,.calc td{padding:10px 7px}
+}
+@media(max-width:380px){
+ .sum-tiles b{font-size:12.5px}
+ .calc th,.calc td{font-size:12.5px;padding:9px 6px}
+}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
