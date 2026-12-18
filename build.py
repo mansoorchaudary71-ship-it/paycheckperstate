@@ -653,6 +653,25 @@ EXTRA_CSS += """
  .calc th,.calc td{font-size:12.5px;padding:9px 6px}
 }
 """
+EXTRA_CSS += """
+/* Footer hover 18A Whisper Crown (no gold star/dot): light hairline pills,
+   mint border and whisper fill on hover, 1px lift, soft shadow. */
+.foot-links a,.foot-states a{background:rgba(255,255,255,.05);
+ border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.88);
+ font-weight:400;letter-spacing:.1px;
+ transition:background .22s ease,border-color .22s ease,color .22s ease,
+  transform .22s ease,box-shadow .22s ease}
+.foot-links a:hover,.foot-states a:hover,
+.foot-links a:focus-visible,.foot-states a:focus-visible{
+ background:rgba(169,232,195,.07);border-color:rgba(169,232,195,.75);
+ color:#eafff2;font-weight:450;transform:translateY(-1px);
+ box-shadow:0 4px 12px rgba(0,0,0,.22);outline:none}
+.foot-links a:active,.foot-states a:active{transform:translateY(0) scale(.98);
+ background:rgba(169,232,195,.14)}
+@media(prefers-reduced-motion:reduce){
+ .foot-links a,.foot-states a{transition:none}
+ .foot-links a:hover,.foot-states a:hover{transform:none}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
