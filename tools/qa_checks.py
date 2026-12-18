@@ -78,7 +78,7 @@ for dirpath, _, files in os.walk(dist):
 for path in sorted(pages):
     raw = open(path).read()
     rel = os.path.relpath(path, dist)
-    if rel != "404.html":
+    if rel not in ("404.html", "offline.html"):
         if raw.count("<h1") != 1:
             failures.append(f"{rel} h1 count {raw.count('<h1')}")
         if 'rel="canonical" href="https://paycheckperstate.com' not in raw:
@@ -101,7 +101,7 @@ BANNED = ["in today's fast-paced world", "it is important to note", "let's dive 
 for path in sorted(pages):
     raw = open(path).read()
     rel = os.path.relpath(path, dist)
-    if rel == "404.html":
+    if rel in ("404.html", "offline.html"):
         continue
     low = raw.lower()
     for phrase in BANNED:
@@ -112,12 +112,12 @@ for path in sorted(pages):
     meta = re.search(r'name="description" content="([^"]+)"', raw)
     if not meta or not (110 <= len(meta.group(1)) <= 170):
         failures.append(f"{rel} meta description length {len(meta.group(1)) if meta else 0}")
-    if '"dateModified": "2026-12-17"' not in raw:
+    if '"dateModified": "2026-12-18"' not in raw:
         failures.append(f"{rel} dateModified mismatch")
-    if "December 17, 2026" not in raw:
+    if "December 18, 2026" not in raw:
         failures.append(f"{rel} visible date missing")
 sitemap = open(os.path.join(dist, "sitemap.xml")).read()
-if sitemap.count("<lastmod>2026-12-17</lastmod>") != 29:
+if sitemap.count("<lastmod>2026-12-18</lastmod>") != 29:
     failures.append("sitemap lastmod count/date mismatch")
 if not os.path.exists(os.path.join(dist, "ads.txt")):
     failures.append("ads.txt missing")
@@ -317,6 +317,57 @@ summary_count = sum(open(p).read().count('class="summary-table"') for p in pages
 if summary_count != 36:
     failures.append(f"summary-table count {summary_count} != 36")
 print("porcelain ledger gate done")
+
+# Complete UI-states gate: empty, loading, error, offline, slow network,
+# zero search, permission, session, validation and success must all stay.
+app_js = open(os.path.join(dist, "assets", "app.js")).read()
+for marker in ("updateEmptyState", "Loading interactive tools", "Slow connection",
+               "window.addEventListener(\"offline\"", "serviceWorker",
+               "No results for", "data-search-suggestion", "escapeHtml(input.value.trim())",
+               "Copy was blocked by the browser", "download started",
+               "There is no account or session to expire", "validateInputs",
+               "setFieldError", "Opening your email app", "unhandledrejection",
+               "pageProgress"):
+    if marker not in app_js and marker not in home_raw:
+        failures.append(f"UI state marker missing: {marker}")
+if ".catch(done)" in app_js:
+    failures.append("clipboard failure still reports success")
+if not os.path.exists(os.path.join(dist, "sw.js")):
+    failures.append("service worker missing")
+else:
+    sw = open(os.path.join(dist, "sw.js")).read()
+    for marker in ("paycheck-", "offline.html", "texas-paycheck-calculator",
+                   "request.mode===\"navigate\""):
+        if marker not in sw:
+            failures.append(f"service worker marker missing: {marker}")
+if not os.path.exists(os.path.join(dist, "offline.html")):
+    failures.append("offline page missing")
+calculator_pages = [p for p in pages if "calculator" in os.path.relpath(p, dist)]
+for path in calculator_pages:
+    raw = open(path).read()
+    rel = os.path.relpath(path, dist)
+    for marker in ('id="emptyState"', 'id="sessionState"', 'data-action="excel"',
+                   'data-action="pdf"', 'data-action="copy"', 'id="appStatus"'):
+        if marker not in raw:
+            failures.append(f"{rel} UI state markup missing {marker}")
+contact_raw = open(os.path.join(dist, "contact", "index.html")).read()
+for marker in ('id="contactForm"', 'id="contactStatus"', "novalidate"):
+    if marker not in contact_raw:
+        failures.append(f"contact UI state markup missing {marker}")
+privacy_raw = open(os.path.join(dist, "privacy-policy", "index.html")).read()
+if "Offline cache" not in privacy_raw or "never salary inputs" not in privacy_raw:
+    failures.append("privacy offline-cache disclosure missing")
+print("complete UI states gate done")
+
+# UI audit gate: tap targets, focus visibility, reduced motion, tabular figures.
+css = open(os.path.join(dist, "assets", "style.css")).read()
+for marker in ("--tap:44px", "min-height:var(--tap)",
+               "outline:3px solid var(--focus)",
+               "prefers-reduced-motion:reduce",
+               "font-variant-numeric:tabular-nums"):
+    if marker not in css:
+        failures.append(f"UI audit CSS missing {marker}")
+print("UI audit gate done")
 
 if failures:
     print("\nFAILURES:")

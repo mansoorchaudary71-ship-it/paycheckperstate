@@ -72,7 +72,7 @@ locs = [e.text for e in tree.getroot().findall("sm:url/sm:loc", ns)]
 canonicals = {}
 for path in pages:
     rel = os.path.relpath(path, DIST)
-    if rel == "404.html":
+    if rel in ("404.html", "offline.html"):
         continue
     raw = open(path, encoding="utf-8").read()
     m = re.search(r'<link rel="canonical" href="([^"]+)">', raw)
@@ -95,7 +95,8 @@ report("operator attribution retained",
        "Muhammad Mansoor Haidar, Founder &amp; Lead Operator, Lahore, Pakistan" in home
        and "support@paycheckperstate.com" in home)
 contact = open(os.path.join(DIST, "contact", "index.html"), encoding="utf-8").read()
-report("contact form present", '<form action="mailto:support@paycheckperstate.com"' in contact)
+report("contact form present", 'id="contactForm"' in contact and 'action="mailto:support@paycheckperstate.com"' in contact)
+report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"','Slow connection')) and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
 
 # 5. Hero preview = Texas, carousel starts with Texas.
 report("hero card is Texas $5,133 / 82.1%",

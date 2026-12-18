@@ -131,24 +131,135 @@ function computePay(st, inp) {
   }
   return result;
 }
-const money = x => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = x => "$" + (Math.abs(x) < 0.005 ? 0 : x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num = id => { const el = document.getElementById(id); return el ? (parseFloat(String(el.value).replace(/[$,]/g, "")) || 0) : 0; };
-function clampInputs() {
-  const rules = { gross:[0,1e9], hourly:[0,1e6], hpw:[0,168], k401:[0,90], otherPretax:[0,1e9],
-    children:[0,20], otherDeps:[0,20], step3:[0,1e9], step4a:[0,1e9], step4b:[0,1e9],
-    step4c:[0,1e9], bonus:[0,1e9], localRate:[0,20], rate:[0,1e6], hours:[0,168],
-    ntrate:[0,1e6], nthours:[0,128], ntweeks:[0,52], ntmagi:[0,1e12] };
-  let changed = false;
-  for (const [id,[lo,hi]] of Object.entries(rules)) {
-    const el = document.getElementById(id); if (!el || el.value === "") continue;
-    let v = parseFloat(String(el.value).replace(/[$,]/g, ""));
-    if (!Number.isFinite(v)) v = lo;
-    const c = Math.min(hi, Math.max(lo, v));
-    if (c !== v) { el.value = c; changed = true; }
+const escapeHtml = value => String(value).replace(/[&<>"']/g, ch =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+let statusTimer = null;
+function showStatus(message, kind = "", timeout = 5200) {
+  const box = document.getElementById("appStatus");
+  const text = document.getElementById("appStatusText");
+  if (!box || !text) return;
+  clearTimeout(statusTimer);
+  box.className = "app-status" + (kind ? " " + kind : "");
+  box.hidden = false;
+  box.querySelector(".spinner")?.remove();
+  text.textContent = message;
+  box.querySelector("[data-status-close]")?.remove();
+  if (kind === "error" || kind === "offline") {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.dataset.statusClose = "1";
+    close.textContent = "Dismiss";
+    close.addEventListener("click", () => { box.hidden = true; });
+    box.appendChild(close);
+  }
+  if (timeout) statusTimer = setTimeout(() => { box.hidden = true; }, timeout);
+}
+function setActionMessage(message, kind = "") {
+  const msg = document.getElementById("copyMsg");
+  if (!msg) return;
+  msg.textContent = message;
+  msg.className = "small action-msg" + (kind ? " " + kind : "");
+}
+function fieldLabel(el) {
+  const label = document.querySelector('label[for="' + el.id + '"]') || el.closest("label");
+  if (!label) return "This field";
+  const clone = label.cloneNode(true);
+  clone.querySelectorAll("input,select,textarea").forEach(node => node.remove());
+  return clone.textContent.trim().replace(/\s+/g, " ") || "This field";
+}
+function setFieldError(el, message) {
+  const errorId = el.id + "-error";
+  let error = document.getElementById(errorId);
+  if (!message) {
+    el.removeAttribute("aria-invalid");
+    const described = (el.getAttribute("aria-describedby") || "")
+      .split(/\s+/).filter(id => id && id !== errorId);
+    if (described.length) el.setAttribute("aria-describedby", described.join(" "));
+    else el.removeAttribute("aria-describedby");
+    error?.remove();
+    return;
+  }
+  if (!error) {
+    error = document.createElement("span");
+    error.id = errorId;
+    error.className = "field-error";
+    const host = el.closest("label") || el;
+    host.insertAdjacentElement("afterend", error);
+  }
+  error.textContent = message;
+  el.setAttribute("aria-invalid", "true");
+  const described = new Set((el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+  described.add(errorId);
+  el.setAttribute("aria-describedby", [...described].join(" "));
+}
+const INPUT_RULES = {
+  gross:[0,1e9], hourly:[0,1e6], hpw:[0,168], k401:[0,90], otherPretax:[0,1e9],
+  children:[0,20], otherDeps:[0,20], step3:[0,1e9], step4a:[0,1e9], step4b:[0,1e9],
+  step4c:[0,1e9], bonus:[0,1e9], localRate:[0,20], rate:[0,1e6], hours:[0,168],
+  ntrate:[0,1e6], nthours:[0,128], ntweeks:[0,52], ntmagi:[0,1e12]
+};
+const INTEGER_FIELDS = new Set(["children", "otherDeps", "ntweeks"]);
+function validateInputs() {
+  const errors = [];
+  for (const [id, [lo, hi]] of Object.entries(INPUT_RULES)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (el.value === "") { setFieldError(el, ""); continue; }
+    let value = parseFloat(String(el.value).replace(/[$,]/g, ""));
+    const label = fieldLabel(el);
+    if (!Number.isFinite(value)) {
+      el.value = lo;
+      const message = label + " must be a number. It was reset to " + lo + ".";
+      setFieldError(el, message); errors.push(message); continue;
+    }
+    if (INTEGER_FIELDS.has(id) && !Number.isInteger(value)) {
+      const rounded = Math.round(value);
+      el.value = rounded;
+      const message = label + " must be a whole number. It was rounded to " + rounded + ".";
+      setFieldError(el, message); errors.push(message); value = rounded;
+    }
+    const clamped = Math.min(hi, Math.max(lo, value));
+    if (clamped !== value) {
+      el.value = clamped;
+      const message = label + " must be between " + lo.toLocaleString("en-US") +
+        " and " + hi.toLocaleString("en-US") + ". It was adjusted to " +
+        clamped.toLocaleString("en-US") + ".";
+      setFieldError(el, message); errors.push(message);
+    } else if (!errors.some(message => message.startsWith(label + " must be a whole"))) {
+      setFieldError(el, "");
+    }
   }
   const msg = document.getElementById("inputMsg");
-  if (msg) msg.textContent = changed ? "Some values were outside the allowed range and were adjusted to the nearest valid value." : "";
-  return changed;
+  if (msg) {
+    msg.textContent = errors.length
+      ? "Check " + errors.length + (errors.length === 1 ? " field" : " fields") +
+        " below. The estimate uses the adjusted valid values."
+      : "";
+    msg.className = "small" + (errors.length ? " action-msg error" : "");
+  }
+  return errors;
+}
+function clampInputs() { return validateInputs().length > 0; }
+function updateEmptyState(isEmpty, title, message, focusId) {
+  const box = document.getElementById("emptyState");
+  if (box) {
+    box.hidden = !isEmpty;
+    box.innerHTML = isEmpty
+      ? "<strong>" + escapeHtml(title) + "</strong>" + escapeHtml(message) +
+        (focusId ? ' <button type="button" data-focus-field="' + focusId + '">Enter pay</button>' : "")
+      : "";
+    box.querySelector("[data-focus-field]")?.addEventListener("click", event => {
+      document.getElementById(event.currentTarget.dataset.focusField)?.focus();
+    });
+  }
+  document.querySelectorAll("[data-action]").forEach(button => {
+    button.disabled = isEmpty;
+    button.setAttribute("aria-disabled", isEmpty ? "true" : "false");
+  });
+  if (isEmpty) setActionMessage("Add pay details before copying or downloading a summary.", "");
+  return isEmpty;
 }
 let currentSummary = null;
 
@@ -180,6 +291,12 @@ function calc() {
   clampInputs();
   const hourly = num("hourly"), hpw = num("hpw");
   const gross = hourly > 0 ? hourly * hpw * 52 : num("gross");
+  const isEmpty = !(gross > 0);
+  updateEmptyState(isEmpty, "Start with your pay",
+    hourly > 0
+      ? "Add hours per week, or enter an annual gross salary instead."
+      : "Enter an annual gross salary, or an hourly rate with hours per week. The $75,000 example returns when you enter pay again.",
+    hourly > 0 ? "hpw" : "gross");
   const periods = parseInt(document.getElementById("freq").value, 10);
   const payrollOn = new Set();
   box.querySelectorAll("[data-payroll]").forEach(el => { if (el.checked) payrollOn.add(el.dataset.payroll); });
@@ -246,13 +363,63 @@ function calc() {
     rows: rows.map(([label, value]) => [label, value, value / periods]), periodLabel: "Per paycheck",
     note: "Estimate only, not tax advice. Built in your browser from your current inputs."
   };
+  if (isEmpty) currentSummary = null;
 }
-function copySummary() {
-  if (!currentSummary) return;
+async function copySummary(button) {
+  if (!currentSummary) {
+    setActionMessage("Add pay details before copying a summary.", "error");
+    showStatus("Nothing to copy yet. Enter pay first.", "error");
+    return;
+  }
   const text = currentSummary.title + "\nInputs\n" + currentSummary.inputs.map(r=>r[0]+": "+r[1]).join("\n") +
     "\nResults\n" + currentSummary.rows.map(r => r[0] + ": " + money(r[1]) + " a year, " + money(r[2]) + " per period").join("\n");
-  const done=()=>{const m=document.getElementById("copyMsg"); if(m)m.textContent="Summary copied.";};
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(done); else done();
+  const original = button?.textContent;
+  if (button) { button.disabled = true; button.textContent = "Copying..."; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    setActionMessage("Summary copied. You can paste it into notes, email or a spreadsheet.", "success");
+    showStatus("Summary copied.", "success", 3200);
+  } catch (error) {
+    setActionMessage("Copy was blocked by the browser. Download Excel or PDF instead, or allow clipboard access and try again.", "error");
+    showStatus("Copy blocked. Download Excel or PDF instead.", "error", 7000);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = original; }
+  }
+}
+function runDownload(button, label, createFile) {
+  if (!currentSummary) {
+    setActionMessage("Add pay details before downloading a summary.", "error");
+    showStatus("Nothing to download yet. Enter pay first.", "error");
+    return;
+  }
+  const original = button?.textContent;
+  if (button) { button.disabled = true; button.textContent = "Preparing..."; }
+  setActionMessage("Preparing your " + label + " download...", "");
+  setTimeout(() => {
+    try {
+      createFile();
+      setActionMessage(label + " download started. Check your downloads folder.", "success");
+      showStatus(label + " download started.", "success", 3800);
+    } catch (error) {
+      setActionMessage(label + " could not be created in this browser. Try Copy summary or reload the page.", "error");
+      showStatus(label + " download failed. Try Copy summary.", "error", 7000);
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
+    }
+  }, 30);
 }
 
 /* Downloads: branded .xlsx and PDF tables, both assembled here from
@@ -301,7 +468,7 @@ function zipStore(files) {
     { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 const xmlEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function downloadExcel() {
+function createExcelFile() {
   if (!currentSummary) return;
   const stamp = new Date().toLocaleDateString("en-US",
     { year: "numeric", month: "long", day: "numeric" });
@@ -428,7 +595,7 @@ function downloadExcel() {
   ]);
   saveBlob(blob, "paycheck-estimate.xlsx");
 }
-function downloadPDF() {
+function createPDFFile() {
   if (!currentSummary) return;
   const stamp = new Date().toLocaleDateString("en-US",
     { year: "numeric", month: "long", day: "numeric" });
@@ -543,6 +710,8 @@ function downloadPDF() {
   pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
   saveBlob(new Blob([pdf], { type: "application/pdf" }), "paycheck-estimate.pdf");
 }
+function downloadExcel(button) { runDownload(button, "Excel", createExcelFile); }
+function downloadPDF(button) { runDownload(button, "PDF", createPDFFile); }
 function saveBlob(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -559,6 +728,10 @@ function overtime() {
   const multEl = document.getElementById("mult");
   if (!multEl) return;
   const mult = parseFloat(multEl.value);
+  const isEmpty = !(rate > 0 && hours > 0);
+  updateEmptyState(isEmpty, "Start with rate and hours",
+    rate > 0 ? "Add total hours for this week." : "Enter your hourly rate and total hours for this week.",
+    rate > 0 ? "hours" : "rate");
   const regular = Math.min(hours, 40), extra = Math.max(0, hours - 40);
   const regPay = regular * rate, otPay = extra * rate * mult;
   const premium = extra * rate * (mult - 1);
@@ -573,6 +746,7 @@ function overtime() {
     rows: [["Regular pay", regPay, regPay], ["Overtime pay", otPay, otPay],
       ["Overtime premium portion", premium, premium], ["Gross pay for the week", regPay + otPay, regPay + otPay]],
     note: "Gross pay before taxes and deductions. Estimate only.", periodLabel: "This week" };
+  if (isEmpty) currentSummary = null;
 }
 function ntcalc() {
   clampInputs();
@@ -582,6 +756,10 @@ function ntcalc() {
   const joint = statusEl.value === "joint";
   const mfs = statusEl.value === "mfs";
   const magi = num("ntmagi");
+  const isEmpty = !(rate > 0 && otHours > 0 && weeks > 0);
+  updateEmptyState(isEmpty, "Start with your overtime",
+    "Enter hourly rate, overtime hours per week and weeks with overtime. Modified adjusted gross income can stay at zero if that is correct.",
+    !(rate > 0) ? "ntrate" : !(otHours > 0) ? "nthours" : "ntweeks");
   const qualified = rate * 0.5 * otHours * weeks;
   const cap = joint ? 25000 : 12500;
   let deduction = mfs ? 0 : Math.min(qualified, cap);
@@ -610,10 +788,177 @@ function ntcalc() {
       ["Social Security on overtime (6.2%, before wage-base limit)", socialSecurity, socialSecurity],
       ["Medicare on overtime (1.45%, before additional Medicare)", medicare, medicare]],
     note: "Federal deduction estimate only. FICA still applies to all overtime pay, subject to the Social Security wage base and additional Medicare threshold; state tax may still apply. Qualified overtime is the FLSA-required premium portion.", periodLabel: "Amount" };
+  if (isEmpty) currentSummary = null;
+}
+
+/* Complete interface states shared by every page. */
+function clearPageInputs() {
+  document.querySelectorAll(".calc input, .calc select, #contactForm input, #contactForm textarea")
+    .forEach(el => {
+      if (el.type === "checkbox") el.checked = el.defaultChecked;
+      else if (el.tagName === "SELECT") {
+        const selected = [...el.options].findIndex(option => option.defaultSelected);
+        el.selectedIndex = selected >= 0 ? selected : 0;
+      } else if (["gross", "rate", "hours", "ntrate", "nthours", "ntweeks"].includes(el.id)) {
+        el.value = "";
+      } else {
+        el.value = el.defaultValue || "";
+      }
+      setFieldError(el, "");
+    });
+  calc(); overtime(); ntcalc();
+  const contactStatus = document.getElementById("contactStatus");
+  if (contactStatus) contactStatus.textContent = "";
+  showStatus("Inputs cleared. No account or session was stored.", "success", 4200);
+}
+function initUiStates() {
+  window.__paycheckReady = true;
+  const status = document.getElementById("appStatus");
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const slowConnection = connection &&
+    (connection.saveData || ["slow-2g", "2g"].includes(connection.effectiveType));
+  if (!navigator.onLine) {
+    showStatus("You are offline. Saved calculators still work; reconnect for the newest pages.", "offline", 0);
+  } else if (slowConnection) {
+    showStatus("Slow connection detected. Tools are ready; photos and new pages may take longer.", "offline", 6500);
+  } else if (status) {
+    status.hidden = true;
+  }
+  window.addEventListener("offline", () => {
+    showStatus("Connection lost. This calculator keeps working on your device; new pages may use saved copies.", "offline", 0);
+  });
+  window.addEventListener("online", () => {
+    showStatus("Back online. Reload for the newest pages and figures.", "success", 5200);
+  });
+  let errorShown = false;
+  const showError = () => {
+    if (errorShown) return;
+    errorShown = true;
+    showStatus("Something went wrong in this page tool. Your typed inputs were not sent anywhere. Reload to recover.", "error", 0);
+    const box = document.getElementById("appStatus");
+    if (box && !box.querySelector("[data-reload-page]")) {
+      const reload = document.createElement("button");
+      reload.type = "button";
+      reload.dataset.reloadPage = "1";
+      reload.textContent = "Reload";
+      reload.addEventListener("click", () => window.location.reload());
+      box.appendChild(reload);
+    }
+  };
+  window.addEventListener("error", event => {
+    if (event.target === window || !event.target || event.target === document) showError();
+  });
+  window.addEventListener("unhandledrejection", showError);
+
+  const progress = document.getElementById("pageProgress");
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target === "_blank" || link.hasAttribute("download")) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin ||
+        (url.pathname === window.location.pathname && url.hash)) return;
+    progress?.classList.add("active");
+    showStatus(navigator.onLine ? "Loading page..." : "Offline: opening the saved copy if available...", "", 0);
+    setTimeout(() => {
+      if (window.__paycheckReady) {
+        showStatus("Still loading. A slow connection can delay the next page; this page remains usable.", "offline", 0);
+      }
+    }, 4500);
+  });
+  window.addEventListener("pageshow", () => progress?.classList.remove("active"));
+
+  if ("serviceWorker" in navigator &&
+      (window.location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(window.location.hostname))) {
+    const css = document.querySelector('link[href*="assets/style.css"]');
+    const base = css ? css.getAttribute("href").replace(/assets\/style\.css.*$/, "") : "./";
+    navigator.serviceWorker.register(base + "sw.js", { scope: base }).catch(() => {
+      if (!navigator.onLine) {
+        showStatus("You are offline and this browser could not save pages for offline use.", "offline", 0);
+      }
+    });
+  }
+
+  const sessionBox = document.getElementById("sessionState");
+  const hasInputs = document.querySelector(".calc input, #contactForm input, #contactForm textarea");
+  if (sessionBox && hasInputs) {
+    let lastActivity = Date.now();
+    let promptShown = false;
+    const markActivity = () => {
+      lastActivity = Date.now();
+      if (promptShown) { sessionBox.hidden = true; promptShown = false; }
+    };
+    document.addEventListener("input", event => {
+      if (!sessionBox.contains(event.target)) markActivity();
+    }, { passive: true });
+    document.addEventListener("keydown", event => {
+      if (!sessionBox.contains(event.target)) markActivity();
+    }, { passive: true });
+    const checkIdle = () => {
+      if (promptShown || Date.now() - lastActivity < 30 * 60 * 1000) return;
+      promptShown = true;
+      sessionBox.hidden = false;
+      sessionBox.innerHTML = "<strong>Still using this calculator?</strong> " +
+        "There is no account or session to expire. Inputs stay only in this open tab and are discarded when it closes." +
+        '<div class="session-actions"><button type="button" data-session-keep>Keep my inputs</button>' +
+        '<button type="button" data-session-clear>Clear inputs</button></div>';
+      sessionBox.querySelector("[data-session-keep]").addEventListener("click", markActivity);
+      sessionBox.querySelector("[data-session-clear]").addEventListener("click", () => {
+        sessionBox.hidden = true;
+        promptShown = false;
+        clearPageInputs();
+        lastActivity = Date.now();
+      });
+    };
+    setInterval(checkIdle, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkIdle();
+    });
+  }
+
+  const contactForm = document.getElementById("contactForm");
+  if (contactForm) {
+    contactForm.addEventListener("submit", event => {
+      const name = document.getElementById("contact-name");
+      const email = document.getElementById("contact-email");
+      const message = document.getElementById("contact-message");
+      const statusEl = document.getElementById("contactStatus");
+      const checks = [
+        [name, name.value.trim() ? "" : "Enter your name."],
+        [email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())
+          ? "" : "Enter a valid email address, such as name@example.com."],
+        [message, message.value.trim().length >= 10
+          ? "" : "Write a message of at least 10 characters."]
+      ];
+      let firstInvalid = null;
+      checks.forEach(([el, error]) => {
+        setFieldError(el, error);
+        if (error && !firstInvalid) firstInvalid = el;
+      });
+      if (firstInvalid) {
+        event.preventDefault();
+        if (statusEl) {
+          statusEl.textContent = "Check the highlighted fields, then send again.";
+          statusEl.className = "small action-msg error";
+        }
+        firstInvalid.focus();
+        showStatus("Contact form needs attention before sending.", "error", 5200);
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = "Opening your email app. Press Send there to deliver the message; this website does not store it.";
+        statusEl.className = "small action-msg success";
+      }
+      showStatus("Opening your email app. Press Send there to finish.", "success", 6500);
+    });
+    contactForm.addEventListener("input", event => setFieldError(event.target, ""));
+  }
 }
 
 /* State rail tabs on the hub */
 document.addEventListener("DOMContentLoaded", () => {
+  initUiStates();
   calc(); overtime(); ntcalc();
   const box = document.getElementById("calc");
   if (box) box.addEventListener("input", calc);
@@ -722,7 +1067,7 @@ function initSearch() {
       '<path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
       '<input type="text" inputmode="search" autocomplete="off" placeholder="Search states..." aria-label="Search states, guides and calculators">' +
       '<button type="button" class="search-close" aria-label="Close search">&#10005;</button></div>' +
-      '<ul class="search-results"></ul>' +
+      '<ul class="search-results" aria-live="polite" aria-busy="false"></ul>' +
       '<div class="search-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navigate</span>' +
       '<span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>';
     document.body.appendChild(overlay);
@@ -730,6 +1075,7 @@ function initSearch() {
     const list = overlay.querySelector(".search-results");
     let active = 0, current = [], lastFocus = null;
     const render = () => {
+      list.setAttribute("aria-busy", "true");
       const q = input.value.trim().toLowerCase();
       const terms = q.split(/\s+/).filter(Boolean);
       current = SEARCH_INDEX
@@ -746,13 +1092,18 @@ function initSearch() {
         .sort((a, b) => b.score - a.score)
         .slice(0, 9);
       active = 0;
+      list.setAttribute("aria-busy", "false");
       list.innerHTML = current.length
         ? current.map((r, i) =>
             '<li><a href="' + base + r.url + '" class="' + (i === active ? "active" : "") + '">' +
             '<span class="cat ' + (r.cat === "Guide" ? "guide" : r.cat === "Calculator" ? "tool" : "") + '">' + r.cat + "</span>" +
             "<span><b>" + r.title + "</b><small>" + r.cat + "</small></span></a></li>").join("")
-        : '<li class="search-empty">No match for &ldquo;' + input.value.trim() +
-          '&rdquo;. Try a state name, &ldquo;overtime&rdquo; or &ldquo;W-4&rdquo;.</li>';
+        : '<li class="search-empty"><strong>No results for &ldquo;' + escapeHtml(input.value.trim()) +
+          '&rdquo;.</strong><br>Check the spelling, or try one of these:' +
+          '<div class="search-empty-actions">' +
+          ["Texas", "Ohio", "Overtime", "W-4", "All states"].map(term =>
+            '<button type="button" data-search-suggestion="' + term + '">' + term + "</button>").join("") +
+          "</div></li>";
     };
     const setActive = i => {
       const links = list.querySelectorAll("a");
@@ -779,7 +1130,19 @@ function initSearch() {
     });
     overlay.querySelector(".search-close").addEventListener("click", close);
     overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
-    input.addEventListener("input", render);
+    list.addEventListener("click", e => {
+      const suggestion = e.target.closest("[data-search-suggestion]");
+      if (!suggestion) return;
+      input.value = suggestion.dataset.searchSuggestion === "All states"
+        ? "" : suggestion.dataset.searchSuggestion;
+      render();
+      input.focus();
+    });
+    input.addEventListener("input", () => {
+      list.setAttribute("aria-busy", "true");
+      list.innerHTML = '<li class="search-loading" role="status">Searching...</li>';
+      requestAnimationFrame(render);
+    });
     overlay.addEventListener("keydown", e => {
       if (e.key !== "Tab") return;
       const focusable = [...overlay.querySelectorAll("input,button,a[href]")].filter(el=>el.offsetParent!==null);

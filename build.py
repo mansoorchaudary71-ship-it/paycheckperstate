@@ -789,6 +789,87 @@ table.summary-table tbody tr:last-child td{border-bottom:0}
  table.summary-table th,table.summary-table td{padding:8px 6px;font-size:12.5px}
 }
 """
+EXTRA_CSS += """
+/* Complete UI states: empty, loading, error, offline, slow network,
+   zero search results, permission, session, validation and success.
+   Light premium styling consistent with the Mint Porcelain system. */
+.app-status{position:fixed;left:50%;bottom:18px;z-index:90;transform:translateX(-50%);
+ display:flex;align-items:center;gap:10px;max-width:min(92vw,620px);
+ padding:11px 16px;border-radius:999px;background:#012d34;color:#eafff2;
+ border:1px solid rgba(169,232,195,.55);box-shadow:0 18px 42px rgba(1,45,52,.34);
+ font-size:14px;font-weight:450;line-height:1.4;text-align:center}
+.app-status[hidden]{display:none}
+.app-status .spinner{flex:none;width:16px;height:16px;border-radius:50%;
+ border:2px solid rgba(255,255,255,.28);border-top-color:#a9e8c3;
+ animation:appSpin .75s linear infinite}
+.app-status.success{background:#0b5a43}
+.app-status.error{background:#6d2b20;border-color:#f0b7a8}
+.app-status.offline{background:#5b4300;border-color:#f4d47c;color:#fff8df}
+.app-status button{flex:none;margin:0;padding:6px 11px;font-size:13px}
+@keyframes appSpin{to{transform:rotate(360deg)}}
+.page-progress{position:fixed;top:0;left:0;z-index:100;height:3px;width:0;
+ background:linear-gradient(90deg,#2ee88a,#a9e8c3);opacity:0;pointer-events:none}
+.page-progress.active{opacity:1;animation:pageProgress 1.1s ease forwards}
+@keyframes pageProgress{0%{width:0}55%{width:68%}100%{width:92%}}
+.state-note{margin:16px 0;padding:16px 18px;border-radius:18px;
+ background:#fff8df;border:1px solid #f0d98c;color:#5b4300;font-weight:450}
+.state-note[hidden]{display:none}
+.state-note strong{display:block;margin-bottom:4px;font-weight:550}
+.state-note button{margin-top:10px;padding:9px 16px;font-size:14px}
+.calc .card:last-child .state-note{background:rgba(255,248,223,.12);
+ border-color:rgba(244,212,124,.55);color:#fff3c4}
+.field-error{display:block;margin:-2px 0 12px;color:#a63d2a;font-size:13.5px;
+ font-weight:500;line-height:1.45}
+input[aria-invalid="true"],select[aria-invalid="true"],
+textarea[aria-invalid="true"]{border-color:#c65b45!important;
+ box-shadow:0 0 0 4px rgba(198,91,69,.16)!important}
+.action-msg{min-height:1.5em;font-weight:500}
+.action-msg.success{color:#0b5a43!important}
+.action-msg.error{color:#a63d2a!important}
+.calc .card:last-child .action-msg.success{color:#a9e8c3!important}
+.calc .card:last-child .action-msg.error{color:#ffc4b3!important}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none!important;
+ box-shadow:none!important}
+.search-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.search-empty-actions button{margin:0;padding:8px 13px;font-size:13.5px}
+.search-loading{padding:24px 20px;text-align:center;color:var(--muted);font-weight:500}
+.session-note{margin:14px 0;padding:14px 16px;border-radius:16px;
+ background:#efeaff;border:1px solid #cfc4f5;color:#3d3566;font-weight:450}
+.session-note[hidden]{display:none}
+.session-note .session-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.session-note button{margin:0;padding:8px 13px;font-size:13.5px}
+.noscript-note{margin:18px auto;max-width:1240px;padding:14px 18px;
+ border-radius:16px;background:#fff8df;border:1px solid #f0d98c;color:#5b4300}
+@media(max-width:560px){.app-status{bottom:12px;border-radius:20px;padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){
+ .app-status .spinner{animation:none}
+ .page-progress.active{animation:none;width:70%}}
+"""
+EXTRA_CSS += """
+/* UI audit pass: accessibility, components, iconography, design tokens.
+   Tap targets at least 44px, visible focus on light and dark surfaces,
+   one icon size/line width, tabular money figures everywhere. */
+:root{--tap:44px;--focus:#0b5a43;--focus-dark:#a9e8c3}
+.foot-links a,.foot-states a,.crumb a,.nav>a:not(.logo),
+.search-empty-actions button,.session-note button,.app-status button{
+ min-height:var(--tap);display:inline-flex;align-items:center}
+.foot-links a,.foot-states a{justify-content:center}
+a:focus-visible,button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid var(--focus);outline-offset:3px}
+footer a:focus-visible,.calc .card:last-child button:focus-visible,
+.rail a:focus-visible,.app-status button:focus-visible{
+ outline-color:var(--focus-dark)}
+svg{flex:none}
+.search-btn svg,.tool-arrow svg{width:18px;height:18px}
+table,.result-figure,.summary td,.summary th{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;
+  animation-iteration-count:1!important;transition-duration:.01ms!important;
+  scroll-behavior:auto!important}}
+"""
+UPDATED_DATE = "December 18, 2026"
+UPDATED_DATE_ISO = "2026-12-18"
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
@@ -822,14 +903,14 @@ def page(slug,title,desc,body,schema=None):
  body=split_long_paras(body)
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
  sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"url":canon}
- sch.setdefault('dateModified',DATE_ISO)
+ sch.setdefault('dateModified',UPDATED_DATE_ISO)
  sch.setdefault('publisher',{"@type":"Organization","name":BRAND,"url":SITE_URL+'/',"logo":{"@type":"ImageObject","url":SITE_URL+"/assets/logo.png","width":512,"height":512},"email":"support@paycheckperstate.com","founder":{"@type":"Person","name":"Muhammad Mansoor Haidar","jobTitle":"Founder & Lead Operator"},"address":{"@type":"PostalAddress","addressLocality":"Lahore","addressCountry":"PK"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"support@paycheckperstate.com","availableLanguage":"English","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"18:00"}}})
  bc={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE_URL+"/"}]}
  if slug: bc["itemListElement"].append({"@type":"ListItem","position":2,"name":title.split('|')[0].strip(),"item":canon})
  crumb=f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{html.escape(title.split(chr(124))[0].strip())}</nav>' if slug else ''
  html_doc=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}"><meta property="article:modified_time" content="{DATE_ISO}">
+<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}"><meta property="article:modified_time" content="{UPDATED_DATE_ISO}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
@@ -839,17 +920,20 @@ def page(slug,title,desc,body,schema=None):
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
 <nav class="foot-states" aria-label="State calculators">{''.join(f'<a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a>' for x in STATES)}<a href="/overtime-calculator/">Overtime</a><a href="/no-tax-on-overtime-calculator/">No tax on overtime</a><a href="/blog/">Guides</a></nav>
 <p class="small">{BRAND} is founded and operated by Muhammad Mansoor Haidar, Founder &amp; Lead Operator, Lahore, Pakistan. Email <a href="mailto:support@paycheckperstate.com" style="color:#fff">support@paycheckperstate.com</a> or use the <a href="/contact/" style="color:#fff">contact form</a>, Monday to Saturday, 09:00 to 18:00 PKT. Independent site: not affiliated with the IRS or any state revenue department.</p>
-<p class="small">Last updated {DATE}. Tax figures are date-stamped on each page and reviewed every January and after any state rate change.</p></div></footer>
+<p class="small">Last updated {UPDATED_DATE}. Tax figures are date-stamped on each page and reviewed every January and after any state rate change.</p></div></footer>
+<div class="page-progress" id="pageProgress" aria-hidden="true"></div><div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><noscript><style>#appStatus{{display:none}}</style><div class="noscript-note">Interactive calculators, search and downloads need JavaScript. The worked examples and guides on this page still work without it.</div></noscript><script>window.__paycheckReady=false;setTimeout(function(){{if(!window.__paycheckReady){{var s=document.getElementById('appStatus'),t=document.getElementById('appStatusText');if(s&&t){{s.classList.add('offline');t.textContent='Slow connection: page content is ready, interactive tools are still loading.';}}}}}} ,2500);</script>
 <script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>"""
  d=os.path.join(OUT,slug) if slug else OUT; os.makedirs(d,exist_ok=True)
  open(os.path.join(d,'index.html'),'w').write(html_doc); return canon
 def download_row():
-    return ('<div class="dl-row">'
-            '<button type="button" onclick="downloadExcel()">DOWNLOAD EXCEL</button>'
-            '<button type="button" onclick="downloadPDF()">DOWNLOAD PDF</button>'
-            '<button type="button" onclick="copySummary()">Copy summary</button></div>'
-            '<p class="small" id="copyMsg" role="status"></p><p class="small">Downloads are built in your browser from the inputs and '
-            'results above. Nothing is uploaded.</p>')
+    return ('<div class="state-note empty-state" id="emptyState" role="status" hidden></div>'
+            '<div class="session-note" id="sessionState" role="status" hidden></div>'
+            '<div class="dl-row">'
+            '<button type="button" data-action="excel" onclick="downloadExcel(this)">DOWNLOAD EXCEL</button>'
+            '<button type="button" data-action="pdf" onclick="downloadPDF(this)">DOWNLOAD PDF</button>'
+            '<button type="button" data-action="copy" onclick="copySummary(this)">Copy summary</button></div>'
+            '<p class="small action-msg" id="copyMsg" role="status" aria-live="polite"></p><p class="small">Downloads are built in your browser from the inputs and '
+            'results above. Nothing is uploaded. No account or session is created; closing this tab discards your inputs.</p>')
 
 def calc_block(state=None):
     """Calculator with the $75,000 example pre-filled in the raw HTML.
@@ -1124,7 +1208,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -1257,7 +1341,7 @@ def build():
 <div class="card"><h2>Gross pay this week</h2><div class="result" id="otTotal">$1,187.50</div><table class="summary-table"><tbody id="otRows"><tr><td>Regular pay (40 hours)</td><td>$1,000.00</td></tr><tr><td>Overtime pay (5 hours at 1.5x)</td><td>$187.50</td></tr><tr><td>Overtime premium portion</td><td>$62.50</td></tr><tr class="fin"><td>Gross pay for the week</td><td>$1,187.50</td></tr></tbody></table>{download_row()}</div></section>
 <h2>How overtime pay is calculated</h2><p>Under the federal Fair Labor Standards Act, most hourly employees must be paid at least one and a half times their regular rate for hours over 40 in a workweek. At $25 an hour for 45 hours, that is 40 × $25 plus 5 × $37.50, which equals $1,187.50 before tax. The extra half — $62.50 here — is the overtime premium, and it is the part the newer overtime deduction applies to.</p>
 <p>Some states and employers use daily overtime or double time after a set number of hours, so check your pay stub and state labor department rules. Salaried exempt employees generally do not receive overtime; if you are unsure of your classification, your state labor agency can confirm it. To see what this gross pay becomes after tax, run the annualised figure through your <a href="/paycheck-calculator/">state paycheck calculator</a>, and read the <a href="/no-tax-on-overtime-calculator/">no tax on overtime calculator</a> for the deduction estimate.</p>
-<script>document.addEventListener('DOMContentLoaded',overtime)</script>"""+OT_SECTIONS+faq(OT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(OT_FAQS)[1])+f'</script><h2>Sources and limits</h2><p>Last verified {DATE}. The weekly rule and regular-rate definition come from the <a href="https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa/" rel="noopener">U.S. Department of Labor FLSA guide</a>. This calculator prices gross pay for one workweek; state daily overtime, contract premiums, taxes and benefits are separate. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
+<script>document.addEventListener('DOMContentLoaded',function(){{overtime();}})</script>"""+OT_SECTIONS+faq(OT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(OT_FAQS)[1])+f'</script><h2>Sources and limits</h2><p>Last verified {DATE}. The weekly rule and regular-rate definition come from the <a href="https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa/" rel="noopener">U.S. Department of Labor FLSA guide</a>. This calculator prices gross pay for one workweek; state daily overtime, contract premiums, taxes and benefits are separate. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
  urls.append(page('overtime-calculator',f'Overtime Calculator {TAX_YEAR}',f'Free overtime calculator for {TAX_YEAR}: enter hourly rate and weekly hours to see time-and-a-half or double-time gross pay and the premium portion.',ot,{"@context":"https://schema.org","@type":"WebApplication","name":"Overtime Calculator","applicationCategory":"FinanceApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}))
  nt=f"""<section class=\"page-hero\"><div class=\"copy\"><p class=\"pill\">Tax years 2025-2028</p><h1>No Tax on Overtime Calculator {TAX_YEAR}</h1><p class=\"lede\">Estimate the federal deduction for qualified overtime pay. Only the premium part of overtime — the extra half in time-and-a-half — counts, and the deduction is capped and phases out at higher incomes. This page estimates the deductible amount; it does not change your withholding.</p></div><aside class=\"mini-stub\"><span class=\"lab\">Annual cap</span><div class=\"big\">$12,500</div><div class=\"row\"><span>Joint return cap</span><b>$25,000</b></div></aside></section>
 <section class="calc"><div class="card"><h2>Enter your overtime</h2>
@@ -1265,11 +1349,11 @@ def build():
 <label for="nthours">Overtime hours per week (past 40)<input id="nthours" type="number" value="5" min="0" oninput="ntcalc()"></label>
 <label for="ntweeks">Weeks per year with overtime<input id="ntweeks" type="number" value="48" min="0" max="52" oninput="ntcalc()"></label>
 <label for="ntstatus">Filing status<select id="ntstatus" oninput="ntcalc()"><option value="single">Single / head of household</option><option value="joint">Married filing jointly</option><option value="mfs">Married filing separately (not eligible)</option></select></label>
-<label for="ntmagi">Modified adjusted gross income ($)<input id="ntmagi" type="number" value="75000" min="0" oninput="ntcalc()"></label></div>
+<label for="ntmagi">Modified adjusted gross income ($)<input id="ntmagi" type="number" value="75000" min="0" oninput="ntcalc()"></label><p class="small" id="inputMsg" role="status"></p></div>
 <div class="card"><h2>Estimated deduction</h2><div class="result" id="ntTotal" aria-live="polite">$3,000.00</div><p>federal income tax deduction, estimated</p>
 <table class="summary-table"><tbody id="ntRows"><tr><td>Qualified overtime premium</td><td>$3,000.00</td></tr><tr><td>Deduction cap</td><td>$12,500.00</td></tr><tr><td>Phase-out reduction</td><td>$0.00</td></tr><tr class="fin"><td>Estimated deduction</td><td>$3,000.00</td></tr><tr><td>Annual overtime gross pay</td><td>$9,000.00</td></tr><tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>$558.00</td></tr><tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>$130.50</td></tr></tbody></table>{download_row()}
 <p class="small">Premium only, capped at $12,500 ($25,000 joint), reduced $100 for each $1,000 or fraction above $150,000 MAGI ($300,000 joint). FICA still applies: Social Security 6.2% up to $184,500 of wages and Medicare 1.45%, plus 0.9% additional Medicare above the filing-status threshold. State income tax may still apply under state law. Tax years 2025-2028.</p></div></section>
-<script>document.addEventListener('DOMContentLoaded',ntcalc)</script>"""+NT_SOURCES+NT_SECTIONS+faq(NT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(NT_FAQS)[1])+'</script>'+f'<p class="small">Sources: Internal Revenue Code section 225 and IRS guidance on qualified overtime compensation (FS-2026-13). Last verified {DATE}. Estimate only, not tax advice. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
+<script>document.addEventListener('DOMContentLoaded',function(){{ntcalc();}})</script>"""+NT_SOURCES+NT_SECTIONS+faq(NT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(NT_FAQS)[1])+'</script>'+f'<p class="small">Sources: Internal Revenue Code section 225 and IRS guidance on qualified overtime compensation (FS-2026-13). Last verified {DATE}. Estimate only, not tax advice. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
  urls.append(page('no-tax-on-overtime-calculator',f'No Tax on Overtime Calculator {TAX_YEAR} (Overtime Deduction)',f'Estimate the qualified overtime premium deduction for {TAX_YEAR}, its $12,500 cap, income phase-out, and why only the extra half of time-and-a-half counts.',nt,{"@context":"https://schema.org","@type":"WebApplication","name":"No Tax on Overtime Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}))
  blogs=[('how-paycheck-taxes-work','How Paycheck Taxes Work','Federal tax, Social Security, Medicare, then state and local tax: the order deductions leave a paycheck, a $75,000 worked example, and why deposits change.'),
  ('w4-explained','Form W-4 Explained','Form W-4 controls federal withholding only. Each step explained: multiple jobs, dependents at $2,200 and $500, other income, deductions and extra withholding.'),
@@ -1287,7 +1371,7 @@ def build():
   fb,fs=faq(BLOG_FAQS[slug])
   src=''.join(f'<li><a href="{u}" rel="noopener">{t}</a></li>' for t,u in GUIDE_SOURCES[slug])
   body=f'<section class="page-hero"><div class="copy"><p class="pill">Paycheck guide · {TAX_YEAR} figures</p><h1>{title}</h1><p class="lede">{desc}</p></div><aside class="mini-stub"><span class="lab">Test your own salary</span><div class="big">11 states</div><div class="row"><span>Calculators</span><b><a href="/paycheck-calculator/">Open hub</a></b></div></aside></section>'+BLOGS[slug]+fb+f'<h2>Sources and limits</h2><p>Last verified {DATE}. Figures in this guide were checked against these official sources. Estimates spread annual liability across pay periods; employer withholding under IRS Publication 15-T, your W-4 and payroll setup can differ on any one deposit.</p><ul class="src-list">{src}</ul><p>Formulas are in the <a href="/methodology/">methodology</a>; corrections are logged on the <a href="/changelog/">changelog</a>. General information only, not tax advice.</p><h2>Run your own numbers</h2><div class="grid">{cards}</div><script type="application/ld+json">{json.dumps(fs)}</script>'
-  urls.append(page(f'blog/{slug}',f'{title} | {BRAND}',desc,body,{"@context":"https://schema.org","@type":"Article","headline":title,"author":{"@type":"Person","name":"Muhammad Mansoor Haidar"},"dateModified":DATE_ISO}))
+  urls.append(page(f'blog/{slug}',f'{title} | {BRAND}',desc,body,{"@context":"https://schema.org","@type":"Article","headline":title,"author":{"@type":"Person","name":"Muhammad Mansoor Haidar"},"dateModified":UPDATED_DATE_ISO}))
  trust=[('about','About Us',f'{BRAND} is an independent paycheck calculator site founded and operated by Muhammad Mansoor Haidar. Every calculator shows its figures openly: 2026 federal brackets and standard deduction from IRS Revenue Procedure 2025-32, FICA rates from IRS Publication 15, and each state rate from that state revenue department. Pages are reviewed every January and after any mid-year rate change, and carry a last-updated date.'),
  ('contact','Contact Us','Questions, corrections or a rate you believe is wrong: email support@paycheckperstate.com. Include the state page and the figure you dispute so it can be checked against the official source quickly.'),
  ('privacy-policy','Privacy Policy','Calculators run entirely in your browser. Salary, filing status and deduction figures you type are never sent to a server, stored, or shared. Standard server logs may record page views. No analytics code is installed. Google Fonts loads the Mona Sans font and homepage landmark photos load from Wikimedia Commons; those requests expose your IP address and referrer to Google and Wikimedia. No advertising is served today. If Google AdSense or another ad network is added, Google and its partners may use cookies, including advertising cookies, to serve and measure ads and to personalise them where consent allows; this policy, the cookie policy and ads.txt will be updated before any ad cookie is set.'),
@@ -1296,10 +1380,10 @@ def build():
  ('disclaimer','Disclaimer','All results are estimates based on published 2026 rates and the simplified assumptions stated on each page. Actual withholding depends on your W-4, benefits, local taxes and employer payroll setup. Verify figures with official sources before making financial decisions.')]
  extra={
  'about':'<h2>Company profile</h2><table><tbody><tr><th>Site</th><td>Paycheck Per State (paycheckperstate.com)</td></tr><tr><th>Founder &amp; Lead Operator</th><td>Muhammad Mansoor Haidar</td></tr><tr><th>Location</th><td>Lahore, Pakistan</td></tr><tr><th>Email</th><td><a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a></td></tr><tr><th>Hours</th><td>Monday to Saturday, 09:00 to 18:00 PKT</td></tr><tr><th>Status</th><td>Independent. Not affiliated with the IRS, any state revenue department, or any employer payroll provider.</td></tr></tbody></table><h2>How figures are checked</h2><p>Federal brackets, the standard deduction and the Social Security wage base are taken from IRS and Social Security Administration publications for the tax year shown on each page. State rates come from each state revenue department. Worked examples use the same calculation the calculator runs, so the example on a page and the tool on that page cannot drift apart. When a state changes a rate mid-year, the affected page is updated and its date changes with it.</p><h2>Corrections and review</h2><p>Send a correction with the state page, the disputed figure and the official source link. Verified changes are applied to the calculator, worked examples, salary tables and FAQs together, dated, and entered on the changelog. Figures are reviewed every January and after announced rate or premium changes.</p><h2>What this site is not</h2><p>It is not a payroll provider, a tax preparer or a substitute for either. It prices a standard salary under published rules so you can compare states and job offers with open figures. Households with multiple jobs, large credits or complex deductions should confirm withholding with the IRS estimator or a tax professional.</p>',
- 'contact':'<h2>Company profile</h2><table><tbody><tr><th>Site</th><td>Paycheck Per State (paycheckperstate.com)</td></tr><tr><th>Founder &amp; Lead Operator</th><td>Muhammad Mansoor Haidar</td></tr><tr><th>Location</th><td>Lahore, Pakistan</td></tr><tr><th>Email</th><td><a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a></td></tr><tr><th>Hours</th><td>Monday to Saturday, 09:00 to 18:00 PKT</td></tr><tr><th>Status</th><td>Independent. Not affiliated with the IRS, any state revenue department, or any employer payroll provider.</td></tr></tbody></table><h2>Corrections</h2><p>Rate corrections are the most useful mail this site receives. Send the state, the figure on the page, the figure you believe is right and a link to the official source. Verified corrections are applied to the calculator, the worked example and the salary table together, and the page date is updated.</p><h2>What to include</h2><p>For a figure dispute, include the page address, salary and filing status you entered, the result you expected and the official source behind it. Do not send pay stubs, Social Security numbers or bank details; none are needed to check a published rate.</p><h2>Contact form</h2><form action="mailto:support@paycheckperstate.com" method="post" enctype="text/plain"><label for="contact-name">Your name<input id="contact-name" name="name" type="text" autocomplete="name"></label><label for="contact-email">Your email<input id="contact-email" name="email" type="email" autocomplete="email"></label><label for="contact-message">Message<textarea id="contact-message" name="message" rows="6" required></textarea></label><button type="submit" class="btn">Send by email</button></form><p class="small">This form opens your email app addressed to support@paycheckperstate.com. Nothing is sent to or stored by this website.</p><h2>Response</h2><p>Mail is read on working days. Calculator inputs never reach this inbox because they never leave your browser, so there is no account or saved result to look up.</p>',
- 'privacy-policy':'<h2>Calculator inputs</h2><p>Salary, hourly rate, filing status, deductions and local tax rate are processed by code running on your device. Closing the tab discards them. The copy-summary button writes only to your own clipboard.</p><h2>Third-party requests</h2><p>Pages load Mona Sans from Google Fonts and homepage landmark photos from Wikimedia Commons. Those services receive your IP address, browser details and the page referrer. Calculator inputs are not included in those requests.</p><h2>Advertising</h2><p>No ads are served and no advertising cookies are set today, and ads.txt lists no authorised sellers. Before advertising starts, the publisher account will be named in ads.txt, Google cookie and personalised-ad choices will be described here and in the cookie policy, and ad slots will be spaced away from calculator controls. You can review and change Google ad personalisation choices at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p><h2>Logs and cookies</h2><p>The hosting provider may keep standard access logs for security and reliability. This site sets no advertising or tracking cookies of its own. If that changes, this policy and the cookie policy will be updated before any new cookie is set, with a consent choice where the law requires one.</p>',
+ 'contact':'<h2>Company profile</h2><table><tbody><tr><th>Site</th><td>Paycheck Per State (paycheckperstate.com)</td></tr><tr><th>Founder &amp; Lead Operator</th><td>Muhammad Mansoor Haidar</td></tr><tr><th>Location</th><td>Lahore, Pakistan</td></tr><tr><th>Email</th><td><a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a></td></tr><tr><th>Hours</th><td>Monday to Saturday, 09:00 to 18:00 PKT</td></tr><tr><th>Status</th><td>Independent. Not affiliated with the IRS, any state revenue department, or any employer payroll provider.</td></tr></tbody></table><h2>Corrections</h2><p>Rate corrections are the most useful mail this site receives. Send the state, the figure on the page, the figure you believe is right and a link to the official source. Verified corrections are applied to the calculator, the worked example and the salary table together, and the page date is updated.</p><h2>What to include</h2><p>For a figure dispute, include the page address, salary and filing status you entered, the result you expected and the official source behind it. Do not send pay stubs, Social Security numbers or bank details; none are needed to check a published rate.</p><h2>Contact form</h2><form id="contactForm" action="mailto:support@paycheckperstate.com" method="post" enctype="text/plain" novalidate><label for="contact-name">Your name<input id="contact-name" name="name" type="text" autocomplete="name" required></label><label for="contact-email">Your email<input id="contact-email" name="email" type="email" autocomplete="email" required></label><label for="contact-message">Message<textarea id="contact-message" name="message" rows="6" required></textarea></label><button type="submit" class="btn">Send by email</button><p class="small action-msg" id="contactStatus" role="status" aria-live="polite"></p></form><p class="small">This form opens your email app addressed to support@paycheckperstate.com. Nothing is sent to or stored by this website. If no email app opens, write to that address directly.</p><h2>Response</h2><p>Mail is read on working days. Calculator inputs never reach this inbox because they never leave your browser, so there is no account or saved result to look up.</p>',
+ 'privacy-policy':'<h2>Calculator inputs</h2><p>Salary, hourly rate, filing status, deductions and local tax rate are processed by code running on your device. Closing the tab discards them. The copy-summary button writes only to your own clipboard.</p><h2>Offline cache</h2><p>Your browser may store copies of site pages and calculator code so core calculators can reopen without a connection. That cache holds website files only, never salary inputs, contact messages or results. Clearing site data in your browser removes it.</p><h2>Third-party requests</h2><p>Pages load Mona Sans from Google Fonts and homepage landmark photos from Wikimedia Commons. Those services receive your IP address, browser details and the page referrer. Calculator inputs are not included in those requests.</p><h2>Advertising</h2><p>No ads are served and no advertising cookies are set today, and ads.txt lists no authorised sellers. Before advertising starts, the publisher account will be named in ads.txt, Google cookie and personalised-ad choices will be described here and in the cookie policy, and ad slots will be spaced away from calculator controls. You can review and change Google ad personalisation choices at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p><h2>Logs and cookies</h2><p>The hosting provider may keep standard access logs for security and reliability. This site sets no advertising or tracking cookies of its own. If that changes, this policy and the cookie policy will be updated before any new cookie is set, with a consent choice where the law requires one.</p>',
  'terms-of-use':'<h2>Accuracy and updates</h2><p>Figures are date-stamped and reviewed every January and after announced rate changes. Tax law can change between reviews, and simplified assumptions are stated on each page. Nothing here creates a professional relationship.</p><h2>Calculator limits</h2><p>Married filing separately, itemised deductions beyond the W-4 Step 4b field, unlisted state credits, school district taxes, garnishments and employer-specific deductions are not modelled. Each state page and the methodology name the limits that apply there. Confirm withholding with official tables before acting.</p><h2>Acceptable use</h2><p>You may link to any page and quote figures with attribution. Do not present estimates from this site as official government figures.</p>',
- 'cookie-policy':'<h2>What is stored</h2><p>Nothing by this site: no preference cookie, no tracking cookie, no stored calculator input. Your browser may cache pages and fonts for speed; clearing site data removes that cache.</p><h2>Advertising cookies</h2><p>None are set today. If Google AdSense is added, Google and its partners may use advertising cookies to serve and measure ads and, where consent allows, personalise them. Cookie names, purposes, lifetimes and the consent choice will be published here first. Google ad personalisation choices can be reviewed and changed at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p><h2>Future changes</h2><p>If advertising or analytics are added, each cookie will be named here with its purpose and lifetime before it is set.</p>',
+ 'cookie-policy':'<h2>What is stored</h2><p>No preference cookie, no tracking cookie and no stored calculator input. For offline use, your browser may cache core pages and calculator code; that cache holds website files only, never inputs or results. Clearing site data removes it.</p><h2>Advertising cookies</h2><p>None are set today. If Google AdSense is added, Google and its partners may use advertising cookies to serve and measure ads and, where consent allows, personalise them. Cookie names, purposes, lifetimes and the consent choice will be published here first. Google ad personalisation choices can be reviewed and changed at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p><h2>Future changes</h2><p>If advertising or analytics are added, each cookie will be named here with its purpose and lifetime before it is set.</p>',
  'disclaimer':'<h2>Simplifications to know</h2><p>Estimates annualise liability and divide across pay periods, which can differ from per-period withholding tables by small amounts. Some state credits, exemptions and local taxes are fields you enter rather than built-in rules, and each state page says which. Benefits, garnishments and employer-specific deductions are outside the estimate unless you enter them.</p><h2>Known unverified items</h2><p>Pennsylvania health FSA treatment for state tax is not separately verified, so the Pennsylvania page tells users to enter only health premiums and payroll HSA in Other pre-tax. Utah taxpayer-credit amounts rest on the Legislature tax credit review rather than a printed form. Unverified items are disclosed, never guessed.</p><h2>Verify before deciding</h2><p>Before a move, a job change or a withholding change, confirm the figures against IRS Publication 15-T, your state revenue department and your own pay stub.</p>'}
  trust_desc={'about':'About Paycheck Per State: independent state paycheck calculators founded and operated by Muhammad Mansoor Haidar, with 2026 IRS and state sources shown openly.','contact':'Contact Paycheck Per State for corrections and questions by email at support@paycheckperstate.com or through the contact form, Monday to Saturday 09:00 to 18:00 PKT.','privacy-policy':'Privacy policy: calculators run in your browser, salary inputs are never sent to a server, stored or shared, and this site sets no tracking cookies.','terms-of-use':'Terms of use: free paycheck estimates for general information only, not tax, legal or financial advice. All figures are date-stamped for tax year 2026.','cookie-policy':'Cookie policy: this site sets no tracking cookies of its own and does not store calculator inputs. Any future cookie will be listed here before use.','disclaimer':'Disclaimer: results are estimates from published 2026 rates and stated simplifications. Verify figures with official sources before deciding.'}
  trust += [('methodology','Methodology','How every estimate is calculated: order of deductions, 2026 sources, bonus and W-4 handling, and what the calculators deliberately leave out.'),
@@ -1325,13 +1409,58 @@ def build():
  trust_desc['changelog'] = 'Paycheck Per State changelog: dated tax figure, formula, calculator and content changes for every state page, each with the official source used.'
  trust_desc['photo-credits'] = 'Photo credits for the homepage state landmark photographs: photographer, Creative Commons licence and Wikimedia Commons source file for every image.'
  for slug,title,text in trust:
-  urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {DATE}.</p>'))
+  urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{UPDATED_DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {UPDATED_DATE}.</p>'))
  # 404, robots, sitemap
- open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a><a href="{SITE_URL}/paycheck-calculator/">States</a><a href="{SITE_URL}/blog/">Guides</a><a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main></body></html>')
+ open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a><a href="{SITE_URL}/paycheck-calculator/">States</a><a href="{SITE_URL}/blog/">Guides</a><a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main>'+f'<div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><script>window.__paycheckReady=false;</script><script src="{SITE_URL}/assets/app.js?v={ASSET_V}" defer></script></body></html>')
  open(os.path.join(OUT,'ads.txt'),'w').write('# No authorized advertising sellers are listed yet. This file will name the publisher account before any ads are served.\n')
  open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
- sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{DATE_ISO}</lastmod></url>\n' for u in urls)+'</urlset>\n'
+ sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{UPDATED_DATE_ISO}</lastmod></url>\n' for u in urls)+'</urlset>\n'
  open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
+ # Offline support: cache core calculator pages and code only. Calculator
+ # inputs and results are never stored by the service worker.
+ core_routes=['./','./paycheck-calculator/','./overtime-calculator/',
+  './no-tax-on-overtime-calculator/','./contact/'] + \
+  [f'./{x["slug"]}-paycheck-calculator/' for x in STATES]
+ offline_html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline | {BRAND}</title><meta name="description" content="You are offline. Core paycheck calculators saved on this device can still open."><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"></head><body><main class="wrap" id="main"><p class="pill">Offline</p><h1>You are offline</h1><p>This page has not been saved on your device yet. Core calculators saved during an earlier visit can still open, and calculations run on your device.</p><p><a class="btn" href="/paycheck-calculator/">Open saved calculators</a></p><p><a href="/">Home</a> · <a href="/texas-paycheck-calculator/">Texas calculator</a> · <a href="/overtime-calculator/">Overtime calculator</a></p><p class="small">Reconnect and reload to get the newest pages and tax figures.</p></main><script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>'''
+ open(os.path.join(OUT,'offline.html'),'w').write(offline_html)
+ precache=core_routes+['./offline.html',f'./assets/style.css?v={ASSET_V}',
+  f'./assets/app.js?v={ASSET_V}','./assets/favicon-192.png','./assets/logo.png']
+ sw_js=f'''const CACHE="paycheck-{ASSET_V}";
+const CORE={json.dumps(precache)};
+self.addEventListener("install",event=>{{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
+}});
+self.addEventListener("activate",event=>{{
+ event.waitUntil(caches.keys().then(keys=>Promise.all(
+  keys.filter(key=>key.startsWith("paycheck-")&&key!==CACHE).map(key=>caches.delete(key))
+ )).then(()=>self.clients.claim()));
+}});
+self.addEventListener("fetch",event=>{{
+ const request=event.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin)return;
+ if(request.mode==="navigate"){{
+  event.respondWith(fetch(request).then(response=>{{
+   const copy=response.clone();
+   caches.open(CACHE).then(cache=>cache.put(request,copy));
+   return response;
+  }}).catch(async()=>{{
+   return (await caches.match(request,{{ignoreSearch:true}})) ||
+    (await caches.match("./offline.html"));
+  }}));
+  return;
+ }}
+ event.respondWith(caches.match(request,{{ignoreSearch:false}}).then(cached=>{{
+  const network=fetch(request).then(response=>{{
+   if(response.ok){{const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}}
+   return response;
+  }}).catch(()=>cached);
+  return cached||network;
+ }}));
+}});
+'''
+ open(os.path.join(OUT,'sw.js'),'w').write(sw_js)
  # Relative internal links, so the same build works at a domain root and
  # under a project subpath such as github.io/paycheckperstate/.
  for dirpath,_,files in os.walk(OUT):
