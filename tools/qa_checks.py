@@ -268,6 +268,20 @@ for selector in (".sum-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}",
         failures.append(f"responsive summary override missing {selector}")
 print("responsive summary gate done")
 
+# Mint Porcelain gate: Guides-pill No.2 button style must stay applied.
+mint_block = css[css.rfind("Mint Porcelain buttons"):]
+for selector in ("background:#e7f6ec!important;color:#0b5a43!important",
+                 ".btn-arrow{background:#fff;color:#0b5a43",
+                 ".rail-nav a.on{background:#e7f6ec;color:#0b5a43",
+                 ".pill{background:#e7f6ec",
+                 ".fan-arrow,.arrow{background:#e7f6ec"):
+    if selector not in mint_block:
+        failures.append(f"mint porcelain override missing {selector}")
+for weight in re.findall(r"font-weight:(\\d+)", mint_block):
+    if int(weight) > 550:
+        failures.append(f"mint porcelain override has bulky weight {weight}")
+print("mint porcelain gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

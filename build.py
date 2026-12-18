@@ -672,6 +672,50 @@ EXTRA_CSS += """
  .foot-links a,.foot-states a{transition:none}
  .foot-links a:hover,.foot-states a:hover{transform:none}}
 """
+EXTRA_CSS += """
+/* Guides-pill No.2 Mint Porcelain buttons (sitewide where possible):
+   soft mint fill #e7f6ec, calm green text #0b5a43, white arrow chip,
+   light 450 text, gentle 1px hover lift. Contact button, footer 18A
+   hover and the Dribbble search pill keep their chosen styles. */
+.btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),.rail-cta{
+ background:#e7f6ec!important;color:#0b5a43!important;border:0;
+ font-weight:450;letter-spacing:.2px;
+ box-shadow:0 6px 16px rgba(46,160,110,.16)!important}
+.btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
+.rail-cta:hover{background:#d8f1e0!important;color:#0b5a43!important;
+ transform:translateY(-1px);
+ box-shadow:0 8px 20px rgba(46,160,110,.20)!important}
+.btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,
+.rail-cta:active{background:#c9ecd6!important;color:#0b5a43!important;
+ transform:translateY(0) scale(.98);
+ box-shadow:0 4px 12px rgba(46,160,110,.18)!important}
+.btn:focus-visible,button:focus-visible,.rail-cta:focus-visible{
+ outline:3px solid #a9e8c3;outline-offset:3px}
+.btn-arrow{background:#fff;color:#0b5a43;font-weight:450}
+/* dark summary card: mint porcelain pill still reads clearly */
+.calc .card:last-child .dl-row button{background:#e7f6ec!important;
+ color:#0b5a43!important;box-shadow:0 6px 16px rgba(46,160,110,.16)!important}
+.calc .card:last-child .dl-row button:hover{background:#d8f1e0!important;
+ color:#0b5a43!important}
+/* active state tab, pills, tags and chips in the same mint porcelain */
+.rail-nav a.on{background:#e7f6ec;color:#0b5a43;font-weight:450;
+ box-shadow:0 6px 16px rgba(46,160,110,.16)}
+.rail-nav a.on:hover{background:#d8f1e0;color:#0b5a43}
+.rail-nav a.on span{color:#0b5a43;opacity:.75}
+.pill{background:#e7f6ec;border-color:transparent;color:#0b5a43;font-weight:450}
+.tool-tag,.tool-badge{background:#e7f6ec;color:#0b5a43;font-weight:450}
+.tool-card.dark .tool-tag{background:#e7f6ec;color:#0b5a43}
+.photo-tab .keep{background:#e7f6ec;color:#0b5a43;font-weight:450}
+.search-results .cat,.search-results .cat.guide,.search-results .cat.tool{
+ background:#e7f6ec;color:#0b5a43;font-weight:450}
+/* round arrow buttons */
+.fan-arrow,.arrow{background:#e7f6ec;color:#0b5a43!important;
+ box-shadow:0 6px 16px rgba(46,160,110,.16);font-weight:450}
+.fan-arrow:hover,.arrow:hover{background:#d8f1e0;color:#0b5a43!important;
+ box-shadow:0 8px 20px rgba(46,160,110,.20)}
+@media(prefers-reduced-motion:reduce){
+ .btn:hover,button:hover,.rail-cta:hover{transform:none}}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
