@@ -533,6 +533,36 @@ EXTRA_CSS += """
  .hero-nav .contact{border-color:var(--teal);color:var(--teal)!important}
 }
 """
+
+EXTRA_CSS += """
+/* 5F hollow: empty/transparent inside, teal ring, mint arrow (sitewide) */
+.btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),.rail-cta{
+ background:transparent!important;color:#012d34!important;border:0;
+ box-shadow:inset 0 0 0 2px #012d34!important}
+.btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,.rail-cta:hover{
+ background:rgba(169,232,195,.14)!important;color:#012d34!important;
+ box-shadow:inset 0 0 0 2px #012d34,0 10px 24px rgba(1,45,52,.12)!important}
+.btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,.rail-cta:active{
+ background:rgba(169,232,195,.24)!important;color:#012d34!important;transform:translateY(1px) scale(.98);
+ box-shadow:inset 0 0 0 2px #012d34!important}
+.btn:focus-visible,button:focus-visible,.rail-cta:focus-visible{outline:3px solid #a9e8c3;outline-offset:3px}
+/* dark surfaces: still hollow, mint ring + light text for contrast */
+.calc .card:last-child .dl-row button{background:transparent!important;color:#eafff3!important;
+ box-shadow:inset 0 0 0 2px #a9e8c3!important}
+.calc .card:last-child .dl-row button:hover{background:rgba(169,232,195,.14)!important;color:#fff!important}
+.rail-nav a.on{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #a9e8c3}
+.rail-nav a.on:hover{color:#fff;background:rgba(169,232,195,.14)}
+.fan-arrow{background:transparent;color:#012d34;box-shadow:inset 0 0 0 2px #012d34}
+.fan-arrow:hover{background:rgba(169,232,195,.2);color:#012d34}
+.arrow{background:transparent;color:#012d34!important;box-shadow:inset 0 0 0 2px #a9e8c3}
+.arrow:hover{background:rgba(169,232,195,.2);box-shadow:inset 0 0 0 2px #a9e8c3}
+.search-btn:hover,.hero-nav .search-btn:hover{background:transparent;color:#012d34;box-shadow:inset 0 0 0 2px #a9e8c3}
+.search-close:hover{background:rgba(169,232,195,.25);color:#012d34}
+.hero-nav .contact:hover{background:transparent;color:#012d34!important;box-shadow:inset 0 0 0 2px #012d34}
+.foot-links a:hover,.foot-states a:hover{background:transparent;color:#fff;border-color:#a9e8c3}
+.btn,.rail-cta{display:inline-flex;align-items:center;gap:14px}
+.btn-arrow{width:38px;height:38px;border-radius:50%;background:#a9e8c3;color:#012d34;display:inline-grid;place-items:center;font-size:19px;flex:none;margin:-8px -18px -8px 0}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
@@ -674,7 +704,7 @@ def rail_tabs(active_slug, interactive=False, head='Switch state'):
                   f'data-desc="{html.escape(s["rule"], quote=True)}">{s["name"]}'
                   f'<span>{x["keep"]:.1f}% keep</span></a>')
     cta = (f'<a class="rail-cta" href="/{active["slug"]}-paycheck-calculator/">Open {active["name"]} calculator \u2192</a>'
-           if interactive else '<a class="rail-cta" href="#calc">Calculate my pay \u2193</a>')
+           if interactive else '<a class="rail-cta" href="#calc">Calculate my pay <span class="btn-arrow">\u2193</span></a>')
     tabs = ' data-tabs="1"' if interactive else ''
     return (f'<section class="rail-tabs"{tabs} aria-label="State paycheck calculators">'
             f'<nav class="rail-nav" aria-label="States"><div class="rail-head">{head}</div>{items}</nav>'
@@ -916,7 +946,7 @@ def build():
 <nav class="hero-nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav>
 <div class="hero-copy"><h1>Paycheck Calculator <br>by State ({TAX_YEAR})</h1>
 <p class="hero-sub">What do you really earn? Free {TAX_YEAR} calculators for 11 states price federal tax, Social Security, Medicare, state and local tax, and employee premiums, so take-home pay is clear before you accept an offer.</p>
-<a class="btn" href="/paycheck-calculator/">Calculate my pay →</a></div>
+<a class="btn" href="/paycheck-calculator/">Calculate my pay <span class="btn-arrow">→</span></a></div>
 <aside aria-label="Example Texas paycheck estimate"><div class="stub-back"><h2>Gross pay</h2><div class="gross">$6,250</div><p class="small">Gross pay per month, before anything is taken</p></div>
 <div class="hero-card"><h2>Texas net pay</h2><div class="hero-field"><span>Taxes per month</span><b>−${(75000-tx['net'])/12:,.0f}</b></div><div class="net">${tx['monthly']:,.0f}</div><p class="small">Monthly take-home pay, {tx['keep']:.1f}% keep</p></div>
 <span class="coin" aria-hidden="true">$</span></aside>
