@@ -751,6 +751,44 @@ th,td{overflow-wrap:anywhere}
  .wide-table td{gap:12px;padding:8px 0}
 }
 """
+
+EXTRA_CSS += """
+/* Summary table No.1 Porcelain Ledger (uniform on every calculator and
+   worked-example summary): white inset card, hairline rules, soft
+   terracotta deductions, mint take-home row, light typography. */
+table.summary-table,.calc .card:last-child table.summary-table{
+ background:#fbfefc;color:#173b36;border:1px solid #e2efe6;border-radius:16px;
+ border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:none;
+ font-weight:400}
+table.summary-table th,.calc .card:last-child table.summary-table th{
+ background:transparent;color:#7a9189;border-bottom:1px solid #e2efe6;
+ font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+ text-align:right;padding:10px 10px}
+table.summary-table th:first-child{text-align:left}
+table.summary-table td,.calc .card:last-child table.summary-table td{
+ background:transparent;color:#33524b;border-bottom:1px solid #edf4ef;
+ font-weight:400;text-align:right;padding:10px;
+ font-variant-numeric:tabular-nums}
+table.summary-table td:first-child{text-align:left;overflow-wrap:break-word}
+table.summary-table td.neg,.calc .card:last-child table.summary-table td.neg{color:#b0563f}
+table.summary-table tbody tr:hover td{background:#f4faf6}
+table.summary-table tbody tr.fin td,table.summary-table tbody tr.fin:hover td,
+.calc .card:last-child table.summary-table tbody tr.fin td,
+.calc .card:last-child table.summary-table tbody tr.fin:hover td{
+ background:#e7f6ec;color:#0b5a43;font-weight:550;border-bottom:0}
+table.summary-table tbody tr:last-child td{border-bottom:0}
+@media(max-width:640px){
+ table.summary-table{table-layout:fixed}
+ table.summary-table th,table.summary-table td{padding:9px 7px;font-size:13px}
+ table.summary-table th{font-size:10px;letter-spacing:.6px}
+ table.summary-table:has(>thead th:nth-child(3)) th:first-child,
+ table.summary-table:has(>thead th:nth-child(3)) td:first-child{width:38%}
+ table.summary-table:not(:has(>thead)) td:first-child{width:62%}
+}
+@media(max-width:380px){
+ table.summary-table th,table.summary-table td{padding:8px 6px;font-size:12.5px}
+}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
@@ -826,8 +864,10 @@ def calc_block(state=None):
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
     rows_html = ''.join(
-        f'<tr><td>{label}</td><td>{money(value)}</td><td>{money(value / 26)}</td></tr>'
-        for label, value in rows)
+        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        for i, (label, value) in enumerate(rows))
     state_picker = ''
     if hub:
         options = ''.join(
@@ -874,7 +914,7 @@ def calc_block(state=None):
 </details></div>
 <div class="card"><h2>Your take-home pay</h2><div class="result" id="net" aria-live="polite">{money(r['per_period'])}</div><p>Take-home pay per paycheck, estimated</p>
 <div class="sum-tiles"><div><span>Take-home per year</span><b id="netYear">{money(r['net'])}</b></div><div><span>Take-home per month</span><b id="netMonth">{money(r['monthly'])}</b></div><div><span>You keep</span><b id="keepRate">{r['keep']:.1f}%</b></div></div>
-<table><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead><tbody id="rows">{rows_html}</tbody></table>
+<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead><tbody id="rows">{rows_html}</tbody></table>
 <div id="bonusSummary"></div>
 {download_row()}
 <p class="small">Estimate only. This tool spreads your estimated annual tax across pay periods. Real withholding follows IRS Publication 15-T and your state tables, your W-4, benefit elections and employer payroll setup, so a real deposit can differ. See the <a href="/methodology/">methodology</a> for formulas and limits.</p></div></section>"""
@@ -947,9 +987,12 @@ def example_table(state):
         rows.append((label, -r['local']))
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
-    body = ''.join(f'<tr><td>{label}</td><td>{money(value)}</td>'
-                   f'<td>{money(value / 26)}</td></tr>' for label, value in rows)
-    return (f'<table><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
+    body = ''.join(
+        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        for i, (label, value) in enumerate(rows))
+    return (f'<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
             f'<tbody>{body}</tbody></table>')
 
 def neighbor_table(state):
@@ -995,13 +1038,16 @@ def scenario_table(state):
         rows.append((label, -r['local']))
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
-    body = ''.join(f'<tr><td>{label}</td><td>{money(value)}</td>'
-                   f'<td>{money(value / 26)}</td></tr>' for label, value in rows)
+    body = ''.join(
+        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        for i, (label, value) in enumerate(rows))
     return (f'<p>Second scenario, same engine: married filing jointly on $95,000, '
             f'two children under 17, a 6% 401(k) deferral and $2,400 of other '
             f'pre-tax deductions. Take-home pay is {money(r["net"])} a year, '
             f'{money(r["per_period"])} every two weeks, a {r["keep"]:.1f}% keep rate.</p>'
-            f'<table><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
+            f'<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
             f'<tbody>{body}</tbody></table>')
 
 def estimate_note(state):
@@ -1089,22 +1135,41 @@ CHANGELOG = """<h2>December 17, 2026</h2><ul>
 <li>Audit fixes: hub calculator now applies state premiums and local tax, Minnesota phase-downs corrected, Philadelphia wage-tax base corrected, Michigan city exemption is per person, New Mexico dependent deduction and low/middle-income exemption added, input validation and accessibility fixes applied.</li><li>All pages rewritten and rechecked against the permanent content standard: answer-first openings, five FAQs per guide and tool, stub-check sections and a second worked scenario on every state page, sources and dates aligned.</li><li>Methodology and changelog pages added; state pages rewritten with state-specific examples, mistakes and questions.</li><li>Final content check: estimate notes rewritten per state, repeated FAQ endings replaced with topic-specific answers, missing sentence periods and the Utah article fixed, Pennsylvania sources dated as updated while its health FSA treatment remains unverified.</li><li>Recovery check: every page classified, none pruned or merged; hub page title made distinct from the homepage title; Google ad settings link added to the privacy and cookie policies.</li><li>Production check: homepage heading spacing and Texas hero preview fixed, overtime deduction phase-out now counts fractions of $1,000 with FICA shown separately, and personal street address and phone number removed from the footer, About and Contact pages.</li></ul>
 <p>Earlier versions used 2026 federal figures with simplified state rules. Figures are reviewed every January and after announced rate changes.</p>"""
 
+def _write_icon_png(path,size):
+ """Square brand icon (green coin, dark ring, $) as PNG, no Pillow needed
+ so the GitHub Pages build produces it too. Google Search favicons must
+ be a supported raster format (PNG/ICO), square and >48px."""
+ import zlib,struct
+ glyph=['.........###.........', '.........###.........', '.........###.........', '.........###.........', '......#########......', '....##############...', '..#################..', '..#################..', '.#######.###...####..', '.######..###......#..', '.######..###.........', '.######..###.........', '.#######.###.........', '.#############.......', '..###############....', '...################..', '....################.', '.......#############.', '.........############', '.........###...######', '.........###...######', '.#.......###...######', '.####....###..######.', '.###################.', '.##################..', '.#################...', '...#############.....', '.........###.........', '.........###.........', '.........###.........', '.........###.........', '.........###.........']
+ raw=bytearray(); c=size/2; r=size/2-max(2,size//32); ring=max(2,size//24)
+ gw,gh=len(glyph[0]),len(glyph); cell=size*0.58/gh; x0=c-gw*cell/2; y0=c-gh*cell/2
+ for y in range(size):
+  raw.append(0)
+  for x in range(size):
+   dist=((x+0.5-c)**2+(y+0.5-c)**2)**0.5
+   if dist>r: raw+=b'\x00\x00\x00\x00'; continue
+   col=(31,214,122,255)
+   if dist>r-ring: col=(1,45,52,255)
+   gx,gy=int((x-x0)//cell),int((y-y0)//cell)
+   if 0<=gx<gw and 0<=gy<gh and glyph[gy][gx]=='#': col=(1,45,52,255)
+   raw+=bytes(col)
+ def chunk(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+ png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(raw),9))+chunk(b'IEND',b'')
+ open(path,'wb').write(png); return png
+
+
 def build():
  if os.path.exists(OUT): shutil.rmtree(OUT)
  os.makedirs(os.path.join(OUT,'assets'))
  open(os.path.join(OUT,'assets','style.css'),'w').write(CSS+EXTRA_CSS);open(os.path.join(OUT,'assets','app.js'),'w').write(JS)
  open(os.path.join(OUT,'assets','favicon.svg'),'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#1fd67a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#012d34" stroke-width="3"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#012d34" text-anchor="middle">$</text></svg>')
+ _write_icon_png(os.path.join(OUT,'assets','logo.png'),512);_write_icon_png(os.path.join(OUT,'assets','favicon-192.png'),192);_write_icon_png(os.path.join(OUT,'assets','apple-touch-icon.png'),180)
+ _ico=_write_icon_png(os.path.join(OUT,'assets','favicon-48.png'),48);open(os.path.join(OUT,'favicon.ico'),'wb').write(__import__('struct').pack('<HHH',0,1,1)+bytes([48,48,0,0])+__import__('struct').pack('<HHII',1,32,len(_ico),22)+_ico)
  try:
   from PIL import Image,ImageDraw,ImageFont
   img=Image.new('RGB',(1200,630),(1,45,52));d=ImageDraw.Draw(img)
   d.ellipse([880,60,1140,320],fill=(31,214,122));d.ellipse([990,330,1160,500],fill=(207,196,245))
   fb='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';fr='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-  for _name,_size in [('logo.png',512),('favicon-192.png',192),('apple-touch-icon.png',180)]:
-   _ic=Image.new('RGBA',(_size,_size),(0,0,0,0));_d=ImageDraw.Draw(_ic);_m=max(2,_size//32)
-   _d.ellipse([_m,_m,_size-_m,_size-_m],fill=(31,214,122,255),outline=(1,45,52,255),width=max(2,_size//24))
-   _f=ImageFont.truetype(fb,int(_size*0.54));_d.text((_size/2,_size/2),'$',font=_f,fill=(1,45,52,255),anchor='mm')
-   _ic.save(os.path.join(OUT,'assets',_name))
-  _ic.resize((48,48)).save(os.path.join(OUT,'favicon.ico'),format='ICO',sizes=[(48,48),(32,32),(16,16)])
   d.text((80,150),'Paycheck Per State',font=ImageFont.truetype(fb,76),fill=(255,255,255))
   d.text((80,260),'Take-home pay calculators by state',font=ImageFont.truetype(fr,40),fill=(191,243,212))
   d.text((80,330),'2026 federal, FICA and state tax, shown openly',font=ImageFont.truetype(fr,34),fill=(215,236,236))
@@ -1189,7 +1254,7 @@ def build():
 <section class="calc"><div class="card"><label for="rate">Hourly rate ($)<input id="rate" type="number" value="25" min="0" inputmode="decimal" oninput="overtime()"></label>
 <label for="hours">Total hours this week<input id="hours" type="number" value="45" min="0" max="168" inputmode="decimal" oninput="overtime()"></label><p class="small" id="inputMsg" role="status"></p>
 <label for="mult">Overtime multiplier<select id="mult" oninput="overtime()"><option value="1.5" selected>1.5x (time and a half)</option><option value="2">2x (double time)</option></select></label></div>
-<div class="card"><h2>Gross pay this week</h2><div class="result" id="otTotal">$1,187.50</div><table><tbody id="otRows"><tr><td>Regular pay (40 hours)</td><td>$1,000.00</td></tr><tr><td>Overtime pay (5 hours at 1.5x)</td><td>$187.50</td></tr><tr><td>Overtime premium portion</td><td>$62.50</td></tr><tr><td>Gross pay for the week</td><td>$1,187.50</td></tr></tbody></table>{download_row()}</div></section>
+<div class="card"><h2>Gross pay this week</h2><div class="result" id="otTotal">$1,187.50</div><table class="summary-table"><tbody id="otRows"><tr><td>Regular pay (40 hours)</td><td>$1,000.00</td></tr><tr><td>Overtime pay (5 hours at 1.5x)</td><td>$187.50</td></tr><tr><td>Overtime premium portion</td><td>$62.50</td></tr><tr class="fin"><td>Gross pay for the week</td><td>$1,187.50</td></tr></tbody></table>{download_row()}</div></section>
 <h2>How overtime pay is calculated</h2><p>Under the federal Fair Labor Standards Act, most hourly employees must be paid at least one and a half times their regular rate for hours over 40 in a workweek. At $25 an hour for 45 hours, that is 40 × $25 plus 5 × $37.50, which equals $1,187.50 before tax. The extra half — $62.50 here — is the overtime premium, and it is the part the newer overtime deduction applies to.</p>
 <p>Some states and employers use daily overtime or double time after a set number of hours, so check your pay stub and state labor department rules. Salaried exempt employees generally do not receive overtime; if you are unsure of your classification, your state labor agency can confirm it. To see what this gross pay becomes after tax, run the annualised figure through your <a href="/paycheck-calculator/">state paycheck calculator</a>, and read the <a href="/no-tax-on-overtime-calculator/">no tax on overtime calculator</a> for the deduction estimate.</p>
 <script>document.addEventListener('DOMContentLoaded',overtime)</script>"""+OT_SECTIONS+faq(OT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(OT_FAQS)[1])+f'</script><h2>Sources and limits</h2><p>Last verified {DATE}. The weekly rule and regular-rate definition come from the <a href="https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa/" rel="noopener">U.S. Department of Labor FLSA guide</a>. This calculator prices gross pay for one workweek; state daily overtime, contract premiums, taxes and benefits are separate. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
@@ -1202,7 +1267,7 @@ def build():
 <label for="ntstatus">Filing status<select id="ntstatus" oninput="ntcalc()"><option value="single">Single / head of household</option><option value="joint">Married filing jointly</option><option value="mfs">Married filing separately (not eligible)</option></select></label>
 <label for="ntmagi">Modified adjusted gross income ($)<input id="ntmagi" type="number" value="75000" min="0" oninput="ntcalc()"></label></div>
 <div class="card"><h2>Estimated deduction</h2><div class="result" id="ntTotal" aria-live="polite">$3,000.00</div><p>federal income tax deduction, estimated</p>
-<table><tbody id="ntRows"><tr><td>Qualified overtime premium</td><td>$3,000.00</td></tr><tr><td>Deduction cap</td><td>$12,500.00</td></tr><tr><td>Phase-out reduction</td><td>$0.00</td></tr><tr><td>Estimated deduction</td><td>$3,000.00</td></tr><tr><td>Annual overtime gross pay</td><td>$9,000.00</td></tr><tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>$558.00</td></tr><tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>$130.50</td></tr></tbody></table>{download_row()}
+<table class="summary-table"><tbody id="ntRows"><tr><td>Qualified overtime premium</td><td>$3,000.00</td></tr><tr><td>Deduction cap</td><td>$12,500.00</td></tr><tr><td>Phase-out reduction</td><td>$0.00</td></tr><tr class="fin"><td>Estimated deduction</td><td>$3,000.00</td></tr><tr><td>Annual overtime gross pay</td><td>$9,000.00</td></tr><tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>$558.00</td></tr><tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>$130.50</td></tr></tbody></table>{download_row()}
 <p class="small">Premium only, capped at $12,500 ($25,000 joint), reduced $100 for each $1,000 or fraction above $150,000 MAGI ($300,000 joint). FICA still applies: Social Security 6.2% up to $184,500 of wages and Medicare 1.45%, plus 0.9% additional Medicare above the filing-status threshold. State income tax may still apply under state law. Tax years 2025-2028.</p></div></section>
 <script>document.addEventListener('DOMContentLoaded',ntcalc)</script>"""+NT_SOURCES+NT_SECTIONS+faq(NT_FAQS)[0]+'<script type="application/ld+json">'+json.dumps(faq(NT_FAQS)[1])+'</script>'+f'<p class="small">Sources: Internal Revenue Code section 225 and IRS guidance on qualified overtime compensation (FS-2026-13). Last verified {DATE}. Estimate only, not tax advice. See the <a href="/methodology/">methodology</a> and <a href="/changelog/">changelog</a>.</p>'
  urls.append(page('no-tax-on-overtime-calculator',f'No Tax on Overtime Calculator {TAX_YEAR} (Overtime Deduction)',f'Estimate the qualified overtime premium deduction for {TAX_YEAR}, its $12,500 cap, income phase-out, and why only the extra half of time-and-a-half counts.',nt,{"@context":"https://schema.org","@type":"WebApplication","name":"No Tax on Overtime Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}))
