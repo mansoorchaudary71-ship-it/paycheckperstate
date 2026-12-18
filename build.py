@@ -606,6 +606,20 @@ details p b,details p strong{font-weight:550}
 .src-list li,.src-list a{font-weight:400}
 a{font-weight:inherit}
 """
+
+EXTRA_CSS += """
+/* Homepage Contact us: original solid dark-teal pill, white text */
+.hero-nav .contact{background:#012d34!important;color:#fff!important;border:0!important;
+ box-shadow:0 10px 24px rgba(1,45,52,.22)}
+.hero-nav .contact:hover{background:#0a454f!important;color:#fff!important;
+ box-shadow:0 14px 30px rgba(1,45,52,.35)}
+@media(min-width:901px){
+ .hero-nav .contact{background:#fff!important;color:#012d34!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.18)}
+ .hero-nav .contact:hover{background:var(--mint)!important;color:#012d34!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.35)}
+}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
