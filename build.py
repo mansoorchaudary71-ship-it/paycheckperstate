@@ -867,6 +867,20 @@ table,.result-figure,.summary td,.summary th{font-variant-numeric:tabular-nums}
  *,*::before,*::after{animation-duration:.01ms!important;
   animation-iteration-count:1!important;transition-duration:.01ms!important;
   scroll-behavior:auto!important}}
+/* Persistent primary action (Amazon redesign lesson): calculator pages keep
+   one clear next step within thumb reach on mobile. */
+.sticky-cta{display:none}
+@media(max-width:760px){
+ body.has-sticky-cta{padding-bottom:76px}
+ .sticky-cta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;
+  align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;
+  border-radius:999px;background:rgba(1,45,52,.94);color:#eafff2;
+  box-shadow:0 18px 40px rgba(1,45,52,.35);backdrop-filter:blur(12px)}
+ .sticky-cta span{font-size:14px;font-weight:450;line-height:1.25}
+ .sticky-cta a{flex:none;min-height:44px;display:inline-flex;align-items:center;
+  padding:10px 18px;border-radius:999px;background:#e7f6ec;color:#0b5a43;
+  font-weight:450;text-decoration:none}
+ .app-status{bottom:88px}}
 """
 UPDATED_DATE = "December 18, 2026"
 UPDATED_DATE_ISO = "2026-12-18"
@@ -901,6 +915,11 @@ def split_long_paras(body):
 
 def page(slug,title,desc,body,schema=None):
  body=split_long_paras(body)
+ is_calc='calculator' in slug
+ if is_calc and 'id="calc"' not in body:
+  body=body.replace('<section class="calc">','<section class="calc" id="calc">',1)
+ sticky=('<nav class="sticky-cta" aria-label="Calculator shortcut"><span>Your take-home estimate</span>'
+         '<a href="#calc">Calculate my pay</a></nav>') if is_calc else ''
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
  sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"url":canon}
  sch.setdefault('dateModified',UPDATED_DATE_ISO)
@@ -914,8 +933,8 @@ def page(slug,title,desc,body,schema=None):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
-<body class="{"home" if not slug else "page"}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
-<main class="wrap" id="main">{crumb}{body}</main>
+<body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
+<main class="wrap" id="main">{crumb}{body}</main>{sticky}
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
 <nav class="foot-states" aria-label="State calculators">{''.join(f'<a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a>' for x in STATES)}<a href="/overtime-calculator/">Overtime</a><a href="/no-tax-on-overtime-calculator/">No tax on overtime</a><a href="/blog/">Guides</a></nav>

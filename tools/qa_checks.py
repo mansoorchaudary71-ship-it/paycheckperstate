@@ -369,6 +369,16 @@ for marker in ("--tap:44px", "min-height:var(--tap)",
         failures.append(f"UI audit CSS missing {marker}")
 print("UI audit gate done")
 
+# Persistent primary action gate (mobile sticky calculator shortcut).
+if ".sticky-cta" not in css or "body.has-sticky-cta" not in css:
+    failures.append("sticky calculator CTA CSS missing")
+for path in calculator_pages:
+    raw = open(path).read()
+    rel = os.path.relpath(path, dist)
+    if 'class="sticky-cta"' not in raw or 'href="#calc"' not in raw or 'id="calc"' not in raw:
+        failures.append(f"{rel} sticky calculator CTA missing")
+print("sticky CTA gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
