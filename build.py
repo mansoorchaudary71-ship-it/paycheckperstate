@@ -583,6 +583,29 @@ summary,summary strong,.adv summary,.check,
 .contact b,.contact strong{font-weight:550}
 .dl-row button{letter-spacing:.02em}
 """
+
+EXTRA_CSS += """
+/* Light typography sitewide: body, FAQs, labels and tables use refined
+   400-550 weights. Only H1, logo and headline result figures keep display
+   weight, so content never reads bulky. */
+body{font-weight:400}
+p,li,td,details p,.hero-sub,.page-hero .lede,.rail-desc,.rail-note,
+.card p,.tool-card p,footer p,.small,.search-results small{font-weight:400}
+b,strong{font-weight:550}
+h2,h3,h4,h5,h6{font-weight:550;letter-spacing:-.015em}
+.calc h2,.card h3,.tool-card h3,.stub-back h3,.hero-card h3{font-weight:550}
+label,.check{font-weight:500}
+input,select,textarea,.search-head input{font-weight:450}
+th{font-weight:550}
+tr.hl td,tr.hl td b,tr.hl td strong{font-weight:550}
+details summary,details summary strong,.adv summary{font-weight:500}
+details p b,details p strong{font-weight:550}
+.stat span,.mini-stub .lab,.rail-head,.rail-lab,.sum-tiles span,
+.hero-field,.mini-stub .row,.rail-rows div{font-weight:500}
+.hero-field b,.mini-stub .row b,.rail-rows b,.sum-tiles b,.stat b{font-weight:550}
+.src-list li,.src-list a{font-weight:400}
+a{font-weight:inherit}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 

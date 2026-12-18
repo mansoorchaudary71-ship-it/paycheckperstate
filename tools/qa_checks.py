@@ -243,6 +243,20 @@ for weight in re.findall(r"font-weight:(\d+)", light_block):
         failures.append(f"light button override has bulky weight {weight}")
 print("light button text gate done")
 
+# Light typography gate: body/FAQ/label/table override must stay <=550.
+type_block = css[css.rfind("Light typography sitewide"):]
+for selector in ("body{font-weight:400}", "b,strong{font-weight:550}",
+                 "h2,h3,h4,h5,h6{font-weight:550",
+                 "label,.check{font-weight:500}",
+                 "th{font-weight:550}",
+                 "details summary,details summary strong"):
+    if selector not in type_block:
+        failures.append(f"light typography override missing {selector}")
+for weight in re.findall(r"font-weight:(\d+)", type_block):
+    if int(weight) > 550:
+        failures.append(f"light typography override has bulky weight {weight}")
+print("light typography gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
