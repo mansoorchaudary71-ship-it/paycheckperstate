@@ -302,6 +302,22 @@ for path in sorted(pages):
             failures.append(f"{os.path.relpath(path, dist)} wide-table cell missing data-label")
 print("table overlap gate done")
 
+# Porcelain Ledger gate: summary table No.1 uniform on every calculator
+# and worked-example summary (36 tables: hub + 11 state calculators,
+# 22 state worked/scenario tables, overtime, no-tax-on-overtime).
+porcelain_block = css[css.rfind("Porcelain Ledger (uniform"):]
+for selector in ("table.summary-table,.calc .card:last-child table.summary-table{",
+                 "background:#fbfefc;color:#173b36",
+                 "table.summary-table td.neg{color:#b0563f}",
+                 "table.summary-table tbody tr.fin td",
+                 "background:#e7f6ec;color:#0b5a43;font-weight:550"):
+    if selector not in porcelain_block:
+        failures.append(f"porcelain ledger override missing {selector}")
+summary_count = sum(open(p).read().count('class="summary-table"') for p in pages)
+if summary_count != 36:
+    failures.append(f"summary-table count {summary_count} != 36")
+print("porcelain ledger gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

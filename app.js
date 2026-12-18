@@ -215,8 +215,10 @@ function calc() {
   document.getElementById("netMonth").textContent = money(r.net / 12);
   document.getElementById("keepRate").textContent =
     (r.gross ? (r.net / r.gross * 100).toFixed(1) : "0.0") + "%";
-  document.getElementById("rows").innerHTML = rows.map(([label, value]) =>
-    "<tr><td>" + label + "</td><td>" + money(value) + "</td><td>" +
+  document.getElementById("rows").innerHTML = rows.map(([label, value], i) =>
+    "<tr" + (i === rows.length - 1 ? ' class="fin"' : "") + "><td>" + label +
+    "</td><td" + (value < 0 ? ' class="neg"' : "") + ">" + money(value) +
+    "</td><td" + (value < 0 ? ' class="neg"' : "") + ">" +
     money(value / periods) + "</td></tr>").join("");
   const bonusBox = document.getElementById("bonusSummary");
   if (bonusBox) {
@@ -565,7 +567,7 @@ function overtime() {
     "<tr><td>Regular pay (" + regular + " hours)</td><td>" + money(regPay) + "</td></tr>" +
     "<tr><td>Overtime pay (" + extra + " hours at " + mult + "x)</td><td>" + money(otPay) + "</td></tr>" +
     "<tr><td>Overtime premium portion</td><td>" + money(premium) + "</td></tr>" +
-    "<tr><td>Gross pay for the week</td><td>" + money(regPay + otPay) + "</td></tr>";
+    '<tr class="fin"><td>Gross pay for the week</td><td>' + money(regPay + otPay) + "</td></tr>";
   currentSummary = { title: "Overtime pay estimate",
     inputs: [["Hourly rate", money(rate)], ["Total hours this week", hours], ["Multiplier", mult + "x"]],
     rows: [["Regular pay", regPay, regPay], ["Overtime pay", otPay, otPay],
@@ -594,7 +596,7 @@ function ntcalc() {
     "<tr><td>Qualified overtime premium</td><td>" + money(qualified) + "</td></tr>" +
     "<tr><td>Deduction cap</td><td>" + money(cap) + "</td></tr>" +
     "<tr><td>Phase-out reduction</td><td>" + money(phaseOut) + "</td></tr>" +
-    "<tr><td>Estimated deduction</td><td>" + money(deduction) + "</td></tr>" +
+    '<tr class="fin"><td>Estimated deduction</td><td>' + money(deduction) + "</td></tr>" +
     "<tr><td>Annual overtime gross pay</td><td>" + money(overtimeGross) + "</td></tr>" +
     "<tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>" + money(socialSecurity) + "</td></tr>" +
     "<tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>" + money(medicare) + "</td></tr>";

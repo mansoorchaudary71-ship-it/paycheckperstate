@@ -764,12 +764,12 @@ table.summary-table th,.calc .card:last-child table.summary-table th{
  background:transparent;color:#7a9189;border-bottom:1px solid #e2efe6;
  font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
  text-align:right;padding:10px 10px}
-table.summary-table th:first-child{text-align:left}
+table.summary-table th:first-child,.calc .card:last-child table.summary-table th:first-child{text-align:left}
 table.summary-table td,.calc .card:last-child table.summary-table td{
  background:transparent;color:#33524b;border-bottom:1px solid #edf4ef;
  font-weight:400;text-align:right;padding:10px;
  font-variant-numeric:tabular-nums}
-table.summary-table td:first-child{text-align:left;overflow-wrap:break-word}
+table.summary-table td:first-child,.calc .card:last-child table.summary-table td:first-child{text-align:left;overflow-wrap:break-word}
 table.summary-table td.neg,.calc .card:last-child table.summary-table td.neg{color:#b0563f}
 table.summary-table tbody tr:hover td{background:#f4faf6}
 table.summary-table tbody tr.fin td,table.summary-table tbody tr.fin:hover td,
