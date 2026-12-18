@@ -226,6 +226,23 @@ for path in pages:
 print(f"missing internal links: {len(missing)}")
 failures += missing
 
+# Light button text gate: the final CSS override must keep every
+# button-like element at 500-550 so bulky weights cannot return.
+css = open(os.path.join(dist, "assets", "style.css")).read()
+light_block = css[css.rfind("Light button text sitewide"):]
+for selector in (".btn", "button", ".rail-cta", ".contact", ".search-btn",
+                 "summary strong", ".adv summary", ".check",
+                 ".nav a:not(.logo)", ".crumb a", ".grid .card h3 a",
+                 ".tool-card h3 a", ".search-results b", ".photo-tab .ov b",
+                 ".foot-links a", ".rail-nav a", ".fan-arrow", ".tool-arrow",
+                 ".photo-tab .keep", ".pill", ".tool-tag", ".tool-badge"):
+    if selector not in light_block:
+        failures.append(f"light button override missing {selector}")
+for weight in re.findall(r"font-weight:(\d+)", light_block):
+    if int(weight) > 550:
+        failures.append(f"light button override has bulky weight {weight}")
+print("light button text gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

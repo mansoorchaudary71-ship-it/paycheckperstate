@@ -565,10 +565,22 @@ EXTRA_CSS += """
 """
 
 EXTRA_CSS += """
-/* Light button text sitewide: refined weight, never bulky */
-.btn,button,.rail-cta,.contact,.search-btn,.skip-link{font-weight:550;letter-spacing:-.005em}
-.foot-links a,.foot-states a,.rail-nav a,.rail-nav a span{font-weight:500}
-.btn-arrow,.arrow,.fan-arrow,.tool-arrow{font-weight:500}
+/* Light button text sitewide: every button, tab, pill, card link and
+   summary on every page type stays at a refined 500-550 weight. */
+.btn,button,.rail-cta,.contact,.search-btn,.skip-link,
+summary,summary strong,.adv summary,.check,
+.nav a:not(.logo),.hero-nav a:not(.logo),.crumb a,
+.grid .card h3,.grid .card h3 a,.tool-card h3,.tool-card h3 a,
+.search-results a,.search-results b,.search-empty,
+.photo-tab .ov b{font-weight:550;letter-spacing:-.005em}
+.foot-links a,.foot-states a,.rail-nav a,.rail-nav a span,
+.btn-arrow,.arrow,.fan-arrow,.tool-arrow,
+.search-btn span,.search-btn kbd,.search-foot,.search-foot kbd,
+.search-results small,.search-results .cat,
+.photo-tab .keep,.photo-tab .ov span,.pill,.nav .verified,
+.tool-tag,.tool-badge{font-weight:500}
+.btn b,.btn strong,button b,button strong,.rail-cta b,.rail-cta strong,
+.contact b,.contact strong{font-weight:550}
 .dl-row button{letter-spacing:.02em}
 """
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
