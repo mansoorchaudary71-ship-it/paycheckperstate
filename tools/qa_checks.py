@@ -282,6 +282,26 @@ for weight in re.findall(r"font-weight:(\\d+)", mint_block):
         failures.append(f"mint porcelain override has bulky weight {weight}")
 print("mint porcelain gate done")
 
+# Table-overlap gate: no sideways-scrolling tables, no transparent sticky
+# first column; wide tables stack as label/value cards on mobile.
+table_block = css[css.rfind("Tables never overlap"):]
+for selector in ("table{display:table;width:100%;max-width:100%;overflow:visible",
+                 "table th:first-child,table td:first-child{position:static}",
+                 ".wide-table td{display:flex;justify-content:space-between",
+                 ".wide-table td:before{content:attr(data-label)"):
+    if selector not in table_block:
+        failures.append(f"table overlap override missing {selector}")
+wide_count = sum(open(p).read().count('class="wide-table"') for p in pages)
+if wide_count != 24:
+    failures.append(f"wide-table count {wide_count} != 24")
+for path in sorted(pages):
+    raw = open(path).read()
+    for table_html in re.findall(r'<table class="wide-table">.*?</table>', raw, re.S):
+        body = re.search(r"<tbody>(.*)</tbody>", table_html, re.S)
+        if body and "<td>" in body.group(1):
+            failures.append(f"{os.path.relpath(path, dist)} wide-table cell missing data-label")
+print("table overlap gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

@@ -716,6 +716,41 @@ EXTRA_CSS += """
 @media(prefers-reduced-motion:reduce){
  .btn:hover,button:hover,.rail-cta:hover{transform:none}}
 """
+EXTRA_CSS += """
+/* Tables never overlap figures on mobile: no sideways-scrolling table and
+   no transparent sticky first column (figures used to slide underneath it
+   on the 8-column salary, 5-column neighbour and 6-column ranking tables).
+   Wide tables become stacked label/value cards; every other table fits its
+   container with fixed layout and wrapping text. */
+table{display:table;width:100%;max-width:100%;overflow:visible;
+ box-shadow:var(--shadow-soft)}
+table th:first-child,table td:first-child{position:static}
+th,td{overflow-wrap:anywhere}
+.calc .card:last-child table{box-shadow:none}
+@media(max-width:820px){
+ table{table-layout:fixed}
+ th,td{padding:10px 8px;font-size:13px;line-height:1.45}
+ .wide-table{display:block;border:0;background:transparent;box-shadow:none;
+  border-radius:0;overflow:visible}
+ .wide-table thead{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+ .wide-table tbody{display:block}
+ .wide-table tr{display:block;background:#fff;border:1px solid var(--hairline);
+  border-radius:18px;box-shadow:var(--shadow-soft);padding:8px 16px;margin:0 0 14px}
+ .wide-table td{display:flex;justify-content:space-between;align-items:baseline;
+  gap:18px;width:auto;padding:9px 0;border-bottom:1px solid #e8f2ec;
+  text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .wide-table td:last-child{border-bottom:0}
+ .wide-table td:before{content:attr(data-label);flex:0 1 auto;text-align:left;
+  font-size:12px;font-weight:500;letter-spacing:.02em;color:#435e64}
+ .wide-table td:first-child{font-weight:550;color:var(--teal)}
+}
+@media(max-width:380px){
+ th,td{padding:9px 6px;font-size:12.5px}
+ .wide-table tr{padding:6px 13px}
+ .wide-table td{gap:12px;padding:8px 0}
+}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
@@ -886,12 +921,15 @@ def salary_table(state):
     rows = ''
     for gross in (40000, 60000, 75000, 100000, 150000):
         r = example(state, gross=gross)
-        rows += (f'<tr><td>{money(gross)}</td><td>{money(r["federal"])}</td>'
-                 f'<td>{money(r["social"] + r["medicare"])}</td><td>{money(r["state"])}</td>'
-                 f'<td>{money(sum(v for _, v in r["items"]))}</td>'
-                 f'<td>{money(r["net"])}</td><td>{money(r["per_period"])}</td>'
-                 f'<td>{r["keep"]:.1f}%</td></tr>')
-    return ('<table><thead><tr><th>Salary</th><th>Federal tax</th><th>FICA</th>'
+        rows += (f'<tr><td data-label="Salary">{money(gross)}</td>'
+                 f'<td data-label="Federal tax">{money(r["federal"])}</td>'
+                 f'<td data-label="FICA">{money(r["social"] + r["medicare"])}</td>'
+                 f'<td data-label="State tax">{money(r["state"])}</td>'
+                 f'<td data-label="Employee premiums">{money(sum(v for _, v in r["items"]))}</td>'
+                 f'<td data-label="Take-home / year">{money(r["net"])}</td>'
+                 f'<td data-label="Per paycheck">{money(r["per_period"])}</td>'
+                 f'<td data-label="Keep rate">{r["keep"]:.1f}%</td></tr>')
+    return ('<table class="wide-table"><thead><tr><th>Salary</th><th>Federal tax</th><th>FICA</th>'
             '<th>State tax</th><th>Employee premiums</th><th>Take-home / year</th><th>Per paycheck</th>'
             f'<th>Keep rate</th></tr></thead><tbody>{rows}</tbody></table>'
             '<p class="small">Single filer, biweekly, no pre-tax deductions, no local tax. '
@@ -920,10 +958,12 @@ def neighbor_table(state):
         s = STATE_BY_SLUG[slug]
         r = example(s)
         mark = ' (this state)' if slug == state['slug'] else ''
-        rows += (f'<tr><td><a href="/{slug}-paycheck-calculator/">{s["name"]}</a>{mark}</td>'
-                 f'<td>{money(r["state"] + sum(v for _, v in r["items"]))}</td><td>{money(r["net"])}</td>'
-                 f'<td>{money(r["per_period"])}</td><td>{r["keep"]:.1f}%</td></tr>')
-    return ('<table><thead><tr><th>State</th><th>State tax + premiums / year</th><th>Take-home / year</th>'
+        rows += (f'<tr><td data-label="State"><a href="/{slug}-paycheck-calculator/">{s["name"]}</a>{mark}</td>'
+                 f'<td data-label="State tax + premiums / year">{money(r["state"] + sum(v for _, v in r["items"]))}</td>'
+                 f'<td data-label="Take-home / year">{money(r["net"])}</td>'
+                 f'<td data-label="Per paycheck">{money(r["per_period"])}</td>'
+                 f'<td data-label="Keep rate">{r["keep"]:.1f}%</td></tr>')
+    return ('<table class="wide-table"><thead><tr><th>State</th><th>State tax + premiums / year</th><th>Take-home / year</th>'
             f'<th>Per paycheck</th><th>Keep rate</th></tr></thead><tbody>{rows}</tbody></table>')
 
 def sources_block(state):
@@ -1127,11 +1167,11 @@ def build():
 <h2>Flat tax, brackets, or nothing</h2><p>Texas, Florida and Washington charge no state income tax on wages. Illinois (4.95%), Pennsylvania (3.07%), Michigan (4.25%) and Utah (4.45%) charge one flat rate, with different exemptions and local layers. Ohio charges nothing up to $26,050 of taxable income, then $332 plus 2.75%. Minnesota, Wisconsin and New Mexico use graduated brackets, so the effective rate rises with salary. Each state page shows the structure, a $75,000 worked example and take-home pay at five salary levels.</p>
 <h2>Entering inputs that match your stub</h2><p>Start with gross salary or hourly rate, then pay frequency and filing status. Put retirement deferrals in the 401(k) field and health premiums, payroll HSA or FSA money in Other pre-tax, because the two fields are taxed differently: deferrals do not reduce Social Security or Medicare, while Section 125 amounts do. Add children and other dependents, W-4 Step 3 credits, Step 4a other income, Step 4b deductions and Step 4c extra withholding only if they are on your real form. A bonus belongs in the bonus field with its withholding method, not added to salary, because supplemental withholding and annual liability are different things. Local tax and state premiums must match your work address and employer practice; the hub loads the same defaults as the state page when you change state.</p><h2>Before you compare job offers</h2><p>Compare net per paycheck, keep rate and annual take-home, then price housing, property tax, insurance and sales tax in the new location. A higher gross salary in a taxed state can net less than a lower salary in Texas, and the reverse happens once housing enters the maths. The <a href="/blog/gross-vs-net-pay/">gross vs net guide</a> walks through the full deduction stack.</p>"""
  ranked=sorted(STATES,key=lambda x:-example(x)['net'])
- rank_rows=''.join(f'<tr><td>{i+1}</td><td><a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a></td><td>{x['rule']}</td><td>{money(example(x)['state']+sum(v for _,v in example(x)['items']))}</td><td>{money(example(x)['net'])}</td><td>{example(x)['keep']:.1f}%</td></tr>' for i,x in enumerate(ranked))
+ rank_rows=''.join(f'<tr><td data-label="Rank">{i+1}</td><td data-label="State"><a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a></td><td data-label="State tax structure">{x['rule']}</td><td data-label="State tax + premiums / year">{money(example(x)['state']+sum(v for _,v in example(x)['items']))}</td><td data-label="Take-home / year">{money(example(x)['net'])}</td><td data-label="Keep rate">{example(x)['keep']:.1f}%</td></tr>' for i,x in enumerate(ranked))
  hub+='''<h2>Reading the ranking</h2><p>The table below holds salary, filing status and deductions constant so only the state layer moves. Zero-tax states sit at the top by construction; the useful reading is the size of each gap. A gap under $500 a year rarely justifies a move on tax alone, while gaps above $3,000 change what a job offer is worth. Flat-rate states keep roughly the same effective rate at every salary, bracket states climb as pay rises, and Ohio's threshold shelters the first $26,050, so its position improves at lower salaries. Local taxes are excluded from the ranking: add your city rate on the state page before treating any row as final.</p>'''+hub_faq_html+'<script type="application/ld+json">'+json.dumps(hub_faq_schema)+'</script>'
  hub+='<h2>Estimate vs. actual withholding</h2><p>Hub results spread estimated annual liability evenly across pay periods for each state. Employers withhold paycheck by paycheck under IRS Publication 15-T and state tables, using your W-4, benefit elections, work location and payroll setup, so one real deposit can differ from the hub figure. Local tax defaults and premium toggles load from the selected state; confirm them against your stub before comparing offers.</p>'
  hub+=f'<h2>Sources</h2><p>Last verified {DATE}. Federal figures: <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Revenue Procedure 2025-32</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751</a> and <a href="https://www.ssa.gov/cola/factsheets/2026.html" rel="noopener">SSA 2026 wage base</a>. Each state page links its revenue department source. Formulas and limits are in the <a href="/methodology/">methodology</a>; changes are on the <a href="/changelog/">changelog</a>.</p>'
- hub+=f'<h2>All 11 states ranked on a $75,000 salary</h2><p>Single filer, no pre-tax deductions, no local tax. Federal tax and FICA are identical in every row, so the ranking is purely the state layer.</p><table><thead><tr><th>#</th><th>State</th><th>State tax structure</th><th>State tax + premiums / year</th><th>Take-home / year</th><th>Keep rate</th></tr></thead><tbody>{rank_rows}</tbody></table>'
+ hub+=f'<h2>All 11 states ranked on a $75,000 salary</h2><p>Single filer, no pre-tax deductions, no local tax. Federal tax and FICA are identical in every row, so the ranking is purely the state layer.</p><table class="wide-table"><thead><tr><th>#</th><th>State</th><th>State tax structure</th><th>State tax + premiums / year</th><th>Take-home / year</th><th>Keep rate</th></tr></thead><tbody>{rank_rows}</tbody></table>'
  urls.append(page('paycheck-calculator',f'State Paycheck Calculators {TAX_YEAR} | {BRAND}','All 11 state paycheck calculators in one place: Texas, Florida, Ohio, Illinois, Pennsylvania, Michigan, Minnesota, Utah, Wisconsin, Washington and New Mexico.',hub,{"@context":"https://schema.org","@type":"WebApplication","name":"Paycheck Calculator by State","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}))
  for s in STATES:
   body,schemas=state_body(s)
@@ -1197,8 +1237,9 @@ def build():
  extra['methodology'] = METHODOLOGY
  extra['changelog'] = CHANGELOG
  credit_rows=''.join(
-  f'<tr><td>{by_slug[slug]["name"]}</td><td>{LANDMARKS[slug][0]}</td>'
-  f'<td><a href="{LANDMARKS[slug][2]}" rel="noopener">{LANDMARKS[slug][3]}</a></td></tr>'
+  f'<tr><td data-label="State">{by_slug[slug]["name"]}</td>'
+  f'<td data-label="Landmark">{LANDMARKS[slug][0]}</td>'
+  f'<td data-label="Photographer and licence"><a href="{LANDMARKS[slug][2]}" rel="noopener">{LANDMARKS[slug][3]}</a></td></tr>'
   for slug in fan_order)
  extra['photo-credits'] = (
   '<h2>Landmark photographs</h2>'
@@ -1206,7 +1247,7 @@ def build():
   'Images are cropped and resized for display; no other change is made. '
   'Each row links to the original Commons file page, where the full licence text and original image are available. '
   'Where a licence is Creative Commons Attribution-ShareAlike, adapted versions must be shared under the same licence terms.</p>'
-  f'<table><thead><tr><th>State</th><th>Landmark</th><th>Photographer and licence</th></tr></thead><tbody>{credit_rows}</tbody></table>'
+  f'<table class="wide-table"><thead><tr><th>State</th><th>Landmark</th><th>Photographer and licence</th></tr></thead><tbody>{credit_rows}</tbody></table>'
   '<p>If you are a photographer listed here and want a credit corrected, email '
   '<a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a> with the file name.</p>')
  trust_desc['methodology'] = 'Paycheck Per State methodology: formulas, order of calculation, 2026 IRS and state sources, state limits, and what the paycheck estimates do not include.'
