@@ -83,7 +83,7 @@ body.home header{display:none}body.home .wrap{padding-top:22px}
 .hero-nav .contact{border:1.5px solid #fff;border-radius:999px;padding:11px 24px;color:#fff!important}
 .hero-nav .arrow{width:46px;height:46px;margin-left:-22px;font-size:18px}
 .hero-copy{position:relative;z-index:3;padding:148px 46px;width:60%}
-.hero h1{font-size:82px;line-height:.99;letter-spacing:-3.9px;font-weight:900;color:var(--teal);margin:0;max-width:none}
+.hero h1{font-size:clamp(40px,5.4vw,66px);line-height:1.02;letter-spacing:-2.4px;font-weight:800;color:var(--teal);margin:0;max-width:820px}
 .hero h1:after{display:none}
 .hero-sub{font-size:19px;line-height:1.55;color:#435e64;max-width:450px;margin:30px 0 34px}
 .hero .btn{margin-top:0}
@@ -174,8 +174,8 @@ tr.hl td{background:var(--mint);font-weight:750}
 @media(max-width:640px){.photo-fan-wrap{padding:20px 8px 22px;border-radius:28px}.photo-fan{padding:22px 14px 30px}.photo-tab{flex-basis:178px;height:262px;margin-left:-30px}.photo-tab.featured{flex-basis:215px;height:292px}}
 @media(max-width:760px){.rail-tabs{flex-direction:column}.rail-nav{width:100%;display:flex;overflow-x:auto;padding:12px;gap:6px;scrollbar-width:none}.rail-nav::-webkit-scrollbar{display:none}.rail-head{display:none}.rail-nav a{white-space:nowrap;border-radius:999px;padding:9px 15px}.rail-nav a span{display:none}.rail-nav a.on{border-radius:999px;margin-right:0}.rail-body{padding:24px}.rail-big{font-size:38px}}
 @media(max-width:900px){.page-hero{padding:34px 26px 300px}.page-hero:before{width:100%;height:270px;top:auto;bottom:0;border-radius:40px 40px 0 0}.page-hero .copy{width:100%}.mini-stub{right:26px;top:auto;bottom:34px;width:290px}}
-@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero h1{font-size:64px;letter-spacing:-3px}.hero-copy{padding-bottom:600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
-@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:54px;letter-spacing:-2.4px}.hero-sub{font-size:17px}.hero-copy{padding-bottom:560px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}.coin{width:66px;height:66px;font-size:30px;right:14px;bottom:48px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
+@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero-copy{padding-bottom:600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
+@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:42px;letter-spacing:-1.6px}.hero-sub{font-size:17px}.hero-copy{padding-bottom:560px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}.coin{width:66px;height:66px;font-size:30px;right:14px;bottom:48px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 """
 EXTRA_CSS = """
@@ -187,7 +187,6 @@ EXTRA_CSS = """
 .adv{margin-top:18px;border:1px solid var(--hairline);border-radius:16px;padding:6px 16px 16px}
 .adv summary{cursor:pointer;font-weight:800;color:var(--teal);padding:10px 0}
 .src-list li{margin:6px 0}
-@media(max-width:900px){.hero h1{font-size:50px;letter-spacing:-1.9px}}
 """
 EXTRA_CSS += """
 /* Full-bleed hero sections: hard corners on the section and its split panel
