@@ -563,6 +563,14 @@ EXTRA_CSS += """
 .btn,.rail-cta{display:inline-flex;align-items:center;gap:14px}
 .btn-arrow{width:38px;height:38px;border-radius:50%;background:#a9e8c3;color:#012d34;display:inline-grid;place-items:center;font-size:19px;flex:none;margin:-8px -18px -8px 0}
 """
+
+EXTRA_CSS += """
+/* Light button text sitewide: refined weight, never bulky */
+.btn,button,.rail-cta,.contact,.search-btn,.skip-link{font-weight:550;letter-spacing:-.005em}
+.foot-links a,.foot-states a,.rail-nav a,.rail-nav a span{font-weight:500}
+.btn-arrow,.arrow,.fan-arrow,.tool-arrow{font-weight:500}
+.dl-row button{letter-spacing:.02em}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
