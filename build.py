@@ -525,6 +525,14 @@ table th:first-child,table td:first-child{position:sticky;left:0;background:inhe
  .photo-tab{margin-left:-18px}
 }
 """
+EXTRA_CSS += """
+/* Homepage hero: pay-stub stack is desktop-only */
+@media(max-width:900px){
+ .hero-panel,.stub-back,.hero-card,.coin{display:none!important}
+ .hero-copy{padding-bottom:56px}
+ .hero-nav .contact{border-color:var(--teal);color:var(--teal)!important}
+}
+"""
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
 
