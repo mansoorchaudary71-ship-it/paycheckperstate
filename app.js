@@ -1448,7 +1448,8 @@ function initRulebook() {
     }
   }
   const stickyNet = document.getElementById("stickyNet");
-  if (stickyNet) {
+  if (stickyNet && !stickyNet.dataset.bound) {
+    stickyNet.dataset.bound = "1";
     const stickyFreq = document.getElementById("stickyFreq");
     const update = () => {
       const source = document.getElementById("net") ||
@@ -1489,7 +1490,6 @@ function initPremiumMotion() {
       group.querySelector('button[aria-pressed="true"]'));
     sync(); requestAnimationFrame(sync);
     group.addEventListener("click", () => requestAnimationFrame(sync));
-    window.addEventListener("resize", sync, {passive: true});
   });
   document.querySelectorAll(".rail-nav").forEach(nav => {
     const glider = document.createElement("span");
@@ -1501,8 +1501,17 @@ function initPremiumMotion() {
       const link = event.target.closest("a");
       if (link) requestAnimationFrame(() => place(glider, link));
     });
-    window.addEventListener("resize", sync, {passive: true});
   });
+  if (!window.__paycheckGliderResize) {
+    window.__paycheckGliderResize = true;
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".segmented").forEach(group =>
+        place(group.querySelector(".seg-glider"),
+          group.querySelector('button[aria-pressed="true"]')));
+      document.querySelectorAll(".rail-nav").forEach(nav =>
+        place(nav.querySelector(".rail-glider"), nav.querySelector("a.on")));
+    }, {passive: true});
+  }
   if (reduce) return;
   document.querySelectorAll("details").forEach(details => {
     const summary = details.querySelector(":scope > summary");
@@ -1546,14 +1555,19 @@ function initPremiumMotion() {
   });
 }
 
-/* State rail tabs on the hub */
-document.addEventListener("DOMContentLoaded", () => {
+/* Page content setup. Runs on first load and again after a state
+   swap, so every control on the swapped-in page works exactly as it
+   would after a full load. Global one-time setup (UI states, ripple,
+   state swapping) stays in the DOMContentLoaded handler below. */
+function initPageContent() {
   initRulebook();
   initPremiumMotion();
-  initUiStates();
   calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const box = document.getElementById("calc");
-  if (box) box.addEventListener("input", calc);
+  if (box && !box.dataset.bound) {
+    box.dataset.bound = "1";
+    box.addEventListener("input", calc);
+  }
   /* Centre the active state tab inside its own rail only. Using
      scrollIntoView here also scrolled the whole page down to the
      rail, so state pages did not open at the top. */
@@ -1564,31 +1578,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const aRect = a.getBoundingClientRect();
     nav.scrollLeft += (aRect.left - navRect.left) - (nav.clientWidth - aRect.width) / 2;
   });
-  const tabs = document.querySelector("[data-tabs]");
-  if (tabs) {
-    tabs.querySelectorAll(".rail-nav a").forEach(link => {
-      link.addEventListener("click", event => {
-        if (window.innerWidth > 900) event.preventDefault();
-        tabs.querySelectorAll(".rail-nav a").forEach(a => {a.classList.remove("on");a.removeAttribute("aria-current");});
-        link.classList.add("on"); link.setAttribute("aria-current","true");
-        const set = (sel, value) => { const el = tabs.querySelector(sel); if (el) el.textContent = value; };
-        set(".rail-lab", link.dataset.name + " take-home, $75,000 salary");
-        set(".rail-big", link.dataset.bi);
-        set(".rail-keep", "every 2 weeks, " + link.dataset.keep + " keep");
-        set(".rail-desc", link.dataset.name + ": " + link.dataset.desc + ".");
-        set(".rail-month", link.dataset.month);
-        set(".rail-tax", link.dataset.tax);
-        const bar = tabs.querySelector(".rail-bar i");
-        if (bar) bar.style.transform = "scaleX(" + (parseFloat(link.dataset.keep)/100) + ")";
-        const cta = tabs.querySelector(".rail-cta");
-        if (cta) { cta.href = link.getAttribute("href"); cta.textContent = "Open " + link.dataset.name + " calculator"; }
-      });
-    });
-  }
   /* Premium arrows scrolling the homepage state photo tabs */
   const fan = document.querySelector(".photo-fan");
   const fanArrows = document.querySelectorAll("[data-fan-scroll]");
-  if (fan && fanArrows.length) {
+  if (fan && fanArrows.length && !fan.dataset.bound) {
+    fan.dataset.bound = "1";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const syncArrows = () => {
       const max = fan.scrollWidth - fan.clientWidth;
@@ -1608,6 +1602,214 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", syncArrows);
     syncArrows();
   }
+}
+
+/* No-refresh state switching (2026-12-19): changing state in the
+   Switch-state table, the ranking table, the header States menu, the
+   footer or search loads that state's page data in place instead of
+   refreshing the whole page. The address bar, title and meta update
+   to the new state, Back/Forward work, the page opens at the top,
+   and the pay figures already entered carry across to the new state.
+   Static pages are unchanged for search engines and no-JS visitors;
+   if the in-place load ever fails, it falls back to a normal load. */
+const STATE_PAGE_RE = /^\/([a-z-]+)-paycheck-calculator\/$/;
+const stateSwapCache = new Map();
+let stateSwapBusy = false;
+let stateSwapPending = null;
+let stateSwapPath = window.location.pathname;
+function stateSwapEligible(pathname) {
+  return pathname === "/paycheck-calculator/" || STATE_PAGE_RE.test(pathname);
+}
+function fetchStatePage(url) {
+  if (!stateSwapCache.has(url)) {
+    stateSwapCache.set(url, fetch(url, { credentials: "same-origin" })
+      .then(res => {
+        if (!res.ok) throw new Error("state page " + res.status);
+        return res.text();
+      })
+      .catch(err => { stateSwapCache.delete(url); throw err; }));
+  }
+  return stateSwapCache.get(url);
+}
+function captureCalcInputs() {
+  const ids = ["gross", "hourly", "hpw", "freq", "status", "k401",
+    "otherPretax", "children", "otherDeps", "step3", "step4a", "step4b",
+    "step4c", "bonus", "bonusMethod", "stateSel"];
+  const saved = {};
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) saved[id] = el.value;
+  });
+  saved.advOpen = [...document.querySelectorAll("details.adv")]
+    .map(d => d.open);
+  return saved;
+}
+function restoreCalcInputs(saved, fromSlug) {
+  Object.entries(saved).forEach(([id, value]) => {
+    if (id === "advOpen") return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === "SELECT" &&
+        ![...el.options].some(o => o.value === value)) return;
+    el.value = value;
+  });
+  const stateSel = document.getElementById("stateSel");
+  if (stateSel && saved.stateSel === undefined && fromSlug &&
+      [...stateSel.options].some(o => o.value === fromSlug)) {
+    stateSel.value = fromSlug;
+  }
+  document.querySelectorAll("details.adv").forEach((d, i) => {
+    if (saved.advOpen && saved.advOpen[i]) d.open = true;
+  });
+}
+function syncHeadFrom(doc) {
+  document.title = doc.title;
+  const copy = selector => {
+    const from = doc.querySelector(selector);
+    const to = document.querySelector(selector);
+    if (from && to) {
+      [...from.attributes].forEach(attr => to.setAttribute(attr.name, attr.value));
+    }
+  };
+  copy('meta[name="description"]');
+  copy('link[rel="canonical"]');
+  copy('meta[property="og:title"]');
+  copy('meta[property="og:description"]');
+  copy('meta[property="og:url"]');
+  copy('meta[name="twitter:title"]');
+  copy('meta[name="twitter:description"]');
+  document.querySelectorAll('head script[type="application/ld+json"]')
+    .forEach(el => el.remove());
+  doc.querySelectorAll('head script[type="application/ld+json"]')
+    .forEach(el => document.head.appendChild(document.importNode(el, true)));
+}
+async function loadStatePage(url, push, restoreScroll) {
+  if (stateSwapBusy) { stateSwapPending = { url, push, restoreScroll }; return; }
+  stateSwapBusy = true;
+  const progress = document.getElementById("pageProgress");
+  const main = document.getElementById("main");
+  progress?.classList.add("active");
+  main?.setAttribute("aria-busy", "true");
+  try {
+    const text = await fetchStatePage(url);
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const newMain = doc.getElementById("main");
+    if (!newMain || !main) throw new Error("state page has no main");
+    const saved = captureCalcInputs();
+    const fromMatch = stateSwapPath.match(STATE_PAGE_RE);
+    const fromSlug = fromMatch ? fromMatch[1] : null;
+    if (push) {
+      history.replaceState({ stateSwap: true, scrollY: window.scrollY },
+        "", window.location.href);
+    }
+    main.replaceWith(document.importNode(newMain, true));
+    const oldSticky = document.querySelector(".sticky-cta");
+    const newSticky = doc.querySelector(".sticky-cta");
+    if (newSticky && !oldSticky) {
+      document.getElementById("main")
+        .after(document.importNode(newSticky, true));
+    } else if (!newSticky && oldSticky) {
+      oldSticky.remove();
+    }
+    document.body.className = doc.body.className;
+    syncHeadFrom(doc);
+    if (push) history.pushState({ stateSwap: true, scrollY: 0 }, "", url);
+    stateSwapPath = new URL(url, window.location.href).pathname;
+    restoreCalcInputs(saved, fromSlug);
+    initPageContent();
+    const swapped = document.getElementById("main");
+    if (swapped && !REDUCE_MOTION()) swapped.classList.add("main-swap-in");
+    window.scrollTo(0, restoreScroll || 0);
+    const h1 = swapped && swapped.querySelector("h1");
+    if (h1 && !restoreScroll) {
+      h1.setAttribute("tabindex", "-1");
+      h1.focus({ preventScroll: true });
+    }
+    const status = document.getElementById("appStatus");
+    if (status) status.hidden = true;
+  } catch (err) {
+    if (push) { window.location.href = url; return; }
+    window.location.reload();
+    return;
+  } finally {
+    stateSwapBusy = false;
+    progress?.classList.remove("active");
+    document.getElementById("main")?.removeAttribute("aria-busy");
+  }
+  if (stateSwapPending) {
+    const next = stateSwapPending;
+    stateSwapPending = null;
+    if (new URL(next.url, window.location.href).pathname !== stateSwapPath) {
+      loadStatePage(next.url, next.push, next.restoreScroll);
+    }
+  }
+}
+function initStateSwap() {
+  if (!stateSwapEligible(window.location.pathname)) return;
+  const eligibleLink = event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return null;
+    }
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) {
+      return null;
+    }
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.hash ||
+        !stateSwapEligible(url.pathname) ||
+        !stateSwapEligible(stateSwapPath)) {
+      return null;
+    }
+    return { link, url };
+  };
+  /* Capture phase, so the generic "Loading page..." handler in
+     initUiStates sees the prevented default and stays out of the way. */
+  document.addEventListener("click", event => {
+    const hit = eligibleLink(event);
+    if (!hit) return;
+    event.preventDefault();
+    const overlay = document.querySelector(".search-overlay.open");
+    if (overlay) {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    hit.link.blur();
+    if (hit.url.pathname === stateSwapPath) {
+      window.scrollTo({ top: 0,
+        behavior: REDUCE_MOTION() ? "auto" : "smooth" });
+      return;
+    }
+    loadStatePage(hit.url.href, true, 0);
+  }, true);
+  /* Warm the cache on hover/focus so the swap feels instant. */
+  const warm = event => {
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin === window.location.origin &&
+        stateSwapEligible(url.pathname) &&
+        url.pathname !== stateSwapPath) {
+      fetchStatePage(url.href).catch(() => {});
+    }
+  };
+  document.addEventListener("pointerover", warm, { passive: true });
+  document.addEventListener("focusin", warm);
+  window.addEventListener("popstate", event => {
+    if (!stateSwapEligible(window.location.pathname) ||
+        !stateSwapEligible(stateSwapPath)) {
+      return;
+    }
+    if (window.location.pathname === stateSwapPath) return;
+    loadStatePage(window.location.href, false,
+      (event.state && event.state.scrollY) || 0);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initUiStates();
+  initPageContent();
+  initStateSwap();
   /* Ripple press effect on every button and tab */
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.addEventListener("pointerdown", event => {
@@ -1761,7 +1963,7 @@ function initSearch() {
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
       else if (e.key === "Enter") {
         const link = list.querySelectorAll("a")[active];
-        if (link) window.location.href = link.href;
+        if (link) link.click();
       }
     });
     document.addEventListener("keydown", e => {

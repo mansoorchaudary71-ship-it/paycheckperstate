@@ -791,6 +791,29 @@ if css.rfind("header{position:relative;top:auto}") < css.rfind("header{position:
     failures.append("non-sticky header override does not come after the base sticky rule")
 print("breadcrumb bond gate done")
 
+
+# No-refresh state switching gate: changing state in the rail table,
+# ranking table, header menu, footer or search must load that state
+# in place (fetch + swap + pushState), never refresh the whole page,
+# with Back/Forward, input carry-over and a normal-load fallback.
+for marker in ("function initStateSwap()", "function loadStatePage(",
+               "function initPageContent()", "history.pushState",
+               "history.replaceState", 'window.addEventListener("popstate"',
+               "captureCalcInputs()", "restoreCalcInputs(",
+               "fetchStatePage(", "main-swap-in",
+               "window.location.href = url"):
+    if marker not in app_raw:
+        failures.append(f"state swap JS missing {marker}")
+if ".main-swap-in{animation:mainSwapIn" not in css:
+    failures.append("state swap CSS missing .main-swap-in")
+if "if (window.innerWidth > 900) event.preventDefault()" in app_raw:
+    failures.append("hub rail still refreshes the page on mobile state change")
+hub_raw = open(os.path.join(dist, "paycheck-calculator", "index.html"),
+               encoding="utf-8").read()
+if "loads here without refreshing the page" not in hub_raw:
+    failures.append("hub copy does not describe no-refresh state loading")
+print("state swap gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
