@@ -309,6 +309,7 @@ function calc() {
   const stateSelect = document.getElementById("stateSel");
   const slug = stateSelect ? stateSelect.value : box.dataset.state;
   const st = TAX.states[slug];
+  if (!st) return;
   syncStateOptions(st);
   clampInputs();
   const hourly = num("hourly"), hpw = num("hpw");

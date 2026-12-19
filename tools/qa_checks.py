@@ -442,6 +442,12 @@ if 'id="gross" type="text"' not in texas_raw or 'value="75,000"' not in texas_ra
     failures.append("salary field is not a grouped flexible money input")
 print("flexible money input gate done")
 
+# Non-state tool pages share the #calc container but have no state fields;
+# calc() must bail out instead of throwing and showing the error banner.
+if "const st = TAX.states[slug];\n  if (!st) return;" not in app_js:
+    failures.append("calc() missing non-state-page guard (error banner on overtime/severance/holiday/retro)")
+print("calc guard gate done")
+
 
 if failures:
     print("\nFAILURES:")
