@@ -283,6 +283,67 @@ function updateEmptyState(isEmpty, title, message, focusId) {
   if (isEmpty) setActionMessage("Add pay details before copying or downloading a summary.", "");
   return isEmpty;
 }
+
+/* Digit-change animation (chosen No.5 + No.1, 2026-12-19): headline
+   figures roll only the digits that changed (odometer), flash soft mint
+   and show a + / - delta chip; summary tiles roll quietly and deduction
+   rows slide. Interruptible while typing, tabular digits, and fully off
+   under reduced-motion. Figures themselves are unchanged. */
+const REDUCE_MOTION = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animateFigure(el, formatted, value, headline) {
+  if (!el) return;
+  const prevText = el.dataset.displayValue || el.textContent.trim();
+  const prevValue = el.dataset.rawValue === undefined
+    ? NaN : parseFloat(el.dataset.rawValue);
+  el.dataset.displayValue = formatted;
+  el.dataset.rawValue = value;
+  el.setAttribute("aria-label", formatted);
+  const changed = prevText !== formatted;
+  if (!changed || REDUCE_MOTION() || !Number.isFinite(prevValue)) {
+    el.textContent = formatted;
+    return;
+  }
+  const up = value >= prevValue;
+  const align = Math.max(prevText.length, formatted.length);
+  const oldPad = prevText.padStart(align, " ");
+  const newPad = formatted.padStart(align, " ");
+  let html = '<span aria-hidden="true">';
+  for (let i = 0; i < align; i++) {
+    const o = oldPad[i], n = newPad[i];
+    if (n === " ") continue;
+    if (o === n) { html += escapeHtml(n); continue; }
+    if (/\d/.test(n) && /\d/.test(o)) {
+      const strip = up ? o + n : n + o;
+      html += '<span class="odo"><span class="odo-strip' +
+        (up ? " odo-up" : " odo-down") + '"><span>' + strip[0] +
+        "</span><span>" + strip[1] + "</span></span></span>";
+    } else {
+      html += '<span class="odo-fade">' + escapeHtml(n) + "</span>";
+    }
+  }
+  el.innerHTML = html + "</span>";
+  if (!headline) return;
+  el.classList.remove("digit-flash");
+  void el.offsetWidth;
+  el.classList.add("digit-flash");
+  const diff = value - prevValue;
+  if (Math.abs(diff) < 0.005) return;
+  let chip = el.parentNode.querySelector(":scope > .delta-chip");
+  if (!chip) {
+    chip = document.createElement("span");
+    chip.className = "delta-chip";
+    chip.setAttribute("aria-hidden", "true");
+    el.after(chip);
+  }
+  chip.textContent = (diff > 0 ? "+" : "-") + money(Math.abs(diff));
+  chip.classList.toggle("down", diff < 0);
+  chip.classList.remove("show");
+  void chip.offsetWidth;
+  chip.classList.add("show");
+}
+const prevRowValues = {};
+
 let currentSummary = null;
 
 function syncStateOptions(st) {
@@ -350,11 +411,14 @@ function calc() {
       -(r.bonus.federal + r.bonus.fica + r.bonus.state + r.bonus.local + r.bonus.items)]);
   }
   rows.push(["Take-home pay", r.net]);
-  document.getElementById("net").textContent = money(r.net / periods);
-  document.getElementById("netYear").textContent = money(r.net);
-  document.getElementById("netMonth").textContent = money(r.net / 12);
-  document.getElementById("keepRate").textContent =
-    (r.gross ? (r.net / r.gross * 100).toFixed(1) : "0.0") + "%";
+  animateFigure(document.getElementById("net"), money(r.net / periods),
+    r.net / periods, true);
+  animateFigure(document.getElementById("netYear"), money(r.net), r.net, false);
+  animateFigure(document.getElementById("netMonth"), money(r.net / 12),
+    r.net / 12, false);
+  const keepPct = r.gross ? r.net / r.gross * 100 : 0;
+  animateFigure(document.getElementById("keepRate"),
+    keepPct.toFixed(1) + "%", keepPct, false);
   const dedKind = (label, value) => {
     if (value >= 0) return "";
     const low = label.toLowerCase();
@@ -367,7 +431,11 @@ function calc() {
   document.getElementById("rows").innerHTML = rows.map(([label, value], i) => {
     const kind = dedKind(label, value);
     const rowClass = i === rows.length - 1 ? "fin" : kind ? "ded-" + kind : "";
-    const cellClass = value < 0 ? ' class="neg' + (kind ? " " + kind : "") + '"' : "";
+    const moved = prevRowValues[label] !== undefined &&
+      Math.abs(prevRowValues[label] - value) >= 0.005 && !REDUCE_MOTION();
+    prevRowValues[label] = value;
+    const cellClass = ' class="' + (value < 0 ? "neg" + (kind ? " " + kind : "") : "") +
+      (moved ? " row-moved" : "") + '"';
     return "<tr" + (rowClass ? ' class="' + rowClass + '"' : "") + "><td>" + label +
       "</td><td" + cellClass + ">" + money(value) +
       "</td><td" + cellClass + ">" + money(value / periods) + "</td></tr>";
@@ -770,7 +838,8 @@ function overtime() {
   const regular = Math.min(hours, 40), extra = Math.max(0, hours - 40);
   const regPay = regular * rate, otPay = extra * rate * mult;
   const premium = extra * rate * (mult - 1);
-  document.getElementById("otTotal").textContent = money(regPay + otPay);
+  animateFigure(document.getElementById("otTotal"), money(regPay + otPay),
+    regPay + otPay, true);
   document.getElementById("otRows").innerHTML =
     "<tr><td>Regular pay (" + regular + " hours)</td><td>" + money(regPay) + "</td></tr>" +
     "<tr><td>Overtime pay (" + extra + " hours at " + mult + "x)</td><td>" + money(otPay) + "</td></tr>" +
@@ -804,7 +873,8 @@ function ntcalc() {
   const overtimeGross = rate * 1.5 * otHours * weeks;
   const socialSecurity = overtimeGross * 0.062;
   const medicare = overtimeGross * 0.0145;
-  document.getElementById("ntTotal").textContent = money(deduction);
+  animateFigure(document.getElementById("ntTotal"), money(deduction),
+    deduction, true);
   document.getElementById("ntRows").innerHTML =
     "<tr><td>Qualified overtime premium</td><td>" + money(qualified) + "</td></tr>" +
     "<tr><td>Deduction cap</td><td>" + money(cap) + "</td></tr>" +
@@ -843,7 +913,8 @@ function severance() {
   const med = gross * TAX.medicare_rate;
   const state = gross * stateRate;
   const net = gross - fed - ss - med - state;
-  document.getElementById("sevTotal").textContent = money(net);
+  animateFigure(document.getElementById("sevTotal"), money(net),
+    net, true);
   document.getElementById("sevRows").innerHTML =
     "<tr><td>Severance weeks (" + years + " years x " + weeksPerYear + ")</td><td>" + weeks + " weeks</td></tr>" +
     "<tr><td>Gross severance pay</td><td>" + money(gross) + "</td></tr>" +
@@ -875,7 +946,8 @@ function holidaypay() {
   const premium = rate * (mult - 1) * hours;
   const pto = rate * ptoHours;
   const total = worked + pto;
-  document.getElementById("holTotal").textContent = money(total);
+  animateFigure(document.getElementById("holTotal"), money(total),
+    total, true);
   document.getElementById("holRows").innerHTML =
     "<tr><td>Worked holiday pay (" + hours + " hours at " + mult + "x)</td><td>" + money(worked) + "</td></tr>" +
     "<tr><td>Premium portion above straight time</td><td>" + money(premium) + "</td></tr>" +
@@ -906,7 +978,8 @@ function retropay() {
   const ss = Math.max(0, gross) * TAX.ss_rate;
   const med = Math.max(0, gross) * TAX.medicare_rate;
   const net = gross - fed - ss - med;
-  document.getElementById("retroTotal").textContent = money(net);
+  animateFigure(document.getElementById("retroTotal"), money(net),
+    net, true);
   document.getElementById("retroRows").innerHTML =
     "<tr><td>Rate increase per hour</td><td>" + money(diff) + "</td></tr>" +
     "<tr><td>Hours covered (" + hours + " x " + periods + " periods)</td><td>" + totalHours + " hours</td></tr>" +
@@ -1163,7 +1236,8 @@ function initRulebook() {
     const update = () => {
       const source = document.getElementById("net") ||
         document.querySelector(".calc .result");
-      if (source) stickyNet.textContent = source.textContent.trim();
+      if (source) stickyNet.textContent =
+        source.dataset.displayValue || source.textContent.trim();
       const freq = document.getElementById("freq");
       if (stickyFreq) stickyFreq.textContent = freq
         ? freq.options[freq.selectedIndex].textContent : "estimated net";

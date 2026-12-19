@@ -632,6 +632,20 @@ for marker in (".phone-hero{", "@keyframes ph-drop", "@keyframes ph-fill",
 print("phone hero gate done")
 
 
+
+# Digit animation gate (No.5 + No.1): odometer, mint flash, delta chip,
+# quiet row slide, reduced-motion off switch, sticky settled value.
+for marker in ("function animateFigure(", "odo-strip", "delta-chip",
+               "digit-flash", "row-moved", "dataset.displayValue",
+               'matchMedia("(prefers-reduced-motion: reduce)")'):
+    if marker not in app_raw:
+        failures.append(f"digit animation JS missing {marker}")
+for marker in (".odo{", "@keyframes odo-roll-up", "@keyframes digit-flash",
+               ".delta-chip.show", "td.row-moved"):
+    if marker not in css:
+        failures.append(f"digit animation CSS missing {marker}")
+print("digit animation gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
