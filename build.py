@@ -1564,6 +1564,81 @@ footer p a:hover{color:#047857!important}
 .hero-nav .contact:focus,.hero-nav .contact:focus-visible{
  color:#ffffff!important}
 """
+EXTRA_CSS += """
+/* Fintech UI/UX rulebook rectification (2026-12-19): 8pt spacing,
+   55/45 sticky split, 72ch prose, 16px inputs, standardized radii,
+   segmented controls, affixes, AA text-bearing emerald. */
+:root{--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;
+ --space-6:48px;--space-8:64px;--radius-card:16px;--radius-inner:12px}
+.wrap{padding:24px 24px 64px}
+main p,main li,details p,.faq-a{max-width:72ch}
+.card,.stat,details,.tool-card,.rail-tabs,.photo-fan-wrap,.search-panel{
+ border-radius:16px;padding:24px}
+.grid{gap:16px;margin:24px 0}
+.calc{display:grid;grid-template-columns:11fr 9fr;gap:24px;margin:24px 0}
+.calc .card{padding:24px;border-radius:16px}
+@media(min-width:901px){.calc .card:last-child{position:sticky;top:88px}}
+.page-hero{min-height:0;padding:32px;margin-bottom:24px;border-radius:16px}
+body.page h1{font-size:clamp(36px,4.4vw,52px);margin:8px 0 16px}
+.crumb{margin-bottom:8px}.crumb a{display:inline-flex;align-items:center;min-height:44px}
+h2{margin:48px 0 16px}h3{margin:24px 0 8px}
+input,select,textarea,.search-head input{font-size:16px;border-radius:12px;
+ min-height:48px;padding:12px 16px}
+label{margin:16px 0 8px}
+button,.btn,.contact,.rail-cta,.dl-row button,.tool-actions a,
+.foot-links a,.foot-states a,summary{min-height:44px}
+.dl-row{gap:8px}.foot-links,.foot-states{gap:8px}
+table{border-radius:12px}
+.sum-tiles div,.adv,.state-note,.session-note{border-radius:12px}
+.hero,.hero-panel,.page-hero:before{border-radius:0}
+.stub-back,.hero-card,.mini-stub{border-radius:16px;padding:24px}
+.trust-badge{display:inline-flex;align-items:center;gap:8px;background:#ecfdf5;
+ border:1px solid #a7f3d0;color:#065f46;border-radius:999px;
+ padding:6px 12px;font-size:13px;font-weight:600;margin:0 0 16px}
+.how-link{display:inline-flex;align-items:center;min-height:44px;
+ color:#047857;font-weight:600}
+.affix{display:flex;align-items:stretch;background:#fff;
+ border:1px solid #cbd5e1;border-radius:12px;overflow:hidden}
+.affix:focus-within{border-color:#059669;box-shadow:0 0 0 4px rgba(5,150,105,.20)}
+.affix input{border:0!important;box-shadow:none!important;flex:1;min-width:0}
+.affix .affix-pre,.affix .affix-suf{display:flex;align-items:center;
+ padding:0 12px;color:#475569;background:#f8fafc;font-weight:600;
+ font-variant-numeric:tabular-nums}
+.segmented{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.segmented button{flex:1 1 auto;min-height:44px;margin:0;padding:10px 16px;
+ border-radius:999px;background:#fff!important;color:#0f172a!important;
+ border:1px solid #cbd5e1!important;box-shadow:none!important;
+ font-size:15px;font-weight:600;cursor:pointer}
+.segmented button[aria-pressed="true"]{background:#047857!important;
+ color:#fff!important;border-color:#047857!important}
+.segmented button:hover{border-color:#059669!important}
+.sr-select{position:absolute!important;width:1px!important;height:1px!important;
+ opacity:0;pointer-events:none}
+.sticky-net{display:flex;flex-direction:column;line-height:1.2}
+.sticky-net small{font-size:12px;color:#475569;font-weight:600}
+.sticky-net b{font-size:18px;color:#0f172a;font-variant-numeric:tabular-nums;
+ font-feature-settings:"tnum" 1,"cv05" 1}
+/* AA: white on #059669 is ~3.8:1; text-bearing primaries/links use
+   #047857 (~5.5:1). #059669 remains the accent/bar/focus colour. */
+a{color:#047857}
+a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),
+.hero .btn,.rail-cta,.sticky-cta a,.tool-actions .dark,.contact,
+.hero-nav .contact{background:#047857!important;border-color:#047857!important}
+a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
+.hero .btn:hover,.rail-cta:hover,.sticky-cta a:hover,.tool-actions .dark:hover,
+.contact:hover,.hero-nav .contact:hover{background:#065f46!important;
+ border-color:#065f46!important}
+.rail-nav a.on{background:#047857;border-color:#047857}
+@media(max-width:900px){.calc{grid-template-columns:1fr}
+ .calc .card:last-child{position:static}}
+@media(max-width:767px){
+ .card,.stat,details,.tool-card,.calc .card{padding:16px}
+ .wrap{padding:16px 16px 64px}
+ .sticky-cta{gap:16px;padding:8px 16px}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table.summary-table{display:table;overflow:visible}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
@@ -1631,7 +1706,7 @@ def page(slug,title,desc,body,schema=None):
  is_calc='calculator' in slug
  if is_calc and 'id="calc"' not in body:
   body=body.replace('<section class="calc">','<section class="calc" id="calc">',1)
- sticky=('<nav class="sticky-cta" aria-label="Calculator shortcut"><span>Your take-home estimate</span>'
+ sticky=('<nav class="sticky-cta" aria-label="Live take-home summary"><span class="sticky-net"><small>Net take-home</small><b id="stickyNet">—</b><small id="stickyFreq"></small></span>'
          '<a href="#calc">Calculate my pay</a></nav>') if is_calc else ''
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
  sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"url":canon}
@@ -1727,12 +1802,14 @@ def calc_block(state=None):
 <label for="freq">Pay frequency<select id="freq"><option value="52">Weekly</option><option value="26" selected>Every two weeks</option><option value="24">Twice a month</option><option value="12">Monthly</option></select></label>
 <label for="status">Filing status<select id="status"><option value="single">Single</option><option value="joint">Married filing jointly</option><option value="head">Head of household</option></select></label><p class="small">Married filing separately is not modelled; do not use Single as a substitute.</p>
 <label for="k401">401(k) / 403(b) deferral (% of pay)<input id="k401" type="number" value="0" min="0" max="90" step="0.1" inputmode="decimal"></label>
+<p class="small" id="inputMsg" role="status"></p>
+<details class="adv"><summary>Advanced deductions +</summary>
 <label for="otherPretax">Other pre-tax per year ($, health premium, HSA, FSA)<input id="otherPretax" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
-<p class="small" id="inputMsg" role="status"></p><p class="small">The two pre-tax fields are taxed differently. A 401(k) deferral reduces income tax but not Social Security or Medicare. Health premiums and HSA or FSA contributions through payroll reduce income tax and FICA.{pa_note}</p>
-{local_picker}{payroll_checks}
+<p class="small">The two pre-tax fields are taxed differently. A 401(k) deferral reduces income tax but not Social Security or Medicare. Health premiums and HSA or FSA contributions through payroll reduce income tax and FICA.{pa_note}</p>
+{local_picker}{payroll_checks}</details>
 <details class="adv"><summary>Dependents, W-4 and bonus</summary>
-<label for="children">Children under 17 (child tax credit)<input id="children" type="number" value="0" min="0" max="20"></label>
-<label for="otherDeps">Other dependents<input id="otherDeps" type="number" value="0" min="0" max="20"></label>
+<label for="children">Children under 17 (child tax credit)<input id="children" type="number" value="0" min="0" max="20" inputmode="decimal"></label>
+<label for="otherDeps">Other dependents<input id="otherDeps" type="number" value="0" min="0" max="20" inputmode="decimal"></label>
 <label for="step3">W-4 Step 3 extra credits per year ($)<input id="step3" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
 <label for="step4a">W-4 Step 4a other income per year ($)<input id="step4a" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
 <label for="step4b">W-4 Step 4b deductions per year ($)<input id="step4b" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
@@ -1954,7 +2031,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>

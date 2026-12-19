@@ -1090,8 +1090,97 @@ function initUiStates() {
   }
 }
 
+
+/* Fintech rulebook controls: segmented pills, affixes, trust badge,
+   live mobile take-home bar. Logic and figures untouched. */
+function initRulebook() {
+  const affixes = {gross:["$","/yr"],hourly:["$","/hr"],hpw:["","/wk"],
+    k401:["","%"],otherPretax:["$","/yr"],step3:["$",""],step4a:["$",""],
+    step4b:["$",""],step4c:["$",""],bonus:["$",""],localRate:["","%"],
+    rate:["$","/hr"],ntrate:["$","/hr"],ntmagi:["$",""],sevsalary:["$","/yr"],
+    sevstate:["","%"],holrate:["$","/hr"],retroold:["$","/hr"],retronew:["$","/hr"]};
+  Object.entries(affixes).forEach(([id,[pre,suf]]) => {
+    const input = document.getElementById(id);
+    if (!input || input.closest(".affix")) return;
+    const wrap = document.createElement("span"); wrap.className = "affix";
+    input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+    if (pre) { const el=document.createElement("span"); el.className="affix-pre";
+      el.setAttribute("aria-hidden","true"); el.textContent=pre; wrap.insertBefore(el,input); }
+    if (suf) { const el=document.createElement("span"); el.className="affix-suf";
+      el.setAttribute("aria-hidden","true"); el.textContent=suf; wrap.appendChild(el); }
+  });
+  document.querySelectorAll('.calc input[type="number"]').forEach(el => {
+    if (!el.getAttribute("inputmode")) el.setAttribute("inputmode","decimal");
+  });
+  const short = {freq:{"52":"Weekly","26":"Every 2 weeks","24":"Twice monthly","12":"Monthly"},
+    status:{single:"Single",joint:"Married filing jointly",head:"Head of household"}};
+  ["freq","status","mult","holmult","ntstatus","bonusMethod"].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select || select.dataset.segmented) return;
+    select.dataset.segmented = "1";
+    const group = document.createElement("span"); group.className = "segmented";
+    group.setAttribute("role","group");
+    const label = select.closest("label");
+    group.setAttribute("aria-label", label ? label.childNodes[0].textContent.trim() : id);
+    [...select.options].forEach(option => {
+      const btn = document.createElement("button"); btn.type = "button";
+      btn.textContent = (short[id] && short[id][option.value]) || option.textContent;
+      btn.title = option.textContent;
+      btn.setAttribute("aria-pressed", String(option.value === select.value));
+      btn.addEventListener("click", () => {
+        select.value = option.value;
+        group.querySelectorAll("button").forEach(b =>
+          b.setAttribute("aria-pressed", String(b === btn)));
+        select.dispatchEvent(new Event("input",{bubbles:true}));
+        select.dispatchEvent(new Event("change",{bubbles:true}));
+      });
+      group.appendChild(btn);
+    });
+    select.classList.add("sr-select"); select.tabIndex = -1;
+    select.setAttribute("aria-hidden","true");
+    select.parentNode.insertBefore(group, select.nextSibling);
+  });
+  const calcSection = document.getElementById("calc");
+  if (calcSection) {
+    const firstCard = calcSection.querySelector(".card");
+    const heading = firstCard && firstCard.querySelector("h2");
+    if (heading && !firstCard.querySelector(".trust-badge")) {
+      const badge = document.createElement("p"); badge.className = "trust-badge";
+      badge.textContent = "Updated for 2026 Federal & State Tax Brackets";
+      heading.after(badge);
+    }
+    const cards = calcSection.querySelectorAll(":scope > .card");
+    const summary = cards[cards.length - 1];
+    if (summary && !summary.querySelector(".how-link")) {
+      const link = document.createElement("a"); link.className = "how-link";
+      link.href = "/methodology/"; link.textContent = "How this is calculated";
+      summary.appendChild(link);
+    }
+  }
+  const stickyNet = document.getElementById("stickyNet");
+  if (stickyNet) {
+    const stickyFreq = document.getElementById("stickyFreq");
+    const update = () => {
+      const source = document.getElementById("net") ||
+        document.querySelector(".calc .result");
+      if (source) stickyNet.textContent = source.textContent.trim();
+      const freq = document.getElementById("freq");
+      if (stickyFreq) stickyFreq.textContent = freq
+        ? freq.options[freq.selectedIndex].textContent : "estimated net";
+    };
+    update();
+    document.addEventListener("input", () => requestAnimationFrame(update), {passive:true});
+    document.addEventListener("change", () => requestAnimationFrame(update), {passive:true});
+    const source = document.getElementById("net") ||
+      document.querySelector(".calc .result");
+    if (source && window.MutationObserver)
+      new MutationObserver(update).observe(source,{childList:true,characterData:true,subtree:true});
+  }
+}
+
 /* State rail tabs on the hub */
 document.addEventListener("DOMContentLoaded", () => {
+  initRulebook();
   initUiStates();
   calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const box = document.getElementById("calc");

@@ -590,6 +590,24 @@ for name in ("cottonbro studio", "Leeloo The First", "Drone Task Force",
         failures.append(f"photo credit missing {name}")
 print("tool photo cards gate done")
 
+# Fintech rulebook gate (2026-12-19 audit rectification)
+for marker in ("grid-template-columns:11fr 9fr","max-width:72ch",
+               "input,select,textarea,.search-head input{font-size:16px",
+               ".segmented button[aria-pressed=\"true\"]{background:#047857!important",
+               ".trust-badge{",".affix{display:flex","border-radius:16px;padding:24px"):
+    if marker not in css:
+        failures.append(f"rulebook marker missing {marker}")
+app_raw = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
+for marker in ("function initRulebook()","Updated for 2026 Federal & State Tax Brackets",
+               "How this is calculated","stickyNet","Advanced deductions"):
+    if marker not in app_raw and marker not in open(os.path.join(ROOT,"build.py"),encoding="utf-8").read():
+        failures.append(f"rulebook control missing {marker}")
+texas_raw2 = open(os.path.join(dist,"texas-paycheck-calculator","index.html"),encoding="utf-8").read()
+if 'id="stickyNet"' not in texas_raw2 or "Advanced deductions +" not in texas_raw2:
+    failures.append("texas sticky net / advanced deductions missing")
+print("fintech rulebook gate done")
+
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
