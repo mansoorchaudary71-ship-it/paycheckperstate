@@ -1,6 +1,6 @@
 # Paycheck Per State
 
-Free US state paycheck calculators: a hub, 11 state calculators, overtime tools, guides, methodology and changelog. 29 static pages.
+Free US state paycheck calculators: a hub, 12 state calculators, overtime, severance, holiday and retro pay tools, guides, methodology and changelog. 33 static pages. Switching state from a calculator or the hub loads the new state in place without a page refresh; the static pages remain the source for search engines and no-JS visitors.
 
 - Build: `python3 build.py` writes the finished site to `dist/`.
 - Tax figures: `taxdata.py`, each constant with its official source. Maths: `engine.py`. State page copy: `statecontent.py`. Guide copy: `content.py`. Browser code: `app.js`, which receives the same figures from `taxdata.py` at build time.
