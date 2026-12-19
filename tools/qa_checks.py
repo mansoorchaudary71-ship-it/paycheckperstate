@@ -592,6 +592,24 @@ for _dirpath, _dirnames, _filenames in os.walk(dist):
                 failures.append(f"removed downloads note still present in {_fn}")
 print("downloads note removal gate done")
 
+# Estimate-note wording gate (2026-12-19): hub and all 12 state
+# calculators carry the exact short note; the old long note is gone.
+_estimate_note = ('Estimate only. Taxes are averaged across pay periods. '
+                  'Actual deposits may vary due to IRS Pub. 15-T, state tables, '
+                  'W-4 settings, and payroll deductions. See '
+                  '<a href="../methodology/">methodology</a>.')
+_estimate_count = 0
+for _dirpath, _dirnames, _filenames in os.walk(dist):
+    for _fn in _filenames:
+        if _fn.endswith(".html"):
+            _raw = open(os.path.join(_dirpath, _fn), encoding="utf-8").read()
+            _estimate_count += _raw.count(_estimate_note)
+            if "This tool spreads your estimated annual tax" in _raw:
+                failures.append(f"old estimate note still present in {_fn}")
+if _estimate_count != 13:
+    failures.append(f"exact estimate note count {_estimate_count} != 13")
+print("estimate note wording gate done")
+
 
 
 # Tool photo cards No.2 gate: 6 photo cards, teal shade, chip, figure,
