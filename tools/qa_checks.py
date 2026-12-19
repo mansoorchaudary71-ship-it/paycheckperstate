@@ -663,11 +663,19 @@ if 'id="breakBar"' not in texas_raw2 or 'class="break-legend"' not in texas_raw2
 print("premium motions gate done")
 
 
-# Hero gradient gate: seamless green-to-white, no panel edge.
-for marker in ("linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d1fae5 58%,#a7f3d0 80%,#6ee7b7 100%)",
-               ".hero-panel{background:transparent!important"):
+# Hero gradient gate: green-to-white blending on all pages uniformly,
+# no panel edge on homepage or any inner page hero.
+for marker in (".hero,.page-hero{background:",
+               "linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d1fae5 58%,#a7f3d0 80%,#6ee7b7 100%)",
+               ".hero-panel,.page-hero:before{background:transparent!important"):
     if marker not in css:
         failures.append(f"hero gradient CSS missing {marker}")
+for root, _dirs, files in os.walk(dist):
+    for name in files:
+        if name.endswith(".html"):
+            raw = open(os.path.join(root, name), encoding="utf-8").read()
+            if 'class="hero"' not in raw and 'class="page-hero"' not in raw:
+                failures.append(f"gradient hero missing on {name} in {root}")
 print("hero gradient gate done")
 
 # Summary tile stability gate: label styles must never match the animated
