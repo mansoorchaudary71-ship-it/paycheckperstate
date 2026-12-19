@@ -497,6 +497,7 @@ function calc() {
     note: "Estimate only, not tax advice. Built in your browser from your current inputs."
   };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 async function copySummary(button) {
   if (!currentSummary) {
@@ -1064,6 +1065,7 @@ function overtime() {
     note: "Gross pay before taxes and deductions. Estimate only.", columns: ["This week"],
     headlineLabel: "Gross pay for the week", headlineValue: regPay + otPay };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 function ntcalc() {
   clampInputs();
@@ -1108,6 +1110,7 @@ function ntcalc() {
     columns: ["Amount"], headlineLabel: "Estimated deduction", headlineValue: deduction,
     note: "Federal deduction estimate only. FICA still applies to all overtime pay, subject to the Social Security wage base and additional Medicare threshold; state tax may still apply. Qualified overtime is the FLSA-required premium portion.", };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 
 function severance() {
@@ -1147,6 +1150,7 @@ function severance() {
     note: "Severance is taxable wages. Federal withholding uses the 22% supplemental rate; final tax is settled on your return. Estimate only.",
     };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 function holidaypay() {
   clampInputs();
@@ -1177,6 +1181,7 @@ function holidaypay() {
     note: "Gross pay before taxes. Federal law does not require holiday premium pay; your employer policy or contract sets the multiplier.",
     };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 function retropay() {
   clampInputs();
@@ -1213,6 +1218,7 @@ function retropay() {
     note: "Back pay is taxable wages in the year paid. Withholding estimate uses the 22% supplemental rate plus FICA; final tax settles on your return.",
     };
   if (isEmpty) currentSummary = null;
+  updateStickyNet();
 }
 
 /* Complete interface states shared by every page. */
@@ -1381,6 +1387,19 @@ function initUiStates() {
 }
 
 
+function updateStickyNet() {
+  const stickyNet = document.getElementById("stickyNet");
+  if (!stickyNet) return;
+  const source = document.getElementById("net") ||
+    document.querySelector(".calc .result");
+  if (source) stickyNet.textContent =
+    source.dataset.displayValue || source.textContent.trim();
+  const stickyFreq = document.getElementById("stickyFreq");
+  const freq = document.getElementById("freq");
+  if (stickyFreq) stickyFreq.textContent = freq
+    ? freq.options[freq.selectedIndex].textContent : "estimated net";
+}
+
 /* Fintech rulebook controls: segmented pills, affixes, trust badge,
    live mobile take-home bar. Logic and figures untouched. */
 function initRulebook() {
@@ -1448,25 +1467,15 @@ function initRulebook() {
     }
   }
   const stickyNet = document.getElementById("stickyNet");
-  if (stickyNet && !stickyNet.dataset.bound) {
-    stickyNet.dataset.bound = "1";
-    const stickyFreq = document.getElementById("stickyFreq");
-    const update = () => {
-      const source = document.getElementById("net") ||
-        document.querySelector(".calc .result");
-      if (source) stickyNet.textContent =
-        source.dataset.displayValue || source.textContent.trim();
-      const freq = document.getElementById("freq");
-      if (stickyFreq) stickyFreq.textContent = freq
-        ? freq.options[freq.selectedIndex].textContent : "estimated net";
-    };
-    update();
-    document.addEventListener("input", () => requestAnimationFrame(update), {passive:true});
-    document.addEventListener("change", () => requestAnimationFrame(update), {passive:true});
-    const source = document.getElementById("net") ||
-      document.querySelector(".calc .result");
-    if (source && window.MutationObserver)
-      new MutationObserver(update).observe(source,{childList:true,characterData:true,subtree:true});
+  if (stickyNet) {
+    updateStickyNet();
+    if (!stickyNet.dataset.bound) {
+      stickyNet.dataset.bound = "1";
+      document.addEventListener("input",
+        () => requestAnimationFrame(updateStickyNet), {passive:true});
+      document.addEventListener("change",
+        () => requestAnimationFrame(updateStickyNet), {passive:true});
+    }
   }
 }
 

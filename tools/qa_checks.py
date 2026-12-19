@@ -800,7 +800,7 @@ for marker in ("function initStateSwap()", "function loadStatePage(",
                "function initPageContent()", "history.pushState",
                "history.replaceState", 'window.addEventListener("popstate"',
                "captureCalcInputs()", "restoreCalcInputs(",
-               "fetchStatePage(", "main-swap-in",
+               "fetchStatePage(", "main-swap-in", "function updateStickyNet()",
                "window.location.href = url"):
     if marker not in app_raw:
         failures.append(f"state swap JS missing {marker}")
