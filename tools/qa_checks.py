@@ -282,6 +282,20 @@ for weight in re.findall(r"font-weight:(\\d+)", mint_block):
         failures.append(f"mint porcelain override has bulky weight {weight}")
 print("mint porcelain gate done")
 
+# Dark pill gate: Midnight Petrol pill buttons sitewide, no arrow chip.
+pill_block = css[css.rfind("Dark pill buttons sitewide"):]
+for selector in ("background:#0a2e3a!important;color:#fff!important",
+                 "border:1px solid rgba(255,255,255,.55);border-radius:999px",
+                 ".btn-arrow{display:none!important}",
+                 "background:#124354!important;color:#fff!important",
+                 ".rail-nav a.on{background:#0a2e3a;color:#fff"):
+    if selector not in pill_block:
+        failures.append(f"dark pill override missing {selector}")
+for path in sorted(pages):
+    if 'class="btn-arrow"' in open(path).read():
+        failures.append(f"{os.path.relpath(path, dist)} still has btn-arrow chip")
+print("dark pill gate done")
+
 # Table-overlap gate: no sideways-scrolling tables, no transparent sticky
 # first column; wide tables stack as label/value cards on mobile.
 table_block = css[css.rfind("Tables never overlap"):]

@@ -884,6 +884,67 @@ table,.result-figure,.summary td,.summary th{font-variant-numeric:tabular-nums}
   font-weight:450;text-decoration:none}
  .app-status{bottom:88px}}
 """
+EXTRA_CSS += """
+/* Dark pill buttons sitewide (user screenshot shape, 2026-12-19): wide
+   pill, thin light outline, centred white text, no arrow chip.
+   Colour No.13 Midnight Petrol #0a2e3a — sits naturally against the
+   site's deep-teal hero and cream/white backgrounds. On dark surfaces
+   (hero panel, dark summary card, sticky bar, footer) a lighter petrol
+   with a pale outline keeps the pill defined instead of disappearing.
+   Search pill (input-like) and round fan/arrow navigation keep their
+   shapes; mint stays only on non-button labels (pills, tags, chips). */
+.btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),
+.rail-cta,.contact,.sticky-cta a{
+ background:#0a2e3a!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.55);border-radius:999px;
+ font-weight:500;letter-spacing:.1px;text-align:center;
+ justify-content:center;text-decoration:none;
+ box-shadow:0 10px 24px rgba(10,46,58,.30),
+  inset 0 1px 0 rgba(255,255,255,.16)!important}
+.btn,.rail-cta{padding:17px 44px;min-height:56px}
+button:not(.search-btn):not(.search-close):not(.fan-arrow){
+ padding:14px 30px;min-height:50px}
+.contact{padding:12px 30px!important;min-height:46px;
+ display:inline-flex;align-items:center}
+.btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
+.rail-cta:hover,.contact:hover,.sticky-cta a:hover{
+ background:#113d4d!important;color:#fff!important;
+ transform:translateY(-1px);
+ box-shadow:0 14px 30px rgba(10,46,58,.36),
+  inset 0 1px 0 rgba(255,255,255,.20)!important}
+.btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,
+.rail-cta:active,.contact:active,.sticky-cta a:active{
+ background:#08242f!important;color:#fff!important;
+ transform:translateY(0) scale(.98);
+ box-shadow:0 6px 16px rgba(10,46,58,.30)!important}
+.btn:focus-visible,button:focus-visible,.rail-cta:focus-visible,
+.contact:focus-visible,.sticky-cta a:focus-visible{
+ outline:3px solid #7fc8b8;outline-offset:3px}
+.btn-arrow{display:none!important}
+/* dark surfaces: lighter petrol fill + pale outline */
+.hero .btn,.hero-nav .contact,
+.calc .card:last-child .dl-row button,.sticky-cta a{
+ background:#124354!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.65)}
+.hero .btn:hover,.hero-nav .contact:hover,
+.calc .card:last-child .dl-row button:hover,.sticky-cta a:hover{
+ background:#17536a!important;color:#fff!important}
+.calc .card:last-child .dl-row button{padding:13px 24px;min-height:48px}
+.sticky-cta a{padding:10px 24px;min-height:46px}
+/* active state tab joins the dark pill system */
+.rail-nav a.on{background:#0a2e3a;color:#fff;font-weight:500;
+ border:1px solid rgba(255,255,255,.55);
+ box-shadow:0 8px 20px rgba(10,46,58,.30)}
+.rail-nav a.on:hover{background:#113d4d;color:#fff}
+.rail-nav a.on span{color:#cfe6e0;opacity:1}
+@media(max-width:560px){
+ .btn,.rail-cta{padding:15px 34px;min-height:52px}
+ button:not(.search-btn):not(.search-close):not(.fan-arrow){
+  padding:13px 22px}
+ .dl-row button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){
+ .btn:hover,button:hover,.rail-cta:hover,.contact:hover{transform:none}}
+"""
 UPDATED_DATE = "December 19, 2026"
 UPDATED_DATE_ISO = "2026-12-19"
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
@@ -1037,7 +1098,7 @@ def rail_tabs(active_slug, interactive=False, head='Switch state'):
                   f'data-desc="{html.escape(s["rule"], quote=True)}">{s["name"]}'
                   f'<span>{x["keep"]:.1f}% keep</span></a>')
     cta = (f'<a class="rail-cta" href="/{active["slug"]}-paycheck-calculator/">Open {active["name"]} calculator \u2192</a>'
-           if interactive else '<a class="rail-cta" href="#calc">Calculate my pay <span class="btn-arrow">\u2193</span></a>')
+           if interactive else '<a class="rail-cta" href="#calc">Calculate my pay</a>')
     tabs = ' data-tabs="1"' if interactive else ''
     return (f'<section class="rail-tabs"{tabs} aria-label="State paycheck calculators">'
             f'<nav class="rail-nav" aria-label="States"><div class="rail-head">{head}</div>{items}</nav>'
@@ -1230,7 +1291,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -1316,7 +1377,7 @@ def build():
 <nav class="hero-nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav>
 <div class="hero-copy"><h1>Paycheck Calculator <br>by State ({TAX_YEAR})</h1>
 <p class="hero-sub">What do you really earn? Free {TAX_YEAR} calculators for 12 states price federal tax, Social Security, Medicare, state and local tax, and employee premiums, so take-home pay is clear before you accept an offer.</p>
-<a class="btn" href="/paycheck-calculator/">Calculate my pay <span class="btn-arrow">→</span></a></div>
+<a class="btn" href="/paycheck-calculator/">Calculate my pay</a></div>
 <aside aria-label="Example Texas paycheck estimate"><div class="stub-back"><h2>Gross pay</h2><div class="gross">$6,250</div><p class="small">Gross pay per month, before anything is taken</p></div>
 <div class="hero-card"><h2>Texas net pay</h2><div class="hero-field"><span>Taxes per month</span><b>−${(75000-tx['net'])/12:,.0f}</b></div><div class="net">${tx['monthly']:,.0f}</div><p class="small">Monthly take-home pay, {tx['keep']:.1f}% keep</p></div>
 <span class="coin" aria-hidden="true">$</span></aside>
