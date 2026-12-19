@@ -1082,11 +1082,91 @@ EXTRA_CSS += """
 .contact,.hero-nav .contact,.contact:hover,.hero-nav .contact:hover,
 .contact:active,.hero-nav .contact:active{
  background-image:none!important;box-shadow:none!important}
+
+/* Header dropdowns (2026-12-19): Tools button and States, list opens
+   on hover (and keyboard focus). White porcelain panel, soft shadow,
+   light-weight text; layout of the rest of the header unchanged. */
+.has-drop{position:relative;display:inline-flex;align-items:center}
+.nav .has-drop>button.drop-btn,.hero-nav .has-drop>button.drop-btn{
+ font:inherit;font-weight:500;font-size:15px;color:var(--teal)!important;
+ background:none!important;background-image:none!important;border:0!important;
+ box-shadow:none!important;padding:8px 2px;min-height:44px;cursor:pointer;
+ display:inline-flex;align-items:center;gap:6px;border-radius:0;transform:none}
+.nav .has-drop>button.drop-btn:hover,.hero-nav .has-drop>button.drop-btn:hover,
+.nav .has-drop>button.drop-btn:active,.hero-nav .has-drop>button.drop-btn:active{
+ background:none!important;background-image:none!important;color:var(--teal)!important;
+ box-shadow:none!important;transform:none}
+.drop-btn .caret{width:7px;height:7px;border-right:1.8px solid currentColor;
+ border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-1px);
+ transition:transform .25s var(--ease);flex:none}
+.has-drop:hover .drop-btn .caret,.has-drop:focus-within .drop-btn .caret{
+ transform:rotate(225deg) translateY(-1px)}
+.drop-menu{position:absolute;top:calc(100% + 10px);left:50%;
+ transform:translate(-50%,6px);min-width:248px;padding:8px;z-index:80;
+ background:#fff;border:1px solid var(--hairline);border-radius:18px;
+ box-shadow:0 24px 48px rgba(1,45,52,.16),inset 0 1px 0 rgba(255,255,255,.8);
+ opacity:0;visibility:hidden;pointer-events:none;white-space:normal;
+ transition:opacity .22s ease,transform .22s var(--ease),visibility .22s}
+.drop-menu:before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}
+.has-drop:hover .drop-menu,.has-drop:focus-within .drop-menu{opacity:1;
+ visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.drop-menu a{display:flex!important;align-items:center;justify-content:space-between;
+ gap:14px;min-height:44px;padding:9px 12px!important;border-radius:12px;
+ color:var(--teal)!important;font-size:14.5px;font-weight:500;text-decoration:none}
+.drop-menu a:after{display:none!important}
+.drop-menu a:hover,.drop-menu a:focus-visible{background:#e7f6ec;color:#0b5a43!important}
+.drop-menu a span{font-size:12px;font-weight:500;color:#5d747a}
+.drop-menu.states-menu{min-width:348px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.drop-menu.states-menu a{justify-content:flex-start}
+.drop-menu .drop-all{grid-column:1/-1;justify-content:center;background:#f4faf6;
+ color:#0b5a43!important;margin-top:4px}
+@media(max-width:700px){
+ .nav,.hero-nav{gap:8px}
+ .nav .contact,.hero-nav .contact{padding:8px 10px!important;font-size:12px;white-space:nowrap}
+ .nav .logo,.hero-nav .logo{font-size:16px}
+ .nav .search-btn,.hero-nav .search-btn{width:40px;height:40px;min-width:40px;min-height:40px}
+ .drop-menu.states-menu{left:-72px;transform:translateY(6px)}
+ .has-drop:hover .drop-menu.states-menu,
+ .has-drop:focus-within .drop-menu.states-menu{transform:none}
+ .nav>a[href$="/blog/"],.hero-nav>a[href$="/blog/"]{display:none}
+ .nav .has-drop>button.drop-btn,.hero-nav .has-drop>button.drop-btn{font-size:13px;padding:8px 0}
+ .drop-menu.states-menu{min-width:min(320px,86vw)}
+ .drop-menu{min-width:min(248px,86vw)}
+}
+@media(prefers-reduced-motion:reduce){
+ .drop-menu,.drop-btn .caret{transition:none}}
 """
 UPDATED_DATE = "December 19, 2026"
 UPDATED_DATE_ISO = "2026-12-19"
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
 ASSET_V = hashlib.sha256((CSS + EXTRA_CSS + JS).encode()).hexdigest()[:10]
+
+
+def header_links(prefix=''):
+    """States and Tools header dropdowns; list opens on hover/focus."""
+    states = ''.join(
+        f'<a href="{prefix}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a>'
+        for x in STATES)
+    tools = ''.join(
+        f'<a href="{prefix}/{slug}/">{name}<span>{note}</span></a>'
+        for slug, name, note in [
+            ('paycheck-calculator', 'Paycheck calculator', '12 states'),
+            ('overtime-calculator', 'Overtime calculator', '1.5x pay'),
+            ('no-tax-on-overtime-calculator', 'No tax on overtime', 'deduction'),
+            ('severance-pay-calculator', 'Severance pay', 'net estimate'),
+            ('holiday-pay-calculator', 'Holiday pay', 'premium + PTO'),
+            ('retro-pay-calculator', 'Retro pay', 'back pay'),
+        ])
+    caret = '<span class="caret" aria-hidden="true"></span>'
+    return (
+        f'<span class="has-drop"><button type="button" class="drop-btn" '
+        f'aria-haspopup="true">States{caret}</button>'
+        f'<span class="drop-menu states-menu" role="menu" aria-label="State calculators">'
+        f'{states}<a class="drop-all" href="{prefix}/paycheck-calculator/">All state calculators</a></span></span>'
+        f'<span class="has-drop"><button type="button" class="drop-btn" '
+        f'aria-haspopup="true">Tools{caret}</button>'
+        f'<span class="drop-menu" role="menu" aria-label="Pay calculators">{tools}</span></span>'
+        f'<a href="{prefix}/blog/">Guides</a>')
 
 def ensure_period(t):
     t=t.strip()
@@ -1134,7 +1214,7 @@ def page(slug,title,desc,body,schema=None):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
-<body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
+<body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a>{header_links()}<span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
 <main class="wrap" id="main">{crumb}{body}</main>{sticky}
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
@@ -1429,7 +1509,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -1512,7 +1592,7 @@ def build():
   ("Which states are covered?","Texas, Florida, Ohio, Illinois, Pennsylvania, Michigan, Minnesota, Utah, Wisconsin, Washington, New Mexico and Virginia, plus overtime, severance, holiday and retro pay and no-tax-on-overtime tools. Each state page uses that state's own rate structure, local options and premiums rather than a national average paycheck figure for everyone."),
   ("Does a 401(k) reduce every tax?","No. Pre-tax 401(k) contributions reduce federal and usually state income tax, but Social Security and Medicare still apply to the full wage. Pennsylvania taxes deferrals too. Health premiums and payroll HSA money reduce FICA as well as federal income tax.")])
  home=f"""<section class="hero"><div class="hero-panel" aria-hidden="true"></div>
-<nav class="hero-nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav>
+<nav class="hero-nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a>{header_links()}<span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav>
 <div class="hero-copy"><h1>Paycheck Calculator <br>by State ({TAX_YEAR})</h1>
 <p class="hero-sub">What do you really earn? Free {TAX_YEAR} calculators for 12 states price federal tax, Social Security, Medicare, state and local tax, and employee premiums, so take-home pay is clear before you accept an offer.</p>
 <a class="btn" href="/paycheck-calculator/">Calculate my pay</a></div>
@@ -1671,7 +1751,7 @@ def build():
  for slug,title,text in trust:
   urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{UPDATED_DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {UPDATED_DATE}.</p>'))
  # 404, robots, sitemap
- open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a><a href="{SITE_URL}/paycheck-calculator/">States</a><a href="{SITE_URL}/blog/">Guides</a><a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main>'+f'<div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><script>window.__paycheckReady=false;</script><script src="{SITE_URL}/assets/app.js?v={ASSET_V}" defer></script></body></html>')
+ open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a>{header_links(SITE_URL)}<a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main>'+f'<div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><script>window.__paycheckReady=false;</script><script src="{SITE_URL}/assets/app.js?v={ASSET_V}" defer></script></body></html>')
  open(os.path.join(OUT,'ads.txt'),'w').write('# No authorized advertising sellers are listed yet. This file will name the publisher account before any ads are served.\n')
  open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
  sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{UPDATED_DATE_ISO}</lastmod></url>\n' for u in urls)+'</urlset>\n'

@@ -140,6 +140,10 @@ for path in sorted(pages):
     rel = os.path.relpath(path, dist)
     raw = open(path).read()
     body = re.sub(r"<details>.*?</details>", "", raw, flags=re.S)
+    # Header/nav is not prose; its dropdown labels must not count as a
+    # paragraph (the search icon <path> otherwise opens a false <p>).
+    body = re.sub(r"<header>.*?</header>", "", body, flags=re.S)
+    body = re.sub(r'<nav class="hero-nav".*?</nav>', "", body, flags=re.S)
     for para in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S):
         words = len(re.sub(r"<[^>]+>", " ", para).split())
         if words > 55:
@@ -456,6 +460,21 @@ print("flexible money input gate done")
 if "const st = TAX.states[slug];\n  if (!st) return;" not in app_js:
     failures.append("calc() missing non-state-page guard (error banner on overtime/severance/holiday/retro)")
 print("calc guard gate done")
+
+
+# Header dropdown gate: States and Tools hover dropdowns on every page.
+for rel in ("index.html", os.path.join("texas-paycheck-calculator", "index.html")):
+    raw = open(os.path.join(dist, rel), encoding="utf-8").read()
+    for marker in ('class="has-drop"', 'States<span class="caret"',
+                   'Tools<span class="caret"', 'drop-menu states-menu',
+                   'virginia-paycheck-calculator/',
+                   'retro-pay-calculator/'):
+        if marker not in raw:
+            failures.append(f"header dropdown marker missing in {rel}: {marker}")
+css_raw = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
+if ".has-drop:hover .drop-menu" not in css_raw:
+    failures.append("header dropdown hover rule missing from stylesheet")
+print("header dropdown gate done")
 
 
 if failures:
