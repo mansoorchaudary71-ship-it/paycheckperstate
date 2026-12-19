@@ -332,6 +332,14 @@ if "@media(max-width:700px){\n .nav .contact,.hero-nav .contact{display:none!imp
     failures.append("mobile header contact removal missing")
 print("emerald colour gate done")
 
+# Homepage search gate: white pill in homepage hero header only.
+search_block = css[css.rfind("Homepage header search button white"):]
+for marker in (".hero-nav .search-btn{background:#ffffff!important",
+               ".hero-nav .search-btn:hover,.hero-nav .search-btn:focus-visible{"):
+    if marker not in search_block:
+        failures.append(f"homepage white search button missing {marker}")
+print("homepage white search gate done")
+
 
 # Responsive summary gate: 3 stat tiles must shrink inside the card and
 # calculator tables must fit on mobile (no third-tile overflow).
