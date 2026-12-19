@@ -296,6 +296,27 @@ for path in sorted(pages):
         failures.append(f"{os.path.relpath(path, dist)} still has btn-arrow chip")
 print("dark pill gate done")
 
+# Package A floor gate: no coin/tool-arrow markup, un-tilted cards,
+# contrast fixes, sentence-case labels, solid header/sticky.
+pkg_block = css[css.rfind("Package A floor fixes"):]
+for selector in (".stub-back,.hero-card,.mini-stub,.calc .card:last-child{transform:none}",
+                 ".hero-field{color:#435e64",
+                 "color:#5d747a;letter-spacing:0;text-transform:none",
+                 "header{background:#fff;backdrop-filter:none}",
+                 ".sticky-cta{background:#012d34;backdrop-filter:none",
+                 "outline:3px solid var(--focus-dark)"):
+    if selector not in pkg_block:
+        failures.append(f"package A override missing {selector}")
+for path in sorted(pages):
+    raw = open(path).read()
+    if 'class="coin"' in raw:
+        failures.append(f"{os.path.relpath(path, dist)} still has coin")
+    if 'class="tool-arrow"' in raw:
+        failures.append(f"{os.path.relpath(path, dist)} still has tool-arrow")
+    if "wght@400;500;600" in raw:
+        failures.append(f"{os.path.relpath(path, dist)} still loads unused font weights")
+print("package A floor gate done")
+
 # Table-overlap gate: no sideways-scrolling tables, no transparent sticky
 # first column; wide tables stack as label/value cards on mobile.
 table_block = css[css.rfind("Tables never overlap"):]

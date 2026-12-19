@@ -98,7 +98,7 @@ body.home header{display:none}body.home .wrap{padding-top:22px}
 .hero-field{border:1.5px solid #dbe6e4;background:#fff;border-radius:18px;padding:17px 20px;margin-top:18px;font-size:17px;color:#7b8b8d;box-shadow:inset 0 2px 5px rgba(4,47,53,.05);display:flex;justify-content:space-between}
 .hero-field b{color:var(--teal)}
 .hero-card .net{font-size:62px;font-weight:900;letter-spacing:-2.6px;margin-top:22px;line-height:1.05;color:#00a854}
-.coin{position:absolute;z-index:7;right:54px;bottom:88px;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6c9,#ffd84d 45%,#e0a800 100%);color:#8a6400;display:grid;place-items:center;font-size:37px;font-weight:900;box-shadow:0 18px 34px rgba(190,140,0,.45),inset 0 -6px 12px rgba(160,110,0,.45),inset 0 4px 8px rgba(255,255,255,.8)}
+
 .btn{display:inline-block;margin-top:20px;background:linear-gradient(145deg,#123f47,#012d34);color:#fff!important;text-decoration:none;border-radius:999px;padding:19px 38px;font-weight:850;font-size:18px;box-shadow:0 16px 32px rgba(4,47,53,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn:hover{transform:translateY(-1px)}
 h1{font-size:clamp(40px,5.4vw,66px);line-height:1.02;letter-spacing:-2.4px;font-weight:800;color:var(--teal);margin:14px 0 24px;max-width:820px}
@@ -176,8 +176,8 @@ tr.hl td{background:var(--mint);font-weight:750}
 @media(max-width:640px){.photo-fan-wrap{padding:20px 8px 22px;border-radius:28px}.photo-fan{padding:22px 14px 30px}.photo-tab{flex-basis:178px;height:262px;margin-left:-30px}.photo-tab.featured{flex-basis:215px;height:292px}}
 @media(max-width:760px){.rail-tabs{flex-direction:column}.rail-nav{width:100%;display:flex;overflow-x:auto;padding:12px;gap:6px;scrollbar-width:none}.rail-nav::-webkit-scrollbar{display:none}.rail-head{display:none}.rail-nav a{white-space:nowrap;border-radius:999px;padding:9px 15px}.rail-nav a span{display:none}.rail-nav a.on{border-radius:999px;margin-right:0}.rail-body{padding:24px}.rail-big{font-size:38px}}
 @media(max-width:900px){.page-hero{padding:34px 26px 300px}.page-hero:before{width:100%;height:270px;top:auto;bottom:0;border-radius:40px 40px 0 0}.page-hero .copy{width:100%}.mini-stub{right:26px;top:auto;bottom:34px;width:290px}}
-@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero-copy{padding-bottom:600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.coin{right:26px;bottom:64px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
-@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:42px;letter-spacing:-1.6px}.hero-sub{font-size:17px}.hero-copy{padding-bottom:560px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}.coin{width:66px;height:66px;font-size:30px;right:14px;bottom:48px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
+@media(max-width:900px){.nav{gap:20px;padding:16px 20px}.hero{height:auto;min-height:0}.hero-panel{width:100%;height:560px;top:auto;bottom:0;border-radius:40px 40px 0 0}.hero-copy{width:100%;padding:118px 30px 0}.hero-copy{padding-bottom:600px}.stub-back{right:64px;top:auto;bottom:330px;width:300px}.hero-card{right:30px;top:auto;bottom:96px;width:330px}.hero-nav{gap:20px;padding:24px 26px}.hero-nav .contact{display:none}.calc{grid-template-columns:1fr}.calc .card:last-child{transform:none}}
+@media(max-width:560px){.hero-nav{gap:16px;padding:22px 20px}.hero-nav .logo{font-size:21px}.hero-nav a{font-size:14px}.hero-nav .arrow{width:40px;height:40px}.nav{gap:16px;padding:14px 18px}.nav .contact{display:none}.nav .arrow{margin-left:0}.wrap{padding:20px 14px 56px}body.home .wrap{padding-top:14px}.hero{border-radius:28px}.hero-copy{padding:104px 24px 0}.hero h1{font-size:42px;letter-spacing:-1.6px}.hero-sub{font-size:17px}.hero-copy{padding-bottom:560px}.hero-panel{height:520px}.stub-back{right:34px;bottom:300px;width:262px;padding:28px}.hero-card{right:18px;bottom:78px;width:292px;padding:28px}.hero-card .net{font-size:50px}h1{font-size:42px;letter-spacing:-1.6px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}.result{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 """
 EXTRA_CSS = """
@@ -203,7 +203,7 @@ body.home .wrap{padding-top:0}
 .hero-copy{width:calc(var(--edge) + 720px);max-width:72%;padding-left:calc(var(--edge) + 46px)}
 .stub-back{right:calc(var(--edge) + 84px)}
 .hero-card{right:calc(var(--edge) + 48px)}
-.coin{right:calc(var(--edge) + 54px)}
+
 .page-hero{padding-left:calc(var(--edge) + 48px);padding-right:calc(var(--edge) + 48px)}
 .page-hero .copy{max-width:680px}
 .mini-stub{right:calc(var(--edge) + 42px)}
@@ -213,14 +213,14 @@ body.home .wrap{padding-top:0}
 .hero .btn,.hero-nav .contact{border-radius:999px}
 @media(max-width:900px){
   .hero-copy{width:100%;max-width:none;padding-left:30px}
-  .stub-back{right:64px}.hero-card{right:30px}.coin{right:26px}
+  .stub-back{right:64px}.hero-card{right:30px}
   .page-hero{padding-left:26px;padding-right:26px}
   .mini-stub{right:26px}
 }
 @media(max-width:560px){
   .hero-nav{padding-left:20px;padding-right:20px}
   .hero-copy{padding-left:24px}
-  .stub-back{right:34px}.hero-card{right:18px}.coin{right:14px}
+  .stub-back{right:34px}.hero-card{right:18px}
 }
 """
 EXTRA_CSS += """
@@ -529,7 +529,7 @@ table th:first-child,table td:first-child{position:sticky;left:0;background:inhe
 EXTRA_CSS += """
 /* Homepage hero: pay-stub stack is desktop-only */
 @media(max-width:900px){
- .hero-panel,.stub-back,.hero-card,.coin{display:none!important}
+ .hero-panel,.stub-back,.hero-card{display:none!important}
  .hero-copy{padding-bottom:56px}
  .hero-nav .contact{border-color:var(--teal);color:var(--teal)!important}
 }
@@ -945,6 +945,55 @@ button:not(.search-btn):not(.search-close):not(.fan-arrow){
 @media(prefers-reduced-motion:reduce){
  .btn:hover,button:hover,.rail-cta:hover,.contact:hover{transform:none}}
 """
+
+EXTRA_CSS += """
+/* Package A floor fixes (Hallmark + UI/UX Pro Max audit, 2026-12-19):
+   delete decoration, un-tilt, contrast, sentence-case labels, calm
+   surfaces. Macrostructure (hero shape, photo fan, state selector)
+   unchanged pending the design pick. */
+:root{--petrol:#0a2e3a;--petrol-dark-surface:#124354;--label:#435e64}
+body{background:#fbfaf7}
+header{background:#fff;backdrop-filter:none}
+.hero-nav .search-btn{backdrop-filter:none}
+.stub-back,.hero-card,.mini-stub,.calc .card:last-child{transform:none}
+.stub-back,.hero-card,.mini-stub{box-shadow:none}
+.calc .card:last-child{background:linear-gradient(150deg,var(--teal-2),var(--teal));box-shadow:none}
+.card{box-shadow:none}
+.grid .card:nth-child(3n+2),.grid .card:nth-child(3n){background:#fff}
+.grid .card:hover,.tool-card:hover,.tool-card:focus-within,details:hover,.stat:hover{
+ transform:none;box-shadow:none;border-color:#b9d8c6}
+.grid .card::before{display:none}
+.tool-card,.tool-card.dark{box-shadow:none}
+.tool-card p,.tool-mini{padding-right:0}
+.tool-card h3{padding-right:66px}
+.hero-field{color:#435e64;box-shadow:none}
+table.summary-table th,.calc .card:last-child table.summary-table th{
+ color:#5d747a;letter-spacing:0;text-transform:none;font-size:12.5px}
+@media(max-width:640px){table.summary-table th{font-size:11.5px;letter-spacing:0}}
+.pill,.tool-tag,.mini-stub .lab,.rail-head,.rail-lab,.sum-tiles span,
+.search-results .cat,.nav .verified{
+ text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
+.rail-head{color:#a9c6c0}
+.sum-tiles span{font-size:12px}
+@media(max-width:640px){.sum-tiles span{font-size:11px;letter-spacing:0}}
+.rail-nav a{font-weight:500;transition:background .25s ease,color .25s ease}
+.rail-nav a:not(.on):hover{padding-left:22px;background:rgba(255,255,255,.07)}
+.rail-nav a.on:hover{transform:none;box-shadow:0 8px 20px rgba(10,46,58,.30)}
+.fan-arrow,.skip-link{font-weight:500}
+.fan-arrow{font-size:24px}
+.foot-links a:focus-visible,.foot-states a:focus-visible{
+ outline:3px solid var(--focus-dark);outline-offset:3px}
+.sticky-cta{background:#012d34;backdrop-filter:none;box-shadow:none}
+.rail-bar i{width:100%;transition:transform .35s ease;transform-origin:left}
+.nav a:not(.logo)::after,.hero-nav a:not(.logo):not(.contact):not(.arrow)::after{right:0;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav a:not(.logo):hover::after,.hero-nav a:not(.logo):not(.contact):not(.arrow):hover::after{transform:scaleX(1)}
+.sum-tiles div{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.22);border-radius:0}
+table{box-shadow:none}
+.wide-table tr{box-shadow:none}
+@media(max-width:900px){.calc .card:last-child{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .grid .card:hover,.tool-card:hover,details:hover,.stat:hover{transform:none}}
+"""
 UPDATED_DATE = "December 19, 2026"
 UPDATED_DATE_ISO = "2026-12-19"
 JS = "const TAX = " + tax_json() + ";\n" + open(os.path.join(ROOT, 'app.js')).read()
@@ -994,7 +1043,7 @@ def page(slug,title,desc,body,schema=None):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}"><meta property="article:modified_time" content="{UPDATED_DATE_ISO}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
 <body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a><a href="/paycheck-calculator/">States</a><a href="/blog/">Guides</a><span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
 <main class="wrap" id="main">{crumb}{body}</main>{sticky}
@@ -1102,13 +1151,13 @@ def rail_tabs(active_slug, interactive=False, head='Switch state'):
     tabs = ' data-tabs="1"' if interactive else ''
     return (f'<section class="rail-tabs"{tabs} aria-label="State paycheck calculators">'
             f'<nav class="rail-nav" aria-label="States"><div class="rail-head">{head}</div>{items}</nav>'
-            f'<div class="rail-body" aria-live="polite"><span class="rail-lab">{active["name"]} take-home \u00b7 $75,000 salary</span>'
+            f'<div class="rail-body" aria-live="polite"><span class="rail-lab">{active["name"]} take-home, $75,000 salary</span>'
             f'<div class="rail-big">{money(r["per_period"])}</div>'
-            f'<div class="rail-keep">every 2 weeks \u00b7 {r["keep"]:.1f}% keep</div>'
+            f'<div class="rail-keep">every 2 weeks, {r["keep"]:.1f}% keep</div>'
             f'<p class="rail-desc">{active["name"]}: {active["rule"]}.</p>'
             f'<div class="rail-rows"><div><span>Take-home per month</span><b class="rail-month">{money(r["monthly"])}</b></div>'
             f'<div><span>State tax + premiums per year</span><b class="rail-tax">{money(r["state"] + sum(v for _, v in r["items"]))}</b></div></div>'
-            f'<div class="rail-bar" aria-hidden="true"><i style="width:{r["keep"]:.1f}%"></i></div>'
+            f'<div class="rail-bar" aria-hidden="true"><i style="transform:scaleX({r["keep"]/100:.3f})"></i></div>'
             f'<p class="rail-note">Single filer, no pre-tax deductions, no local tax, state employee '
             f'premiums included where they exist. Federal tax and FICA are the same in every state, '
             f'so the gap between tabs is the state layer.</p>{cta}</div></section>')
@@ -1243,10 +1292,10 @@ def state_body(state):
         word = 'more' if gap >= 0 else 'less'
         diffs.append(f'{money(abs(gap))} a year {word} than in {n["name"]}')
     faq_html, faq_schema = faq(c['faqs'])
-    body = f"""<section class="page-hero"><div class="copy"><p class="pill">{state['name']} · Tax year {TAX_YEAR}</p>
+    body = f"""<section class="page-hero"><div class="copy"><p class="pill">{state['name']}, tax year {TAX_YEAR}</p>
 <h1>{state['name']} ({state['abbr']}) Paycheck Calculator {TAX_YEAR}</h1>
 <p class="lede">{c['intro']}</p></div>
-<aside class="mini-stub"><span class="lab">{state['name']} · $75,000 salary, single</span>
+<aside class="mini-stub"><span class="lab">{state['name']}, $75,000 salary, single</span>
 <div class="big">{money(r['per_period'])}</div>
 <div class="row"><span>Take-home per paycheck</span><b>{r['keep']:.1f}% keep</b></div>
 <div class="row"><span>Take-home per month</span><b>{money(r['monthly'])}</b></div></aside></section>
@@ -1291,7 +1340,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -1361,7 +1410,7 @@ def build():
   fan_cards+=(f'<a class="photo-tab{featured}" href="/{slug}-paycheck-calculator/" aria-label="{x['name']} paycheck calculator">'
    f'<span class="keep">{net/750:.1f}% keep</span>'
    f'<img src="{lm[1]}" alt="{lm[0]}, {x['name']}" width="640" height="480" loading="{eager}" decoding="async">'
-   f'<span class="ov"><b>{x['name']}</b><span>{lm[0]} \u00b7 {money(bi)} / paycheck</span></span></a>')
+   f'<span class="ov"><b>{x['name']}</b><span>{lm[0]}, {money(bi)} / paycheck</span></span></a>')
  photo_fan=(f'<div class="photo-fan-wrap">'
   f'<button type="button" class="fan-arrow fan-prev" data-fan-scroll="-1" aria-label="Scroll state calculators left">&#8592;</button>'
   f'<div class="photo-fan" aria-label="State paycheck calculators">{fan_cards}</div>'
@@ -1380,15 +1429,15 @@ def build():
 <a class="btn" href="/paycheck-calculator/">Calculate my pay</a></div>
 <aside aria-label="Example Texas paycheck estimate"><div class="stub-back"><h2>Gross pay</h2><div class="gross">$6,250</div><p class="small">Gross pay per month, before anything is taken</p></div>
 <div class="hero-card"><h2>Texas net pay</h2><div class="hero-field"><span>Taxes per month</span><b>−${(75000-tx['net'])/12:,.0f}</b></div><div class="net">${tx['monthly']:,.0f}</div><p class="small">Monthly take-home pay, {tx['keep']:.1f}% keep</p></div>
-<span class="coin" aria-hidden="true">$</span></aside>
+</aside>
 </section>
 <h2>Pick your state</h2><p>Each calculator applies 2026 federal brackets, Social Security and Medicare, then that state's own income tax, local tax options and employee premiums. Nothing you type leaves your browser, and every result can be downloaded as an Excel file or PDF.</p>
 <h2>Choose your state</h2>{photo_fan}
 <h2>Why state matters</h2><p>Texas and Florida take no state income tax from wages, Washington charges WA Cares and Paid Leave premiums instead, and Minnesota's top rate reaches 9.85% and Pennsylvania adds local earned income tax in most municipalities. On the same $75,000 salary that gap is thousands of dollars a year, which is why a national average paycheck calculator misleads almost everyone. Each state page here uses that state's own 2026 rate structure, a worked example, and a salary table from $40,000 to $150,000.</p>
-<h2>More tools and guides</h2><div class="tool-row"><div class="tool-card"><span class="tool-badge" aria-hidden="true">1.5×</span><span class="tool-tag">Calculator</span><h3><a href="/overtime-calculator/">Overtime calculator</a></h3><p>Time-and-a-half and double-time pay for extra hours.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div>
-<div class="tool-card dark"><span class="tool-badge" aria-hidden="true">2026</span><span class="tool-tag">Deduction</span><h3><a href="/no-tax-on-overtime-calculator/">No tax on overtime calculator</a></h3><p>Estimate the overtime premium deduction and its limits.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div>
-<div class="tool-card guides"><span class="tool-badge" aria-hidden="true">W-4</span><span class="tool-tag">Guides</span><h3><a href="/blog/">Paycheck guides</a></h3><p>How paycheck taxes work, Form W-4, gross vs net, and state comparisons.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div></div>
-</div><div class="tool-row"><div class="tool-card"><span class="tool-badge" aria-hidden="true">22%</span><span class="tool-tag">Calculator</span><h3><a href="/severance-pay-calculator/">Severance pay calculator</a></h3><p>Gross severance, supplemental withholding and estimated net.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div><div class="tool-card dark"><span class="tool-badge" aria-hidden="true">1.5×</span><span class="tool-tag">Calculator</span><h3><a href="/holiday-pay-calculator/">Holiday pay calculator</a></h3><p>Worked holiday premium plus paid holiday time off.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div><div class="tool-card guides"><span class="tool-badge" aria-hidden="true">+$</span><span class="tool-tag">Calculator</span><h3><a href="/retro-pay-calculator/">Retro pay calculator</a></h3><p>Back pay owed after a raise, with withholding estimate.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div><span class="tool-arrow" aria-hidden="true">→</span></div></div>
+<h2>More tools and guides</h2><div class="tool-row"><div class="tool-card"><span class="tool-badge" aria-hidden="true">1.5×</span><span class="tool-tag">Calculator</span><h3><a href="/overtime-calculator/">Overtime calculator</a></h3><p>Time-and-a-half and double-time pay for extra hours.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div>
+<div class="tool-card dark"><span class="tool-badge" aria-hidden="true">2026</span><span class="tool-tag">Deduction</span><h3><a href="/no-tax-on-overtime-calculator/">No tax on overtime calculator</a></h3><p>Estimate the overtime premium deduction and its limits.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div>
+<div class="tool-card guides"><span class="tool-badge" aria-hidden="true">W-4</span><span class="tool-tag">Guides</span><h3><a href="/blog/">Paycheck guides</a></h3><p>How paycheck taxes work, Form W-4, gross vs net, and state comparisons.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div></div>
+</div><div class="tool-row"><div class="tool-card"><span class="tool-badge" aria-hidden="true">22%</span><span class="tool-tag">Calculator</span><h3><a href="/severance-pay-calculator/">Severance pay calculator</a></h3><p>Gross severance, supplemental withholding and estimated net.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div><div class="tool-card dark"><span class="tool-badge" aria-hidden="true">1.5×</span><span class="tool-tag">Calculator</span><h3><a href="/holiday-pay-calculator/">Holiday pay calculator</a></h3><p>Worked holiday premium plus paid holiday time off.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div><div class="tool-card guides"><span class="tool-badge" aria-hidden="true">+$</span><span class="tool-tag">Calculator</span><h3><a href="/retro-pay-calculator/">Retro pay calculator</a></h3><p>Back pay owed after a raise, with withholding estimate.</p><div class="tool-mini" aria-hidden="true"><i></i><i class="on"></i><i></i></div></div></div>
 <h2>How each calculator works</h2><p>Enter salary or hourly rate, pay frequency, filing status and pre-tax deductions. The estimate applies 2026 federal brackets after the standard deduction, Social Security at 6.2% up to the $184,500 wage base, Medicare at 1.45% plus 0.9% above $200,000, then your state's own rate structure. Local tax, dependents, W-4 steps and bonus withholding are fields you control, because they vary by city and household. Nothing typed into a calculator leaves your browser.</p>
 <h2>Same salary, different states</h2><p>On $75,000, a single filer keeps about {money(tx['net'])} a year in Texas and about {money(il['net'])} in Illinois. Federal tax and FICA are identical; the entire gap is the state layer. That is why each state has its own page with its own rate, worked example and salary table instead of one national average. Start with the <a href="/blog/no-income-tax-states/">no-income-tax states guide</a> if a move is on the table, or <a href="/blog/how-paycheck-taxes-work/">how paycheck taxes work</a> for the deduction order.</p>
 <h2>Common mistakes when estimating take-home pay</h2><p><strong>Using the top bracket as your tax rate.</strong> Brackets are marginal: each rate applies only to income inside that slice, so your effective rate is always lower than your top rate. <strong>Forgetting FICA.</strong> Social Security and Medicare take 7.65% of most wages before income tax is even considered, which surprises people pricing a first salary. <strong>Ignoring local tax.</strong> Pennsylvania municipalities, Ohio cities and some Michigan cities tax wages on top of the state rate; the Pennsylvania, Ohio and Michigan calculators price that layer. <strong>Annualising one heavy paycheck.</strong> Overtime and bonuses make single deposits look larger than the year will be. <strong>Comparing gross offers across states.</strong> A $78,000 offer in a taxed state can deposit less than $75,000 in Texas once state tax is priced, which is exactly the comparison the state pages make side by side.</p>
@@ -1401,7 +1450,7 @@ def build():
   ("Can I compare two states on my own salary?","Yes. Open each state calculator, enter the same salary, filing status and pre-tax percentage, then compare take-home per paycheck and keep rate. Add local tax on both pages where it applies, or the comparison will flatter the city-tax state every single time."),
   ("How often are state rates updated?","Every January, and again after any announced mid-year change such as a rate cut or premium change. Each state page names its revenue department source, shows the verification date, and logs corrections on the changelog with the official source named."),
   ("Does the hub include local tax and premiums?","Yes. Choose a state in the hub calculator and its local tax selector and employee premium toggles appear with the same defaults as that state page. Washington and Minnesota premiums, Philadelphia wage tax and Detroit city tax are priced, not ignored.")])
- hub=f"""<section class="page-hero"><div class="copy"><p class="pill">12 states · Tax year {TAX_YEAR}</p><h1>Paycheck Calculator by State {TAX_YEAR}</h1><p class="lede">Same salary, different state, different deposit. These 12 calculators apply {TAX_YEAR} federal tax and FICA, then each state income tax, local tax option and employee premium. Pick your state, then compare a second one before an offer or move.</p></div><aside class="mini-stub"><span class="lab">Texas vs Illinois · $75,000</span><div class="big">+{money(tx['net']-il['net'])}</div><div class="row"><span>Extra kept per year in Texas</span><b>{money((tx['net']-il['net'])/12)}/mo</b></div></aside></section>"""+f"""<p>Every state calculator on this site, using {TAX_YEAR} federal figures and each state's own income tax rules. Start with your state; compare a second state before accepting a job offer or a move. Tap a state tab to preview its take-home pay, then open its calculator.</p>{rail_tabs('texas',interactive=True,head='Choose your state')}<h2>Run your own salary</h2>{calc_block()}
+ hub=f"""<section class="page-hero"><div class="copy"><p class="pill">12 states, tax year {TAX_YEAR}</p><h1>Paycheck Calculator by State {TAX_YEAR}</h1><p class="lede">Same salary, different state, different deposit. These 12 calculators apply {TAX_YEAR} federal tax and FICA, then each state income tax, local tax option and employee premium. Pick your state, then compare a second one before an offer or move.</p></div><aside class="mini-stub"><span class="lab">Texas vs Illinois, $75,000</span><div class="big">+{money(tx['net']-il['net'])}</div><div class="row"><span>Extra kept per year in Texas</span><b>{money((tx['net']-il['net'])/12)}/mo</b></div></aside></section>"""+f"""<p>Every state calculator on this site, using {TAX_YEAR} federal figures and each state's own income tax rules. Start with your state; compare a second state before accepting a job offer or a move. Tap a state tab to preview its take-home pay, then open its calculator.</p>{rail_tabs('texas',interactive=True,head='Choose your state')}<h2>Run your own salary</h2>{calc_block()}
 <h2>How to compare two states fairly</h2><p>Use the same salary, filing status and pre-tax percentage on both pages, then compare take-home pay per paycheck and the effective tax rate. Remember that state income tax is only one cost of living difference: sales tax, property tax and housing usually matter more, but paycheck tax is the part that changes your deposit immediately.</p>
 <h2>Flat tax, brackets, or nothing</h2><p>Texas, Florida and Washington charge no state income tax on wages. Illinois (4.95%), Pennsylvania (3.07%), Michigan (4.25%) and Utah (4.45%) charge one flat rate, with different exemptions and local layers. Ohio charges nothing up to $26,050 of taxable income, then $332 plus 2.75%. Minnesota, Wisconsin and New Mexico use graduated brackets, so the effective rate rises with salary. Each state page shows the structure, a $75,000 worked example and take-home pay at five salary levels.</p>
 <h2>Entering inputs that match your stub</h2><p>Start with gross salary or hourly rate, then pay frequency and filing status. Put retirement deferrals in the 401(k) field and health premiums, payroll HSA or FSA money in Other pre-tax, because the two fields are taxed differently: deferrals do not reduce Social Security or Medicare, while Section 125 amounts do. Add children and other dependents, W-4 Step 3 credits, Step 4a other income, Step 4b deductions and Step 4c extra withholding only if they are on your real form. A bonus belongs in the bonus field with its withholding method, not added to salary, because supplemental withholding and annual liability are different things. Local tax and state premiums must match your work address and employer practice; the hub loads the same defaults as the state page when you change state.</p><h2>Before you compare job offers</h2><p>Compare net per paycheck, keep rate and annual take-home, then price housing, property tax, insurance and sales tax in the new location. A higher gross salary in a taxed state can net less than a lower salary in Texas, and the reverse happens once housing enters the maths. The <a href="/blog/gross-vs-net-pay/">gross vs net guide</a> walks through the full deduction stack.</p>"""
@@ -1418,7 +1467,7 @@ def build():
   body+=f'<script type="application/ld+json">{json.dumps(schemas[1])}</script>'
   urls.append(page(f"{s['slug']}-paycheck-calculator",f"{s['name']} ({s['abbr']}) Paycheck Calculator {TAX_YEAR}",s['meta'],body,schemas[0]))
  # overtime
- ot=f"""<section class=\"page-hero\"><div class=\"copy\"><p class=\"pill\">Time and a half · Double time</p><h1>Overtime Calculator {TAX_YEAR}</h1><p class=\"lede\">Work out time-and-a-half or double-time pay for a week with extra hours. Enter your hourly rate and total hours; hours past 40 are paid at the multiplier you choose.</p></div><aside class=\"mini-stub\"><span class=\"lab\">45 hours at $25</span><div class=\"big\">$1,187.50</div><div class=\"row\"><span>Overtime premium</span><b>$62.50</b></div></aside></section>
+ ot=f"""<section class=\"page-hero\"><div class=\"copy\"><p class=\"pill\">Time and a half and double time</p><h1>Overtime Calculator {TAX_YEAR}</h1><p class=\"lede\">Work out time-and-a-half or double-time pay for a week with extra hours. Enter your hourly rate and total hours; hours past 40 are paid at the multiplier you choose.</p></div><aside class=\"mini-stub\"><span class=\"lab\">45 hours at $25</span><div class=\"big\">$1,187.50</div><div class=\"row\"><span>Overtime premium</span><b>$62.50</b></div></aside></section>
 <section class="calc"><div class="card"><label for="rate">Hourly rate ($)<input id="rate" type="number" value="25" min="0" inputmode="decimal" oninput="overtime()"></label>
 <label for="hours">Total hours this week<input id="hours" type="number" value="45" min="0" max="168" inputmode="decimal" oninput="overtime()"></label><p class="small" id="inputMsg" role="status"></p>
 <label for="mult">Overtime multiplier<select id="mult" oninput="overtime()"><option value="1.5" selected>1.5x (time and a half)</option><option value="2">2x (double time)</option></select></label></div>
@@ -1447,7 +1496,7 @@ def build():
   body+=fh+f'<script type="application/ld+json">{json.dumps(fs)}</script>'
   body+=f'<h2>Sources and limits</h2><p>Last verified {UPDATED_DATE}. Figures were checked against these official sources. This is an estimate for general information, not tax or legal advice; your agreement, employer policy and payroll setup decide the actual payment.</p><ul class="src-list">{src}</ul><p>Formulas are in the <a href="/methodology/">methodology</a>; corrections are logged on the <a href="/changelog/">changelog</a>. Related tools: <a href="/overtime-calculator/">overtime calculator</a>, <a href="/paycheck-calculator/">state paycheck calculators</a>.</p>'
   urls.append(page(slug,title,desc,body,{"@context":"https://schema.org","@type":"WebApplication","name":title,"applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}))
- sev=f"""<section class="page-hero"><div class="copy"><p class="pill">Severance pay · Tax year {TAX_YEAR}</p><h1>Severance Pay Calculator {TAX_YEAR}</h1><p class="lede">Severance is taxable wages: federal supplemental withholding is usually 22%, plus Social Security and Medicare. Enter salary, years of service and weeks per year to estimate gross and net severance.</p></div><aside class="mini-stub"><span class="lab">$75,000 · 6 years · 2 weeks/year</span><div class="big">$12,175.96</div><div class="row"><span>Estimated net severance</span><b>$17,307.69 gross</b></div></aside></section>
+ sev=f"""<section class="page-hero"><div class="copy"><p class="pill">Severance pay, tax year {TAX_YEAR}</p><h1>Severance Pay Calculator {TAX_YEAR}</h1><p class="lede">Severance is taxable wages: federal supplemental withholding is usually 22%, plus Social Security and Medicare. Enter salary, years of service and weeks per year to estimate gross and net severance.</p></div><aside class="mini-stub"><span class="lab">$75,000, 6 years, 2 weeks/year</span><div class="big">$12,175.96</div><div class="row"><span>Estimated net severance</span><b>$17,307.69 gross</b></div></aside></section>
 <section class="calc"><div class="card"><h2>Enter your severance</h2>
 <label for="sevsalary">Annual salary ($)<input id="sevsalary" type="text" value="75,000" inputmode="decimal" placeholder="e.g. 75,000 or 75k" oninput="severance()"></label>
 <label for="sevyears">Years of service<input id="sevyears" type="number" value="6" min="0" step="0.5" inputmode="decimal" oninput="severance()"></label>
@@ -1457,7 +1506,7 @@ def build():
 <table class="summary-table"><tbody id="sevRows"><tr><td>Severance weeks (6 years x 2)</td><td>12 weeks</td></tr><tr><td>Gross severance pay</td><td>$17,307.69</td></tr><tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-$3,807.69</td></tr><tr><td class="neg">Social Security (6.2%)</td><td class="neg">-$1,073.08</td></tr><tr><td class="neg">Medicare (1.45%)</td><td class="neg">-$250.96</td></tr><tr><td class="neg">State withholding (your rate)</td><td class="neg">-$0.00</td></tr><tr class="fin"><td>Estimated net severance</td><td>$12,175.96</td></tr></tbody></table>{download_row()}</div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){{severance();}})</script>"""+SEV_SECTIONS
  tool_page('severance-pay-calculator',f'Severance Pay Calculator {TAX_YEAR} (Tax Estimate)','Severance pay calculator 2026: salary, years of service and weeks per year give gross severance, 22% federal supplemental withholding, FICA and estimated net pay.',sev,SEV_FAQS,SEV_SOURCES)
- hol=f"""<section class="page-hero"><div class="copy"><p class="pill">Holiday premium · PTO</p><h1>Holiday Pay Calculator {TAX_YEAR}</h1><p class="lede">Federal law does not require holiday premium pay; your employer policy sets the multiplier. Enter rate, holiday hours worked and paid holiday time off to price both lines separately.</p></div><aside class="mini-stub"><span class="lab">$25/hour · 8 hours at 1.5x · 8 PTO</span><div class="big">$500.00</div><div class="row"><span>Total holiday pay</span><b>$100 premium</b></div></aside></section>
+ hol=f"""<section class="page-hero"><div class="copy"><p class="pill">Holiday premium and PTO</p><h1>Holiday Pay Calculator {TAX_YEAR}</h1><p class="lede">Federal law does not require holiday premium pay; your employer policy sets the multiplier. Enter rate, holiday hours worked and paid holiday time off to price both lines separately.</p></div><aside class="mini-stub"><span class="lab">$25/hour, 8 hours at 1.5x, 8 PTO</span><div class="big">$500.00</div><div class="row"><span>Total holiday pay</span><b>$100 premium</b></div></aside></section>
 <section class="calc"><div class="card"><h2>Enter your holiday pay</h2>
 <label for="holrate">Hourly rate ($)<input id="holrate" type="number" value="25" min="0" step="0.01" inputmode="decimal" oninput="holidaypay()"></label>
 <label for="holhours">Holiday hours worked<input id="holhours" type="number" value="8" min="0" inputmode="decimal" oninput="holidaypay()"></label>
@@ -1467,7 +1516,7 @@ def build():
 <table class="summary-table"><tbody id="holRows"><tr><td>Worked holiday pay (8 hours at 1.5x)</td><td>$300.00</td></tr><tr><td>Premium portion above straight time</td><td>$100.00</td></tr><tr><td>Paid holiday time off (8 hours)</td><td>$200.00</td></tr><tr class="fin"><td>Total holiday pay (gross)</td><td>$500.00</td></tr></tbody></table>{download_row()}</div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){{holidaypay();}})</script>"""+HOL_SECTIONS
  tool_page('holiday-pay-calculator',f'Holiday Pay Calculator {TAX_YEAR}','Holiday pay calculator 2026: hourly rate, holiday hours and multiplier give worked holiday pay and premium, plus paid holiday PTO priced separately at straight time.',hol,HOL_FAQS,HOL_SOURCES)
- retro=f"""<section class="page-hero"><div class="copy"><p class="pill">Back pay · Raise</p><h1>Retro Pay Calculator {TAX_YEAR}</h1><p class="lede">Retro pay is the hourly raise difference times every hour worked at the old rate. Back wages are supplemental wages, usually withheld at 22% federal plus FICA.</p></div><aside class="mini-stub"><span class="lab">$25 to $27 · 80 hours x 3 periods</span><div class="big">$337.68</div><div class="row"><span>Estimated net retro pay</span><b>$480 gross</b></div></aside></section>
+ retro=f"""<section class="page-hero"><div class="copy"><p class="pill">Back pay after a raise</p><h1>Retro Pay Calculator {TAX_YEAR}</h1><p class="lede">Retro pay is the hourly raise difference times every hour worked at the old rate. Back wages are supplemental wages, usually withheld at 22% federal plus FICA.</p></div><aside class="mini-stub"><span class="lab">$25 to $27, 80 hours x 3 periods</span><div class="big">$337.68</div><div class="row"><span>Estimated net retro pay</span><b>$480 gross</b></div></aside></section>
 <section class="calc"><div class="card"><h2>Enter your retro pay</h2>
 <label for="retroold">Old hourly rate ($)<input id="retroold" type="number" value="25" min="0" step="0.01" inputmode="decimal" oninput="retropay()"></label>
 <label for="retronew">New hourly rate ($)<input id="retronew" type="number" value="27" min="0" step="0.01" inputmode="decimal" oninput="retropay()"></label>
@@ -1492,7 +1541,7 @@ def build():
  for slug,title,desc in blogs:
   fb,fs=faq(BLOG_FAQS[slug])
   src=''.join(f'<li><a href="{u}" rel="noopener">{t}</a></li>' for t,u in GUIDE_SOURCES[slug])
-  body=f'<section class="page-hero"><div class="copy"><p class="pill">Paycheck guide · {TAX_YEAR} figures</p><h1>{title}</h1><p class="lede">{desc}</p></div><aside class="mini-stub"><span class="lab">Test your own salary</span><div class="big">12 states</div><div class="row"><span>Calculators</span><b><a href="/paycheck-calculator/">Open hub</a></b></div></aside></section>'+BLOGS[slug]+fb+f'<h2>Sources and limits</h2><p>Last verified {DATE}. Figures in this guide were checked against these official sources. Estimates spread annual liability across pay periods; employer withholding under IRS Publication 15-T, your W-4 and payroll setup can differ on any one deposit.</p><ul class="src-list">{src}</ul><p>Formulas are in the <a href="/methodology/">methodology</a>; corrections are logged on the <a href="/changelog/">changelog</a>. General information only, not tax advice.</p><h2>Run your own numbers</h2><div class="grid">{cards}</div><script type="application/ld+json">{json.dumps(fs)}</script>'
+  body=f'<section class="page-hero"><div class="copy"><p class="pill">Paycheck guide, {TAX_YEAR} figures</p><h1>{title}</h1><p class="lede">{desc}</p></div><aside class="mini-stub"><span class="lab">Test your own salary</span><div class="big">12 states</div><div class="row"><span>Calculators</span><b><a href="/paycheck-calculator/">Open hub</a></b></div></aside></section>'+BLOGS[slug]+fb+f'<h2>Sources and limits</h2><p>Last verified {DATE}. Figures in this guide were checked against these official sources. Estimates spread annual liability across pay periods; employer withholding under IRS Publication 15-T, your W-4 and payroll setup can differ on any one deposit.</p><ul class="src-list">{src}</ul><p>Formulas are in the <a href="/methodology/">methodology</a>; corrections are logged on the <a href="/changelog/">changelog</a>. General information only, not tax advice.</p><h2>Run your own numbers</h2><div class="grid">{cards}</div><script type="application/ld+json">{json.dumps(fs)}</script>'
   urls.append(page(f'blog/{slug}',f'{title} | {BRAND}',desc,body,{"@context":"https://schema.org","@type":"Article","headline":title,"author":{"@type":"Person","name":"Muhammad Mansoor Haidar"},"dateModified":UPDATED_DATE_ISO}))
  trust=[('about','About Us',f'{BRAND} is an independent paycheck calculator site founded and operated by Muhammad Mansoor Haidar. Every calculator shows its figures openly: 2026 federal brackets and standard deduction from IRS Revenue Procedure 2025-32, FICA rates from IRS Publication 15, and each state rate from that state revenue department. Pages are reviewed every January and after any mid-year rate change, and carry a last-updated date.'),
  ('contact','Contact Us','Questions, corrections or a rate you believe is wrong: email support@paycheckperstate.com. Include the state page and the figure you dispute so it can be checked against the official source quickly.'),
@@ -1543,7 +1592,7 @@ def build():
  core_routes=['./','./paycheck-calculator/','./overtime-calculator/',
   './no-tax-on-overtime-calculator/','./severance-pay-calculator/','./holiday-pay-calculator/','./retro-pay-calculator/','./contact/'] + \
   [f'./{x["slug"]}-paycheck-calculator/' for x in STATES]
- offline_html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline | {BRAND}</title><meta name="description" content="You are offline. Core paycheck calculators saved on this device can still open."><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"></head><body><main class="wrap" id="main"><p class="pill">Offline</p><h1>You are offline</h1><p>This page has not been saved on your device yet. Core calculators saved during an earlier visit can still open, and calculations run on your device.</p><p><a class="btn" href="/paycheck-calculator/">Open saved calculators</a></p><p><a href="/">Home</a> · <a href="/texas-paycheck-calculator/">Texas calculator</a> · <a href="/overtime-calculator/">Overtime calculator</a></p><p class="small">Reconnect and reload to get the newest pages and tax figures.</p></main><script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>'''
+ offline_html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline | {BRAND}</title><meta name="description" content="You are offline. Core paycheck calculators saved on this device can still open."><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"></head><body><main class="wrap" id="main"><p class="pill">Offline</p><h1>You are offline</h1><p>This page has not been saved on your device yet. Core calculators saved during an earlier visit can still open, and calculations run on your device.</p><p><a class="btn" href="/paycheck-calculator/">Open saved calculators</a></p><p><a href="/">Home</a>, <a href="/texas-paycheck-calculator/">Texas calculator</a>, <a href="/overtime-calculator/">Overtime calculator</a></p><p class="small">Reconnect and reload to get the newest pages and tax figures.</p></main><script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>'''
  open(os.path.join(OUT,'offline.html'),'w').write(offline_html)
  precache=core_routes+['./offline.html',f'./assets/style.css?v={ASSET_V}',
   f'./assets/app.js?v={ASSET_V}','./assets/favicon-192.png','./assets/logo.png']

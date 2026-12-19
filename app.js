@@ -502,7 +502,7 @@ function createExcelFile() {
   const add = (cells, height) => rows.push({ cells, height });
   add([{ v: "Paycheck Per State", s: 1 }], 34);
   add([{ v: currentSummary.title, s: 2 }], 26);
-  add([{ v: "Prepared " + stamp + "  ·  paycheckperstate.com", s: 3 }], 18);
+  add([{ v: "Prepared " + stamp + ", paycheckperstate.com", s: 3 }], 18);
   add([], 8);
   add([{ v: "YOUR INPUTS", s: 4 }], 22);
   currentSummary.inputs.forEach(([k, v], i) => {
@@ -1092,16 +1092,16 @@ document.addEventListener("DOMContentLoaded", () => {
         tabs.querySelectorAll(".rail-nav a").forEach(a => {a.classList.remove("on");a.removeAttribute("aria-current");});
         link.classList.add("on"); link.setAttribute("aria-current","true");
         const set = (sel, value) => { const el = tabs.querySelector(sel); if (el) el.textContent = value; };
-        set(".rail-lab", link.dataset.name + " take-home · $75,000 salary");
+        set(".rail-lab", link.dataset.name + " take-home, $75,000 salary");
         set(".rail-big", link.dataset.bi);
-        set(".rail-keep", "every 2 weeks · " + link.dataset.keep + " keep");
+        set(".rail-keep", "every 2 weeks, " + link.dataset.keep + " keep");
         set(".rail-desc", link.dataset.name + ": " + link.dataset.desc + ".");
         set(".rail-month", link.dataset.month);
         set(".rail-tax", link.dataset.tax);
         const bar = tabs.querySelector(".rail-bar i");
-        if (bar) bar.style.width = link.dataset.keep;
+        if (bar) bar.style.transform = "scaleX(" + (parseFloat(link.dataset.keep)/100) + ")";
         const cta = tabs.querySelector(".rail-cta");
-        if (cta) { cta.href = link.getAttribute("href"); cta.textContent = "Open " + link.dataset.name + " calculator →"; }
+        if (cta) { cta.href = link.getAttribute("href"); cta.textContent = "Open " + link.dataset.name + " calculator"; }
       });
     });
   }
