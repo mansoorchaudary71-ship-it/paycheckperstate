@@ -752,6 +752,39 @@ for rel in ("ohio-paycheck-calculator", "texas-paycheck-calculator",
         failures.append(f"{rel} still has tax-year pill above heading")
 print("report export gate done")
 
+# Breadcrumb gradient-bond gate: on every inner page the breadcrumb
+# sits inside the gradient page-hero (never on a plain strip between
+# header and hero), the header is a translucent gradient slice with
+# no border cut, and all six homepage tool cards are whole-clickable.
+for marker in ("body.page header{position:sticky;top:0;z-index:20;border-bottom:0;",
+               "body.page .page-hero{margin-top:-76px;padding-top:104px",
+               "body.page .page-hero .crumb{margin:0 0 4px",
+               ".tool-card.photo-card h3 a::after{content:'';position:absolute;inset:0;z-index:4}",
+               ".tool-card.photo-card .tool-actions{position:relative;z-index:5}"):
+    if marker not in css:
+        failures.append(f"breadcrumb bond / whole-card CSS missing {marker}")
+for root, _dirs, files in os.walk(dist):
+    for name in files:
+        if not name.endswith(".html"):
+            continue
+        raw = open(os.path.join(root, name), encoding="utf-8").read()
+        hero_at = raw.find('class="page-hero"')
+        crumb_at = raw.find('class="crumb"')
+        if hero_at == -1:
+            continue  # homepage hero has no breadcrumb
+        if crumb_at == -1:
+            failures.append(f"breadcrumb missing on {name} in {root}")
+        elif crumb_at < hero_at:
+            failures.append(f"breadcrumb outside gradient hero on {name} in {root}")
+home_raw = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
+if home_raw.count('class="tool-card photo-card"') != 6:
+    failures.append("homepage tool photo cards != 6")
+if 'a.scrollIntoView({block:"nearest",inline:"center"})' in app_raw:
+    failures.append("rail scrollIntoView can pull state pages below the top on load")
+if "nav.scrollLeft += (aRect.left - navRect.left)" not in app_raw:
+    failures.append("rail container-only centring missing (state pages must open at top)")
+print("breadcrumb bond gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

@@ -1554,7 +1554,16 @@ document.addEventListener("DOMContentLoaded", () => {
   calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const box = document.getElementById("calc");
   if (box) box.addEventListener("input", calc);
-  document.querySelectorAll(".rail-nav a.on").forEach(a=>a.scrollIntoView({block:"nearest",inline:"center"}));
+  /* Centre the active state tab inside its own rail only. Using
+     scrollIntoView here also scrolled the whole page down to the
+     rail, so state pages did not open at the top. */
+  document.querySelectorAll(".rail-nav a.on").forEach(a => {
+    const nav = a.closest(".rail-nav");
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const navRect = nav.getBoundingClientRect();
+    const aRect = a.getBoundingClientRect();
+    nav.scrollLeft += (aRect.left - navRect.left) - (nav.clientWidth - aRect.width) / 2;
+  });
   const tabs = document.querySelector("[data-tabs]");
   if (tabs) {
     tabs.querySelectorAll(".rail-nav a").forEach(link => {
