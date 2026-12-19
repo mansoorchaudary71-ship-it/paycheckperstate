@@ -328,6 +328,8 @@ sw_raw = open(os.path.join(dist, "sw.js")).read()
 for marker in ('cache:"no-cache"', 'cache:"reload"'):
     if marker not in sw_raw:
         failures.append(f"service worker revalidation missing {marker}")
+if "@media(max-width:700px){\n .nav .contact,.hero-nav .contact{display:none!important}}" not in color_block:
+    failures.append("mobile header contact removal missing")
 print("emerald colour gate done")
 
 
