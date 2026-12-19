@@ -312,6 +312,22 @@ for slug, kinds in (("texas-paycheck-calculator", ("ded-fed", "ded-fica")),
             failures.append(f"{slug} missing deduction kind {kind}")
     if 'content="#f8fafc"' not in raw:
         failures.append(f"{slug} theme colour is not the light canvas")
+for marker in ("button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),.hero .btn",
+               "button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover"):
+    if marker not in color_block:
+        failures.append(f"emerald primary button specificity missing {marker}")
+home_raw = open(os.path.join(dist, "index.html")).read()
+if home_raw.count('class="tool-card photo-card"') != 6:
+    failures.append("homepage tool photo cards are not exactly 6")
+if 'class="tool-card dark"' in home_raw or 'class="tool-card guides"' in home_raw:
+    failures.append("homepage still has duplicate old tool cards")
+for path in sorted(pages):
+    if 'style="color:#fff"' in open(path).read():
+        failures.append(f"{os.path.relpath(path, dist)} has invisible white inline link")
+sw_raw = open(os.path.join(dist, "sw.js")).read()
+for marker in ('cache:"no-cache"', 'cache:"reload"'):
+    if marker not in sw_raw:
+        failures.append(f"service worker revalidation missing {marker}")
 print("emerald colour gate done")
 
 
