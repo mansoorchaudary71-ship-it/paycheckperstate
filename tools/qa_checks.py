@@ -112,12 +112,12 @@ for path in sorted(pages):
     meta = re.search(r'name="description" content="([^"]+)"', raw)
     if not meta or not (110 <= len(meta.group(1)) <= 170):
         failures.append(f"{rel} meta description length {len(meta.group(1)) if meta else 0}")
-    if '"dateModified": "2026-12-18"' not in raw:
+    if '"dateModified": "2026-12-19"' not in raw:
         failures.append(f"{rel} dateModified mismatch")
-    if "December 18, 2026" not in raw:
+    if "December 19, 2026" not in raw:
         failures.append(f"{rel} visible date missing")
 sitemap = open(os.path.join(dist, "sitemap.xml")).read()
-if sitemap.count("<lastmod>2026-12-18</lastmod>") != 29:
+if sitemap.count("<lastmod>2026-12-19</lastmod>") != 29:
     failures.append("sitemap lastmod count/date mismatch")
 if not os.path.exists(os.path.join(dist, "ads.txt")):
     failures.append("ads.txt missing")
