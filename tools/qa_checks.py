@@ -465,10 +465,12 @@ print("calc guard gate done")
 
 
 # Header dropdown gate: States and Tools hover dropdowns on every page.
-for rel in ("index.html", os.path.join("texas-paycheck-calculator", "index.html")):
+for rel in ("index.html", os.path.join("texas-paycheck-calculator", "index.html"),
+            os.path.join("blog", "index.html"), "404.html"):
     raw = open(os.path.join(dist, rel), encoding="utf-8").read()
     for marker in ('class="has-drop"', 'States<span class="caret"',
                    'Tools<span class="caret"', 'drop-menu states-menu',
+                   'class="nav-row"', 'class="guides-link"',
                    'virginia-paycheck-calculator/',
                    'retro-pay-calculator/'):
         if marker not in raw:
@@ -476,6 +478,10 @@ for rel in ("index.html", os.path.join("texas-paycheck-calculator", "index.html"
 css_raw = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
 if ".has-drop:hover .drop-menu" not in css_raw:
     failures.append("header dropdown hover rule missing from stylesheet")
+for marker in (".nav-row{display:inline-flex", "font-weight:400;font-size:15px",
+               "a.guides-link"):
+    if marker not in css_raw:
+        failures.append(f"header row uniform marker missing: {marker}")
 print("header dropdown gate done")
 
 
