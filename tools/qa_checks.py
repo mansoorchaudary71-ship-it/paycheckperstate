@@ -317,8 +317,17 @@ for path in sorted(pages):
         failures.append(f"{os.path.relpath(path, dist)} still loads unused font weights")
 print("package A floor gate done")
 
-# Pearl uniform gate: same sheen on dark teal surfaces, footer plain.
+# Pearl uniform gate: same sheen on dark teal surfaces; footer and
+# Contact us button plain, with no sweep or glow anywhere.
+pearl_buttons = css[css.rfind("Same Pearl Sheen on buttons"):
+                    css.rfind("Pearl Sheen uniformly")]
+if ".contact" in pearl_buttons:
+    failures.append("pearl sheen must not apply to Contact us button")
 pearl_block = css[css.rfind("Pearl Sheen uniformly"):]
+for selector in (".contact,.hero-nav .contact,.contact:hover,",
+                 "background-image:none!important;box-shadow:none!important"):
+    if selector not in pearl_block:
+        failures.append(f"plain Contact us override missing {selector}")
 for selector in (".hero-panel{background:",
                  ".page-hero:before{background:",
                  ".calc .card:last-child{background:",

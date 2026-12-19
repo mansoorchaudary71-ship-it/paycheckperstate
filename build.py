@@ -1010,23 +1010,23 @@ EXTRA_CSS += """
  inset 0 -12px 24px rgba(190,240,225,.08),0 8px 26px rgba(160,235,215,.20)}
 @media(max-width:760px){
  .rail-nav a{background-size:calc(100% - 30px) 1px;background-position:center calc(100% - 4px)}}
-/* Same Pearl Sheen on buttons sitewide: diagonal pearl sweep over the
-   Midnight Petrol pill, lit top edge, soft pearl halo. Shape, colour
-   and text unchanged; hover shines a touch brighter. */
+/* Same Pearl Sheen on buttons sitewide, except Contact us: diagonal
+   pearl sweep over the Midnight Petrol pill, lit top edge, soft pearl
+   halo. Shape, colour and text unchanged; hover shines brighter. */
 .btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),
-.rail-cta,.contact,.sticky-cta a{
+.rail-cta,.sticky-cta a{
  background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,rgba(210,245,235,.11) 52%,transparent 65%)!important;
  box-shadow:0 10px 24px rgba(10,46,58,.30),0 6px 22px rgba(160,235,215,.14),
   inset 0 1px 0 rgba(255,255,255,.30),
   inset 0 -12px 24px rgba(190,240,225,.06)!important}
 .btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
-.rail-cta:hover,.contact:hover,.sticky-cta a:hover{
+.rail-cta:hover,.sticky-cta a:hover{
  background-image:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.10) 48%,rgba(210,245,235,.16) 52%,transparent 68%)!important;
  box-shadow:0 14px 30px rgba(10,46,58,.36),0 8px 26px rgba(160,235,215,.20),
   inset 0 1px 0 rgba(255,255,255,.34),
   inset 0 -12px 24px rgba(190,240,225,.08)!important}
 .btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,
-.rail-cta:active,.contact:active,.sticky-cta a:active{
+.rail-cta:active,.sticky-cta a:active{
  box-shadow:0 6px 16px rgba(10,46,58,.30),0 4px 14px rgba(160,235,215,.10),
   inset 0 1px 0 rgba(255,255,255,.22)!important}
 /* Pearl Sheen uniformly on dark teal surfaces (2026-12-19): the
@@ -1034,8 +1034,9 @@ EXTRA_CSS += """
    over the existing dark colour — hero panel, inner-page hero,
    summary card, dark tool card, homepage photo-tab overlays, sticky
    bar, status pill and skip link; the mint fan arrows keep their
-   colour with the same sheen. The footer and its buttons stay plain,
-   with no sheen or glow. Layout, colours and text unchanged; large
+   colour with the same sheen. The footer, its buttons and the
+   Contact us button stay plain, with no sheen or glow. Layout,
+   colours and text unchanged; large
    panels get the softer rail strength, small dark pieces the button
    strength. */
 .hero-panel{background:
@@ -1075,6 +1076,12 @@ EXTRA_CSS += """
 .search-results .cat{
  background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,rgba(210,245,235,.11) 52%,transparent 65%);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 22px rgba(160,235,215,.12)}
+/* Contact us button stays plain overall (2026-12-19): no pearl sweep,
+   halo or inset glow in the header, homepage hero or on any page,
+   including hover and press. Colour, shape and text unchanged. */
+.contact,.hero-nav .contact,.contact:hover,.hero-nav .contact:hover,
+.contact:active,.hero-nav .contact:active{
+ background-image:none!important;box-shadow:none!important}
 """
 UPDATED_DATE = "December 19, 2026"
 UPDATED_DATE_ISO = "2026-12-19"
@@ -1422,7 +1429,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer and its buttons stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
