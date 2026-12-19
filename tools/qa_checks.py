@@ -233,7 +233,7 @@ failures += missing
 # Light button text gate: the final CSS override must keep every
 # button-like element at 500-550 so bulky weights cannot return.
 css = open(os.path.join(dist, "assets", "style.css")).read()
-light_block = css[css.rfind("Light button text sitewide"):]
+light_block = css[css.rfind("Light button text sitewide"):css.rfind("Light typography sitewide")]
 for selector in (".btn", "button", ".rail-cta", ".contact", ".search-btn",
                  "summary strong", ".adv summary", ".check",
                  ".nav a:not(.logo)", ".crumb a", ".grid .card h3 a",
@@ -248,7 +248,7 @@ for weight in re.findall(r"font-weight:(\d+)", light_block):
 print("light button text gate done")
 
 # Light typography gate: body/FAQ/label/table override must stay <=550.
-type_block = css[css.rfind("Light typography sitewide"):]
+type_block = css[css.rfind("Light typography sitewide"):css.rfind("Homepage Contact us: original")]
 for selector in ("body{font-weight:400}", "b,strong{font-weight:550}",
                  "h2,h3,h4,h5,h6{font-weight:550",
                  "label,.check{font-weight:500}",
@@ -260,6 +260,31 @@ for weight in re.findall(r"font-weight:(\d+)", type_block):
     if int(weight) > 550:
         failures.append(f"light typography override has bulky weight {weight}")
 print("light typography gate done")
+
+# Typography gate: Plus Jakarta Sans headings/brand, Inter body/interface,
+# tabular money figures, font links on every route incl. 404/offline.
+type_sys = css[css.rfind("Institutional fintech typography"):]
+for marker in ('--font-display:"Plus Jakarta Sans",sans-serif',
+               '--font-body:Inter,-apple-system,BlinkMacSystemFont,sans-serif',
+               '.logo,h1,h2{font-family:var(--font-display);font-weight:700',
+               'h3,h4,h5,h6,.rail-head,details summary,.adv summary{',
+               'font-weight:600;',
+               'label,.check{font-weight:500}',
+               'th{font-weight:600}',
+               'font-variant-numeric:tabular-nums;',
+               'font-feature-settings:"tnum" 1,"cv05" 1'):
+    if marker not in type_sys:
+        failures.append(f"typography system missing {marker}")
+if "Mona" in css:
+    failures.append("legacy font still in stylesheet")
+font_href = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700"
+             "&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap")
+for path in sorted(pages):
+    raw = open(path).read()
+    if font_href not in raw or 'rel="preconnect" href="https://fonts.gstatic.com" crossorigin' not in raw:
+        failures.append(f"{os.path.relpath(path, dist)} missing typography font links")
+print("typography gate done")
+
 
 # Responsive summary gate: 3 stat tiles must shrink inside the card and
 # calculator tables must fit on mobile (no third-tile overflow).
@@ -317,8 +342,8 @@ for path in sorted(pages):
         failures.append(f"{os.path.relpath(path, dist)} still has coin")
     if 'class="tool-arrow"' in raw:
         failures.append(f"{os.path.relpath(path, dist)} still has tool-arrow")
-    if "wght@400;500;600" in raw:
-        failures.append(f"{os.path.relpath(path, dist)} still loads unused font weights")
+    if "Mona" in raw:
+        failures.append(f"{os.path.relpath(path, dist)} still references the legacy font")
 print("package A floor gate done")
 
 # Pearl uniform gate: same sheen on dark teal surfaces; footer and
@@ -327,7 +352,7 @@ pearl_buttons = css[css.rfind("Same Pearl Sheen on buttons"):
                     css.rfind("Pearl Sheen uniformly")]
 if ".contact" in pearl_buttons:
     failures.append("pearl sheen must not apply to Contact us button")
-pearl_block = css[css.rfind("Pearl Sheen uniformly"):]
+pearl_block = css[css.rfind("Pearl Sheen uniformly"):css.rfind("Institutional fintech typography")]
 for selector in (".contact,.hero-nav .contact,.contact:hover,",
                  "background-image:none!important;box-shadow:none!important"):
     if selector not in pearl_block:
