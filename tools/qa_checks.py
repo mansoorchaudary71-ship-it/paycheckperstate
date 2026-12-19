@@ -285,6 +285,35 @@ for path in sorted(pages):
         failures.append(f"{os.path.relpath(path, dist)} missing typography font links")
 print("typography gate done")
 
+# Emerald light colour gate: off-white canvas, white cards, emerald
+# primary/active states, mint summary, slate text, coloured deductions.
+color_block = css[css.rfind("Emerald light colour system"):]
+for marker in ("--canvas:#f8fafc", "--emerald:#059669",
+               "--emerald-hover:#047857", "body{background:#f8fafc;color:#334155}",
+               "background:#059669!important;background-image:none!important;color:#ffffff!important",
+               ".rail-nav a.on{background:#059669;color:#ffffff",
+               ".calc .card:last-child{background:#ecfdf5;color:#334155",
+               "border:1px solid #a7f3d0", ".sum-tiles div:last-child{background:#d1fae5}",
+               "input,select,textarea{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a",
+               "input::placeholder,textarea::placeholder{color:#94a3b8}",
+               "footer{background:#ffffff;color:#475569",
+               "table.summary-table tr.ded-fed td:first-child:before{background:#3b82f6}",
+               "table.summary-table tr.ded-fica td:first-child:before{background:#d97706}",
+               "table.summary-table tr.ded-state td:first-child:before{background:#6366f1}",
+               ".rail-bar i{background:#059669}"):
+    if marker not in color_block:
+        failures.append(f"emerald colour system missing {marker}")
+for slug, kinds in (("texas-paycheck-calculator", ("ded-fed", "ded-fica")),
+                    ("pennsylvania-paycheck-calculator",
+                     ("ded-fed", "ded-fica", "ded-state"))):
+    raw = open(os.path.join(dist, slug, "index.html")).read()
+    for kind in kinds:
+        if f'class="{kind}"' not in raw:
+            failures.append(f"{slug} missing deduction kind {kind}")
+    if 'content="#f8fafc"' not in raw:
+        failures.append(f"{slug} theme colour is not the light canvas")
+print("emerald colour gate done")
+
 
 # Responsive summary gate: 3 stat tiles must shrink inside the card and
 # calculator tables must fit on mobile (no third-tile overflow).

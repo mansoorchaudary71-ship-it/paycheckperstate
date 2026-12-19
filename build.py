@@ -1303,6 +1303,252 @@ table,th,td,input[type="number"],input[inputmode="decimal"],
  font-variant-numeric:tabular-nums;
  font-feature-settings:"tnum" 1,"cv05" 1}
 """
+EXTRA_CSS += """
+/* Emerald light colour system (2026-12-19): clean Light/Day Mode fintech
+   palette anchored by Emerald Forest Green #059669 on soft off-white
+   surfaces. Typography, layout, routes and tax figures unchanged.
+   Deduction indicator dots/bars use the exact brief tones (federal
+   #3B82F6, FICA #D97706, state/local #6366F1); the deduction amounts
+   use darker shades of the same hues so small text keeps AA contrast. */
+:root{--canvas:#f8fafc;--surface:#ffffff;--border:#e2e8f0;
+ --emerald:#059669;--emerald-hover:#047857;--ink:#0f172a;--body:#334155;
+ --muted:#475569;--teal:#0f172a;--teal-2:#0f172a;--green:#059669;
+ --green-dark:#047857;--mint:#ecfdf5;--mint-2:#f8fafc;--lav:#a7f3d0;
+ --lav-soft:#ecfdf5;--hairline:#e2e8f0;--focus:#059669;--focus-dark:#047857;
+ --petrol:#059669;--petrol-dark-surface:#047857;--label:#475569;
+ --shadow:0 4px 20px rgba(15,23,42,.04);
+ --shadow-soft:0 4px 20px rgba(15,23,42,.04)}
+body{background:#f8fafc;color:#334155}
+::selection{background:#d1fae5;color:#065f46}
+h1,h2,h3,h4,h5,h6,.logo{color:#0f172a}
+.logo:before{color:#059669}
+p,li,td{color:#334155}
+.small,.crumb,.crumb a,.crumb span,footer .small{color:#475569}
+a{color:#059669}a:hover{color:#047857}
+:focus-visible{outline:3px solid rgba(5,150,105,.35);outline-offset:3px}
+header{background:#ffffff;border-bottom:1px solid #e2e8f0}
+.nav a:not(.logo),.hero-nav a:not(.logo):not(.contact),
+.nav .nav-row .has-drop>button.drop-btn,
+.hero-nav .nav-row .has-drop>button.drop-btn,
+.nav .nav-row>a.guides-link,.hero-nav .nav-row>a.guides-link{color:#334155!important}
+.nav a:not(.logo):hover,.hero-nav a:not(.logo):not(.contact):hover,
+.nav .nav-row>a.guides-link:hover,.hero-nav .nav-row>a.guides-link:hover{color:#047857!important}
+.nav a:not(.logo)::after,
+.hero-nav a:not(.logo):not(.contact):not(.arrow)::after{background:#059669}
+.search-btn,.hero-nav .search-btn{background:#f1f5f9;color:#475569}
+.search-btn svg,.hero-nav .search-btn svg{color:#64748b}
+.search-btn:hover,.hero-nav .search-btn:hover{background:#e2e8f0;color:#0f172a}
+.search-btn:hover svg,.hero-nav .search-btn:hover svg{color:#0f172a}
+.drop-menu{background:#ffffff;border:1px solid #e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.08)}
+.drop-menu a{color:#334155!important}
+.drop-menu a:hover,.drop-menu a:focus-visible{background:#ecfdf5;color:#065f46!important}
+.drop-menu a span{color:#475569}
+.drop-menu .drop-all{background:#ecfdf5;color:#047857!important}
+/* Hero: off-white canvas, pastel mint/slate ambient glow, white stubs */
+.hero,.page-hero{color:#334155;background:
+ radial-gradient(720px 480px at 82% 0,rgba(167,243,208,.45),transparent 62%),
+ radial-gradient(560px 420px at 8% 100%,rgba(226,232,240,.7),transparent 60%),
+ #f8fafc}
+.hero-panel,.page-hero:before{background:
+ radial-gradient(620px 460px at 80% 6%,rgba(209,250,229,.9),rgba(236,253,245,.25) 62%),
+ linear-gradient(160deg,#ecfdf5,#f8fafc);box-shadow:none}
+.hero h1,.page-hero h1{color:#0f172a}
+.hero-sub,.page-hero .lede{color:#334155}
+.stub-back,.hero-card,.mini-stub{background:#ffffff;color:#334155;
+ border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(15,23,42,.06)}
+.stub-back .gross,.hero-card .net,.mini-stub .big{color:#0f172a}
+.stub-back .small,.hero-card .small,.mini-stub .lab{color:#475569}
+.hero-field{background:#ffffff;border:1px solid #cbd5e1;color:#475569}
+.hero-field b,.mini-stub .row b{color:#0f172a}
+.mini-stub .row{border-top:1px solid #e2e8f0}
+/* Cards and content surfaces */
+.card,.stat,details,.tool-card,.tool-card.dark,.tool-card.guides,
+.grid .card:nth-child(3n+2),.grid .card:nth-child(3n),
+.stat:nth-child(2),.stat:nth-child(3){background:#ffffff;color:#334155;
+ border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.card h3 a,.tool-card h3 a,.tool-card.dark h3 a{color:#0f172a}
+.card h3 a:hover,.tool-card h3 a:hover,.tool-card.dark h3 a:hover{color:#047857}
+.tool-card p,.tool-card.dark p,.card p{color:#334155}
+.stat b{color:#0f172a}.stat span{color:#475569}
+details:hover,.grid .card:hover,.tool-card:hover,.stat:hover{
+ border-color:#a7f3d0;box-shadow:0 4px 20px rgba(15,23,42,.06)}
+summary:after{color:#059669}
+.photo-fan-wrap{background:#ffffff;border:1px solid #e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.photo-tab{border-color:#ffffff;background:#e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.10)}
+.photo-tab .keep{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.photo-tab:hover .keep{color:#065f46;box-shadow:0 4px 14px rgba(5,150,105,.18)}
+.photo-tab .ov{background:linear-gradient(transparent,rgba(15,23,42,.82))}
+.photo-credits,.photo-credits a{color:#475569}
+.tool-card.photo-card{background:#ffffff;border:1px solid #e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.tool-card.photo-card:hover,.tool-card.photo-card:focus-within{
+ border-color:#a7f3d0;box-shadow:0 8px 24px rgba(15,23,42,.07)}
+.tool-photo{background:#ecfdf5}
+.tool-photo:after{background:linear-gradient(180deg,rgba(15,23,42,.04),rgba(15,23,42,.62))}
+.tool-card.photo-card:hover .tool-photo:after{
+ background:linear-gradient(180deg,rgba(15,23,42,.04),rgba(15,23,42,.62))}
+.tool-chip{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.tool-card.photo-card h3 a{color:#0f172a}
+.tool-sub{color:#475569}
+.tool-card.photo-card .tool-body>p:last-of-type{color:#334155}
+.tool-mini i,.tool-card.dark .tool-mini i,.tool-card.guides .tool-mini i{background:#e2e8f0}
+.tool-mini i.on,.tool-card.dark .tool-mini i.on,
+.tool-card.guides .tool-mini i.on{background:#059669}
+/* Primary actions: Emerald Forest Green */
+a.btn.btn,button.btn.btn,.hero .btn,.rail-cta,.sticky-cta a,.tool-actions .dark{
+ background:#059669!important;background-image:none!important;color:#ffffff!important;
+ border:1px solid #059669!important;box-shadow:0 4px 16px rgba(5,150,105,.22)!important}
+a.btn.btn:hover,button.btn.btn:hover,.hero .btn:hover,.rail-cta:hover,.sticky-cta a:hover,
+.tool-actions .dark:hover{background:#047857!important;color:#ffffff!important;
+ border-color:#047857;box-shadow:0 6px 20px rgba(4,120,87,.26)!important}
+a.btn.btn:active,button.btn.btn:active,.hero .btn:active,.rail-cta:active,.sticky-cta a:active{
+ background:#047857!important;color:#ffffff!important}
+/* Secondary actions: white, slate border */
+button:not(.btn):not(.search-btn):not(.search-close):not(.fan-arrow):not(.drop-btn),
+.calc .card:last-child .dl-row button[type="button"],
+.tool-actions .outline,.contact,.hero-nav .contact{
+ background:#ffffff!important;background-image:none!important;color:#0f172a!important;
+ border:1px solid #cbd5e1!important;box-shadow:none!important}
+button:not(.btn):not(.search-btn):not(.search-close):not(.fan-arrow):not(.drop-btn):hover,
+.calc .card:last-child .dl-row button[type="button"]:hover,
+.tool-actions .outline:hover,.contact:hover,.hero-nav .contact:hover{
+ background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1}
+.fan-arrow,.arrow{background:#ffffff;color:#047857!important;
+ border:1px solid #cbd5e1;box-shadow:0 4px 16px rgba(15,23,42,.06)}
+.fan-arrow:hover,.arrow:hover{background:#ecfdf5;color:#047857!important;
+ border-color:#a7f3d0;box-shadow:0 4px 16px rgba(5,150,105,.16)}
+/* Badges and pills, including no-state-income-tax badges */
+.pill,.tool-tag,.tool-badge,.tool-card.dark .tool-tag,.nav .verified,
+.search-results .cat,.search-results .cat.guide,.search-results .cat.tool{
+ background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+/* State selector rail: light panel, emerald active tab */
+.rail-tabs{background:#ffffff;border:1px solid #e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.rail-nav{background:#f8fafc;color:#334155;border-right:1px solid #e2e8f0}
+.rail-head{color:#475569}
+.rail-nav a{color:#334155;background-image:none}
+.rail-nav a span{color:#475569;opacity:1}
+.rail-nav a:hover,.rail-nav a:not(.on):hover{background:#ecfdf5;color:#065f46}
+.rail-nav a:not(.on):hover span{color:#047857;opacity:1}
+.rail-nav a.on{background:#059669;color:#ffffff;border:1px solid #059669;
+ box-shadow:0 4px 16px rgba(5,150,105,.22)}
+.rail-nav a.on:hover{background:#047857;color:#ffffff;
+ box-shadow:0 6px 20px rgba(4,120,87,.26)}
+.rail-nav a.on span{color:#d1fae5;opacity:1}
+.rail-body{background:#ffffff}
+.rail-lab{color:#475569}
+.rail-big{color:#0f172a}
+.rail-keep{display:inline-block;margin-top:6px;background:#d1fae5;color:#065f46;
+ border:1px solid #a7f3d0;border-radius:999px;padding:4px 12px}
+.rail-desc,.rail-note{color:#475569}
+.rail-rows div{border-top:1px solid #e2e8f0;color:#334155}
+.rail-rows b{color:#0f172a}
+.rail-bar{background:#e2e8f0}
+.rail-bar i{background:#059669}
+/* Calculator: white input card, soft mint take-home summary */
+.calc .card:first-child{background:#ffffff}
+.calc .card:last-child{background:#ecfdf5;color:#334155;
+ border:1px solid #a7f3d0;box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.calc .card:last-child h2{color:#0f172a}
+.calc .card:last-child .small{color:#475569}
+.calc .card:last-child .small a{color:#047857}
+.result{color:#0f172a}
+.sum-tiles div{background:#ffffff;border:1px solid #a7f3d0;border-radius:16px}
+.sum-tiles b{color:#0f172a}
+.sum-tiles span{color:#475569}
+.sum-tiles div:last-child{background:#d1fae5}
+.sum-tiles div:last-child b{color:#065f46}
+label,.check{color:#475569}
+input,select,textarea{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;
+ accent-color:#059669}
+input::placeholder,textarea::placeholder{color:#94a3b8}
+input:hover,select:hover,textarea:hover{border-color:#94a3b8}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#059669;
+ box-shadow:0 0 0 4px rgba(5,150,105,.20)}
+.adv{border:1px solid #e2e8f0}
+.adv summary{color:#0f172a}
+.action-msg.success,.calc .card:last-child .action-msg.success{color:#047857!important}
+.action-msg.error,.calc .card:last-child .action-msg.error{color:#b91c1c!important}
+/* Tables: white, slate text, mint final row, coloured deduction kinds */
+table{background:#ffffff;border:1px solid #e2e8f0;
+ box-shadow:0 4px 20px rgba(15,23,42,.04)}
+th{background:#f8fafc;color:#475569}
+td{color:#334155}
+th,td{border-bottom:1px solid #e2e8f0}
+tbody tr:hover td{background:#f8fafc}
+tr.hl td{background:#ecfdf5;color:#065f46}
+table.summary-table,.calc .card:last-child table.summary-table{
+ background:#ffffff;color:#334155;border:1px solid #e2e8f0}
+table.summary-table th,.calc .card:last-child table.summary-table th{
+ background:#f8fafc;color:#475569;border-bottom:1px solid #e2e8f0}
+table.summary-table td,.calc .card:last-child table.summary-table td{
+ background:#ffffff;color:#334155;border-bottom:1px solid #e2e8f0}
+table.summary-table tbody tr:hover td{background:#f8fafc}
+table.summary-table td.neg,.calc .card:last-child table.summary-table td.neg{color:#475569}
+table.summary-table td.neg.fed{color:#2563eb}
+table.summary-table td.neg.fica{color:#b45309}
+table.summary-table td.neg.state{color:#4f46e5}
+table.summary-table tr.ded-fed td:first-child:before,
+table.summary-table tr.ded-fica td:first-child:before,
+table.summary-table tr.ded-state td:first-child:before{
+ content:'';display:inline-block;width:8px;height:8px;border-radius:50%;
+ margin-right:9px;vertical-align:1px}
+table.summary-table tr.ded-fed td:first-child:before{background:#3b82f6}
+table.summary-table tr.ded-fica td:first-child:before{background:#d97706}
+table.summary-table tr.ded-state td:first-child:before{background:#6366f1}
+table.summary-table tbody tr.fin td,table.summary-table tbody tr.fin:hover td,
+.calc .card:last-child table.summary-table tbody tr.fin td,
+.calc .card:last-child table.summary-table tbody tr.fin:hover td{
+ background:#ecfdf5;color:#065f46}
+.wide-table tr{background:#ffffff;border:1px solid #e2e8f0}
+.wide-table td{border-bottom:1px solid #e2e8f0}
+.wide-table td:before{color:#475569}
+.wide-table td:first-child{color:#0f172a}
+/* Footer, sticky bar, search, status: light surfaces, no heavy dark */
+footer{background:#ffffff;color:#475569;border-top:1px solid #e2e8f0}
+.foot .logo,.foot .logo:hover{color:#0f172a}
+footer p,footer .small{color:#475569}
+footer p a{color:#059669!important}
+footer p a:hover{color:#047857!important}
+.foot-links a,.foot-states a{background:#ffffff;
+ border:1px solid #cbd5e1;color:#334155}
+.foot-links a:hover,.foot-states a:hover,
+.foot-links a:focus-visible,.foot-states a:focus-visible{
+ background:#f1f5f9;border-color:#a7f3d0;color:#065f46;
+ box-shadow:0 4px 12px rgba(15,23,42,.06);outline:3px solid rgba(5,150,105,.35)}
+.sticky-cta{background:#ffffff;color:#334155;border:1px solid #e2e8f0;
+ box-shadow:0 8px 24px rgba(15,23,42,.10)}
+.search-overlay{background:rgba(15,23,42,.45)}
+.search-panel{background:#ffffff;box-shadow:0 24px 60px rgba(15,23,42,.18)}
+.search-head{background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.search-head svg{color:#059669}
+.search-head input{color:#0f172a;background:transparent;border:0}
+.search-close{background:#f1f5f9;color:#334155}
+.search-close:hover{background:#ecfdf5;color:#047857}
+.search-results a{color:#334155}
+.search-results a:hover,.search-results a.active{background:#ecfdf5;color:#065f46}
+.search-results small,.search-empty,.search-foot{color:#475569}
+.search-foot{background:#f8fafc;border-top:1px solid #e2e8f0}
+.search-foot kbd{background:#ffffff;border:1px solid #cbd5e1;color:#475569}
+.app-status{background:#ffffff;color:#334155;border:1px solid #cbd5e1;
+ box-shadow:0 8px 24px rgba(15,23,42,.12)}
+.app-status .spinner{border-color:#e2e8f0;border-top-color:#059669}
+.app-status.success{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.app-status.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.app-status.offline{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.page-progress{background:#059669}
+.skip-link{background:#059669;color:#ffffff}
+.skip-link:focus{color:#ffffff}
+.state-note{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.calc .card:last-child .state-note{background:#fffbeb;
+ border-color:#fde68a;color:#92400e}
+.session-note{background:#f8fafc;border:1px solid #e2e8f0;color:#334155}
+.noscript-note{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.field-error{color:#b91c1c}
+"""
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
@@ -1382,7 +1628,7 @@ def page(slug,title,desc,body,schema=None):
  html_doc=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:site_name" content="{BRAND}"><meta property="article:modified_time" content="{UPDATED_DATE_ISO}">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#012d34"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#f8fafc"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 {FONT_LINKS}
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
 <body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a>{header_links()}<span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
@@ -1406,6 +1652,19 @@ def download_row():
             '<p class="small action-msg" id="copyMsg" role="status" aria-live="polite"></p><p class="small">Downloads are built in your browser from the inputs and '
             'results above. Nothing is uploaded. No account or session is created; closing this tab discards your inputs.</p>')
 
+def ded_kind(label, value):
+    """Colour kind for a deduction row: federal, FICA, or state/local."""
+    if value >= 0:
+        return ''
+    low = label.lower()
+    if low.startswith('federal'):
+        return 'fed'
+    if 'social security' in low or 'medicare' in low:
+        return 'fica'
+    if '401(k)' in low or 'pre-tax' in low or 'bonus withholding' in low:
+        return ''
+    return 'state'
+
 def calc_block(state=None):
     """Calculator with the $75,000 example pre-filled in the raw HTML.
     With no state it becomes the hub calculator with a state picker."""
@@ -1419,9 +1678,9 @@ def calc_block(state=None):
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
     rows_html = ''.join(
-        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        f'<tr class="{"fin" if i == len(rows) - 1 else "ded-" + ded_kind(label, value) if ded_kind(label, value) else ""}"><td>{label}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
         for i, (label, value) in enumerate(rows))
     state_picker = ''
     if hub:
@@ -1543,9 +1802,9 @@ def example_table(state):
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
     body = ''.join(
-        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        f'<tr class="{"fin" if i == len(rows) - 1 else "ded-" + ded_kind(label, value) if ded_kind(label, value) else ""}"><td>{label}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
         for i, (label, value) in enumerate(rows))
     return (f'<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead>'
             f'<tbody>{body}</tbody></table>')
@@ -1594,9 +1853,9 @@ def scenario_table(state):
     rows += [(label, -value) for label, value in r['items']]
     rows.append(('Take-home pay', r['net']))
     body = ''.join(
-        f'<tr{" class=\"fin\"" if i == len(rows) - 1 else ""}><td>{label}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value)}</td>'
-        f'<td{" class=\"neg\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
+        f'<tr class="{"fin" if i == len(rows) - 1 else "ded-" + ded_kind(label, value) if ded_kind(label, value) else ""}"><td>{label}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value)}</td>'
+        f'<td{" class=\"neg " + ded_kind(label, value) + "\"" if value < 0 else ""}>{money(value / 26)}</td></tr>'
         for i, (label, value) in enumerate(rows))
     return (f'<p>Second scenario, same engine: married filing jointly on $95,000, '
             f'two children under 17, a 6% 401(k) deferral and $2,400 of other '
@@ -1680,7 +1939,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -1718,7 +1977,7 @@ def build():
  if os.path.exists(OUT): shutil.rmtree(OUT)
  os.makedirs(os.path.join(OUT,'assets'))
  open(os.path.join(OUT,'assets','style.css'),'w').write(CSS+EXTRA_CSS);open(os.path.join(OUT,'assets','app.js'),'w').write(JS)
- open(os.path.join(OUT,'assets','favicon.svg'),'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#1fd67a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#012d34" stroke-width="3"/><text x="32" y="43" font-family="sans-serif" font-size="34" font-weight="700" fill="#012d34" text-anchor="middle">$</text></svg>')
+ open(os.path.join(OUT,'assets','favicon.svg'),'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#059669"/><text x="32" y="43" font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">$</text></svg>')
  _write_icon_png(os.path.join(OUT,'assets','logo.png'),512);_write_icon_png(os.path.join(OUT,'assets','favicon-192.png'),192);_write_icon_png(os.path.join(OUT,'assets','apple-touch-icon.png'),180)
  _ico=_write_icon_png(os.path.join(OUT,'assets','favicon-48.png'),48);open(os.path.join(OUT,'favicon.ico'),'wb').write(__import__('struct').pack('<HHH',0,1,1)+bytes([48,48,0,0])+__import__('struct').pack('<HHII',1,32,len(_ico),22)+_ico)
  try:
@@ -1840,7 +2099,7 @@ def build():
 <label for="sevweeks">Weeks of pay per year of service<input id="sevweeks" type="number" value="2" min="0" step="0.5" inputmode="decimal" oninput="severance()"></label>
 <label for="sevstate">State withholding rate (%)<input id="sevstate" type="number" value="0" min="0" max="20" step="0.1" inputmode="decimal" oninput="severance()"></label><p class="small" id="inputMsg" role="status"></p></div>
 <div class="card"><h2>Estimated net severance</h2><div class="result" id="sevTotal" aria-live="polite">$12,175.96</div>
-<table class="summary-table"><tbody id="sevRows"><tr><td>Severance weeks (6 years x 2)</td><td>12 weeks</td></tr><tr><td>Gross severance pay</td><td>$17,307.69</td></tr><tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-$3,807.69</td></tr><tr><td class="neg">Social Security (6.2%)</td><td class="neg">-$1,073.08</td></tr><tr><td class="neg">Medicare (1.45%)</td><td class="neg">-$250.96</td></tr><tr><td class="neg">State withholding (your rate)</td><td class="neg">-$0.00</td></tr><tr class="fin"><td>Estimated net severance</td><td>$12,175.96</td></tr></tbody></table>{download_row()}</div></section>
+<table class="summary-table"><tbody id="sevRows"><tr><td>Severance weeks (6 years x 2)</td><td>12 weeks</td></tr><tr><td>Gross severance pay</td><td>$17,307.69</td></tr><tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-$3,807.69</td></tr><tr class="ded-fica"><td class="neg fica">Social Security (6.2%)</td><td class="neg fica">-$1,073.08</td></tr><tr class="ded-fica"><td class="neg fica">Medicare (1.45%)</td><td class="neg fica">-$250.96</td></tr><tr class="ded-state"><td class="neg state">State withholding (your rate)</td><td class="neg state">-$0.00</td></tr><tr class="fin"><td>Estimated net severance</td><td>$12,175.96</td></tr></tbody></table>{download_row()}</div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){{severance();}})</script>"""+SEV_SECTIONS
  tool_page('severance-pay-calculator',f'Severance Pay Calculator {TAX_YEAR} (Tax Estimate)','Severance pay calculator 2026: salary, years of service and weeks per year give gross severance, 22% federal supplemental withholding, FICA and estimated net pay.',sev,SEV_FAQS,SEV_SOURCES)
  hol=f"""<section class="page-hero"><div class="copy"><p class="pill">Holiday premium and PTO</p><h1>Holiday Pay Calculator {TAX_YEAR}</h1><p class="lede">Federal law does not require holiday premium pay; your employer policy sets the multiplier. Enter rate, holiday hours worked and paid holiday time off to price both lines separately.</p></div><aside class="mini-stub"><span class="lab">$25/hour, 8 hours at 1.5x, 8 PTO</span><div class="big">$500.00</div><div class="row"><span>Total holiday pay</span><b>$100 premium</b></div></aside></section>
@@ -1860,7 +2119,7 @@ def build():
 <label for="retroh">Hours per pay period<input id="retroh" type="number" value="80" min="0" inputmode="decimal" oninput="retropay()"></label>
 <label for="retrop">Pay periods covered<input id="retrop" type="number" value="3" min="0" inputmode="decimal" oninput="retropay()"></label><p class="small" id="inputMsg" role="status"></p></div>
 <div class="card"><h2>Estimated net retro pay</h2><div class="result" id="retroTotal" aria-live="polite">$337.68</div>
-<table class="summary-table"><tbody id="retroRows"><tr><td>Rate increase per hour</td><td>$2.00</td></tr><tr><td>Hours covered (80 x 3 periods)</td><td>240 hours</td></tr><tr><td>Gross back pay owed</td><td>$480.00</td></tr><tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-$105.60</td></tr><tr><td class="neg">Social Security and Medicare (7.65%)</td><td class="neg">-$36.72</td></tr><tr class="fin"><td>Estimated net retro pay</td><td>$337.68</td></tr></tbody></table>{download_row()}</div></section>
+<table class="summary-table"><tbody id="retroRows"><tr><td>Rate increase per hour</td><td>$2.00</td></tr><tr><td>Hours covered (80 x 3 periods)</td><td>240 hours</td></tr><tr><td>Gross back pay owed</td><td>$480.00</td></tr><tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-$105.60</td></tr><tr class="ded-fica"><td class="neg fica">Social Security and Medicare (7.65%)</td><td class="neg fica">-$36.72</td></tr><tr class="fin"><td>Estimated net retro pay</td><td>$337.68</td></tr></tbody></table>{download_row()}</div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){{retropay();}})</script>"""+RETRO_SECTIONS
  tool_page('retro-pay-calculator',f'Retro Pay Calculator {TAX_YEAR} (Back Pay)','Retro pay calculator 2026: old rate, new rate, hours and pay periods give gross back pay owed, 22% supplemental withholding, FICA and estimated net retro pay.',retro,RETRO_FAQS,RETRO_SOURCES)
  blogs=[('how-paycheck-taxes-work','How Paycheck Taxes Work','Federal tax, Social Security, Medicare, then state and local tax: the order deductions leave a paycheck, a $75,000 worked example, and why deposits change.'),

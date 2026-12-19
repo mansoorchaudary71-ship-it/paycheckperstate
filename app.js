@@ -355,11 +355,23 @@ function calc() {
   document.getElementById("netMonth").textContent = money(r.net / 12);
   document.getElementById("keepRate").textContent =
     (r.gross ? (r.net / r.gross * 100).toFixed(1) : "0.0") + "%";
-  document.getElementById("rows").innerHTML = rows.map(([label, value], i) =>
-    "<tr" + (i === rows.length - 1 ? ' class="fin"' : "") + "><td>" + label +
-    "</td><td" + (value < 0 ? ' class="neg"' : "") + ">" + money(value) +
-    "</td><td" + (value < 0 ? ' class="neg"' : "") + ">" +
-    money(value / periods) + "</td></tr>").join("");
+  const dedKind = (label, value) => {
+    if (value >= 0) return "";
+    const low = label.toLowerCase();
+    if (low.startsWith("federal")) return "fed";
+    if (low.includes("social security") || low.includes("medicare")) return "fica";
+    if (low.includes("401(k)") || low.includes("pre-tax") ||
+        low.includes("bonus withholding")) return "";
+    return "state";
+  };
+  document.getElementById("rows").innerHTML = rows.map(([label, value], i) => {
+    const kind = dedKind(label, value);
+    const rowClass = i === rows.length - 1 ? "fin" : kind ? "ded-" + kind : "";
+    const cellClass = value < 0 ? ' class="neg' + (kind ? " " + kind : "") + '"' : "";
+    return "<tr" + (rowClass ? ' class="' + rowClass + '"' : "") + "><td>" + label +
+      "</td><td" + cellClass + ">" + money(value) +
+      "</td><td" + cellClass + ">" + money(value / periods) + "</td></tr>";
+  }).join("");
   const bonusBox = document.getElementById("bonusSummary");
   if (bonusBox) {
     bonusBox.innerHTML = r.bonus
@@ -835,10 +847,10 @@ function severance() {
   document.getElementById("sevRows").innerHTML =
     "<tr><td>Severance weeks (" + years + " years x " + weeksPerYear + ")</td><td>" + weeks + " weeks</td></tr>" +
     "<tr><td>Gross severance pay</td><td>" + money(gross) + "</td></tr>" +
-    '<tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-' + money(fed) + "</td></tr>" +
-    '<tr><td class="neg">Social Security (6.2%)</td><td class="neg">-' + money(ss) + "</td></tr>" +
-    '<tr><td class="neg">Medicare (1.45%)</td><td class="neg">-' + money(med) + "</td></tr>" +
-    '<tr><td class="neg">State withholding (your rate)</td><td class="neg">-' + money(state) + "</td></tr>" +
+    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
+    '<tr class="ded-fica"><td class="neg fica">Social Security (6.2%)</td><td class="neg fica">-' + money(ss) + "</td></tr>" +
+    '<tr class="ded-fica"><td class="neg fica">Medicare (1.45%)</td><td class="neg fica">-' + money(med) + "</td></tr>" +
+    '<tr class="ded-state"><td class="neg state">State withholding (your rate)</td><td class="neg state">-' + money(state) + "</td></tr>" +
     '<tr class="fin"><td>Estimated net severance</td><td>' + money(net) + "</td></tr>";
   currentSummary = { title: "Severance pay estimate 2026",
     inputs: [["Annual salary", money(salary)], ["Years of service", years],
@@ -899,8 +911,8 @@ function retropay() {
     "<tr><td>Rate increase per hour</td><td>" + money(diff) + "</td></tr>" +
     "<tr><td>Hours covered (" + hours + " x " + periods + " periods)</td><td>" + totalHours + " hours</td></tr>" +
     "<tr><td>Gross back pay owed</td><td>" + money(gross) + "</td></tr>" +
-    '<tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-' + money(fed) + "</td></tr>" +
-    '<tr><td class="neg">Social Security and Medicare (7.65%)</td><td class="neg">-' + money(ss + med) + "</td></tr>" +
+    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
+    '<tr class="ded-fica"><td class="neg fica">Social Security and Medicare (7.65%)</td><td class="neg fica">-' + money(ss + med) + "</td></tr>" +
     '<tr class="fin"><td>Estimated net retro pay</td><td>' + money(net) + "</td></tr>";
   currentSummary = { title: "Retro pay estimate 2026",
     inputs: [["Old hourly rate", money(oldRate)], ["New hourly rate", money(newRate)],
