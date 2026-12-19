@@ -995,23 +995,23 @@ def calc_block(state=None):
         payroll_checks = ''
     return f"""<section class="calc" id="calc" data-state="{state['slug']}"><div class="card"><h2>Enter your pay</h2>
 {state_picker}
-<label for="gross">Annual gross salary ($)<input id="gross" type="number" value="75000" min="0" inputmode="decimal"></label>
+<label for="gross">Annual gross salary ($)<input id="gross" type="text" autocomplete="off" spellcheck="false" value="75,000" inputmode="decimal" placeholder="e.g. 75,000 or 75k"></label>
 <label for="hourly">Or hourly rate ($, overrides salary)<input id="hourly" type="number" value="0" min="0" step="0.01" inputmode="decimal"></label>
 <label for="hpw">Hours per week<input id="hpw" type="number" value="40" min="0" max="168" inputmode="decimal"></label>
 <label for="freq">Pay frequency<select id="freq"><option value="52">Weekly</option><option value="26" selected>Every two weeks</option><option value="24">Twice a month</option><option value="12">Monthly</option></select></label>
 <label for="status">Filing status<select id="status"><option value="single">Single</option><option value="joint">Married filing jointly</option><option value="head">Head of household</option></select></label><p class="small">Married filing separately is not modelled; do not use Single as a substitute.</p>
 <label for="k401">401(k) / 403(b) deferral (% of pay)<input id="k401" type="number" value="0" min="0" max="90" step="0.1" inputmode="decimal"></label>
-<label for="otherPretax">Other pre-tax per year ($, health premium, HSA, FSA)<input id="otherPretax" type="number" value="0" min="0" inputmode="decimal"></label>
+<label for="otherPretax">Other pre-tax per year ($, health premium, HSA, FSA)<input id="otherPretax" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
 <p class="small" id="inputMsg" role="status"></p><p class="small">The two pre-tax fields are taxed differently. A 401(k) deferral reduces income tax but not Social Security or Medicare. Health premiums and HSA or FSA contributions through payroll reduce income tax and FICA.{pa_note}</p>
 {local_picker}{payroll_checks}
 <details class="adv"><summary>Dependents, W-4 and bonus</summary>
 <label for="children">Children under 17 (child tax credit)<input id="children" type="number" value="0" min="0" max="20"></label>
 <label for="otherDeps">Other dependents<input id="otherDeps" type="number" value="0" min="0" max="20"></label>
-<label for="step3">W-4 Step 3 extra credits per year ($)<input id="step3" type="number" value="0" min="0" inputmode="decimal"></label>
-<label for="step4a">W-4 Step 4a other income per year ($)<input id="step4a" type="number" value="0" min="0" inputmode="decimal"></label>
-<label for="step4b">W-4 Step 4b deductions per year ($)<input id="step4b" type="number" value="0" min="0" inputmode="decimal"></label>
-<label for="step4c">W-4 Step 4c extra withholding per paycheck ($)<input id="step4c" type="number" value="0" min="0" inputmode="decimal"></label>
-<label for="bonus">Bonus or supplemental pay this year ($)<input id="bonus" type="number" value="0" min="0" inputmode="decimal"></label>
+<label for="step3">W-4 Step 3 extra credits per year ($)<input id="step3" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
+<label for="step4a">W-4 Step 4a other income per year ($)<input id="step4a" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
+<label for="step4b">W-4 Step 4b deductions per year ($)<input id="step4b" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
+<label for="step4c">W-4 Step 4c extra withholding per paycheck ($)<input id="step4c" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
+<label for="bonus">Bonus or supplemental pay this year ($)<input id="bonus" type="text" autocomplete="off" spellcheck="false" value="0" inputmode="decimal"></label>
 <label for="bonusMethod">Bonus federal withholding method<select id="bonusMethod"><option value="flat" selected>Flat 22% supplemental rate</option><option value="aggregate">Aggregate with regular pay</option></select></label>
 <p class="small">A bonus is not taxed at a special final rate. Employers usually withhold federal tax at a flat 22% on a separately paid bonus, or add it to regular wages and withhold on the total. FICA and state tax still apply either way, and the return settles the difference.</p>
 </details></div>
@@ -1368,7 +1368,7 @@ def build():
 <label for="nthours">Overtime hours per week (past 40)<input id="nthours" type="number" value="5" min="0" oninput="ntcalc()"></label>
 <label for="ntweeks">Weeks per year with overtime<input id="ntweeks" type="number" value="48" min="0" max="52" oninput="ntcalc()"></label>
 <label for="ntstatus">Filing status<select id="ntstatus" oninput="ntcalc()"><option value="single">Single / head of household</option><option value="joint">Married filing jointly</option><option value="mfs">Married filing separately (not eligible)</option></select></label>
-<label for="ntmagi">Modified adjusted gross income ($)<input id="ntmagi" type="number" value="75000" min="0" oninput="ntcalc()"></label><p class="small" id="inputMsg" role="status"></p></div>
+<label for="ntmagi">Modified adjusted gross income ($)<input id="ntmagi" type="text" autocomplete="off" spellcheck="false" value="75,000" inputmode="decimal" placeholder="e.g. 75,000 or 75k" oninput="ntcalc()"></label><p class="small" id="inputMsg" role="status"></p></div>
 <div class="card"><h2>Estimated deduction</h2><div class="result" id="ntTotal" aria-live="polite">$3,000.00</div><p>federal income tax deduction, estimated</p>
 <table class="summary-table"><tbody id="ntRows"><tr><td>Qualified overtime premium</td><td>$3,000.00</td></tr><tr><td>Deduction cap</td><td>$12,500.00</td></tr><tr><td>Phase-out reduction</td><td>$0.00</td></tr><tr class="fin"><td>Estimated deduction</td><td>$3,000.00</td></tr><tr><td>Annual overtime gross pay</td><td>$9,000.00</td></tr><tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>$558.00</td></tr><tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>$130.50</td></tr></tbody></table>{download_row()}
 <p class="small">Premium only, capped at $12,500 ($25,000 joint), reduced $100 for each $1,000 or fraction above $150,000 MAGI ($300,000 joint). FICA still applies: Social Security 6.2% up to $184,500 of wages and Medicare 1.45%, plus 0.9% additional Medicare above the filing-status threshold. State income tax may still apply under state law. Tax years 2025-2028.</p></div></section>

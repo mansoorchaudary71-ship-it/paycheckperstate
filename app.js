@@ -132,7 +132,25 @@ function computePay(st, inp) {
   return result;
 }
 const money = x => "$" + (Math.abs(x) < 0.005 ? 0 : x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const num = id => { const el = document.getElementById(id); return el ? (parseFloat(String(el.value).replace(/[$,]/g, "")) || 0) : 0; };
+// Accept pay the way people write it: 75000, $75,000, 75k, 1.2m.
+function parseAmount(raw) {
+  const text = String(raw).trim().toLowerCase().replace(/[$,\s]/g, "");
+  const match = text.match(/^(-?\d+(?:\.\d+)?)(k|m)?$/);
+  if (!match) return NaN;
+  const factor = match[2] === "k" ? 1e3 : match[2] === "m" ? 1e6 : 1;
+  return parseFloat(match[1]) * factor;
+}
+const num = id => { const el = document.getElementById(id); return el ? (parseAmount(el.value) || 0) : 0; };
+const MONEY_FIELDS = ["gross", "otherPretax", "step3", "step4a", "step4b", "step4c", "bonus", "ntmagi"];
+function formatMoneyField(el) {
+  const value = parseAmount(el.value);
+  if (Number.isFinite(value) && el.value.trim() !== "") {
+    el.value = value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+}
+document.addEventListener("focusout", event => {
+  if (MONEY_FIELDS.includes(event.target.id)) formatMoneyField(event.target);
+});
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 let statusTimer = null;
@@ -207,11 +225,11 @@ function validateInputs() {
     const el = document.getElementById(id);
     if (!el) continue;
     if (el.value === "") { setFieldError(el, ""); continue; }
-    let value = parseFloat(String(el.value).replace(/[$,]/g, ""));
+    let value = parseAmount(el.value);
     const label = fieldLabel(el);
     if (!Number.isFinite(value)) {
       el.value = lo;
-      const message = label + " must be a number. It was reset to " + lo + ".";
+      const message = label + " must be a number like 75,000 or 75k. It was reset to " + lo + ".";
       setFieldError(el, message); errors.push(message); continue;
     }
     if (INTEGER_FIELDS.has(id) && !Number.isInteger(value)) {

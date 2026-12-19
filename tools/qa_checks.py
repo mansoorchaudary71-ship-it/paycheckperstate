@@ -378,6 +378,16 @@ for path in calculator_pages:
     if 'class="sticky-cta"' not in raw or 'href="#calc"' not in raw or 'id="calc"' not in raw:
         failures.append(f"{rel} sticky calculator CTA missing")
 print("sticky CTA gate done")
+# Flexible money-input gate (Postel: accept $75,000 / 75k, show grouped digits).
+app_js = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
+for marker in ("function parseAmount", "MONEY_FIELDS", "formatMoneyField"):
+    if marker not in app_js:
+        failures.append(f"money-input marker missing: {marker}")
+texas_raw = open(os.path.join(ROOT, "dist", "texas-paycheck-calculator", "index.html"), encoding="utf-8").read()
+if 'id="gross" type="text"' not in texas_raw or 'value="75,000"' not in texas_raw:
+    failures.append("salary field is not a grouped flexible money input")
+print("flexible money input gate done")
+
 
 if failures:
     print("\nFAILURES:")
