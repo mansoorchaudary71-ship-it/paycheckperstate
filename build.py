@@ -1112,10 +1112,10 @@ EXTRA_CSS += """
  visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
 .drop-menu a{display:flex!important;align-items:center;justify-content:space-between;
  gap:14px;min-height:44px;padding:9px 12px!important;border-radius:12px;
- color:var(--teal)!important;font-size:14.5px;font-weight:500;text-decoration:none}
+ color:var(--teal)!important;font-size:14.5px;font-weight:400;text-decoration:none}
 .drop-menu a:after{display:none!important}
 .drop-menu a:hover,.drop-menu a:focus-visible{background:#e7f6ec;color:#0b5a43!important}
-.drop-menu a span{font-size:12px;font-weight:500;color:#5d747a}
+.drop-menu a span{font-size:12px;font-weight:400;color:#5d747a}
 .drop-menu.states-menu{min-width:348px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .drop-menu.states-menu a{justify-content:flex-start}
 .drop-menu .drop-all{grid-column:1/-1;justify-content:center;background:#f4faf6;
@@ -1235,6 +1235,36 @@ EXTRA_CSS += """
  .nav .contact,.hero-nav .contact{padding:7px!important;font-size:11px}
  .nav .search-btn,.hero-nav .search-btn{width:36px;height:40px;min-width:36px}
 }
+"""
+EXTRA_CSS += """
+/* Guides in the header row, thin like States and Tools (2026-12-19):
+   identical box for all three so Guides cannot sit above the row or
+   render bolder than the dropdown buttons. Overrides the older bold
+   nav-link and generic button rules by specificity and importance. */
+.nav .nav-row,.hero-nav .nav-row{display:inline-flex!important;
+ align-items:center!important;height:44px}
+.nav .nav-row .has-drop,.hero-nav .nav-row .has-drop{
+ display:inline-flex!important;align-items:center!important;height:44px}
+.nav .nav-row .has-drop>button.drop-btn,
+.hero-nav .nav-row .has-drop>button.drop-btn,
+.nav .nav-row>a.guides-link,.hero-nav .nav-row>a.guides-link{
+ font-family:inherit!important;font-weight:400!important;
+ font-size:15px!important;line-height:1!important;letter-spacing:-.005em;
+ color:var(--teal)!important;text-decoration:none!important;
+ height:44px!important;min-height:44px!important;
+ padding:0 2px!important;margin:0!important;
+ display:inline-flex!important;align-items:center!important;
+ vertical-align:middle!important;transform:none!important}
+@media(max-width:700px){
+ .nav .nav-row .has-drop>button.drop-btn,
+ .hero-nav .nav-row .has-drop>button.drop-btn,
+ .nav .nav-row>a.guides-link,.hero-nav .nav-row>a.guides-link{
+  font-size:12.5px!important;padding:0!important}}
+@media(max-width:420px){
+ .nav .nav-row .has-drop>button.drop-btn,
+ .hero-nav .nav-row .has-drop>button.drop-btn,
+ .nav .nav-row>a.guides-link,.hero-nav .nav-row>a.guides-link{
+  font-size:11.5px!important}}
 """
 UPDATED_DATE = "December 19, 2026"
 UPDATED_DATE_ISO = "2026-12-19"
@@ -1609,7 +1639,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>

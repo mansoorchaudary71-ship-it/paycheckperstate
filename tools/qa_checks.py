@@ -479,7 +479,10 @@ css_raw = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read
 if ".has-drop:hover .drop-menu" not in css_raw:
     failures.append("header dropdown hover rule missing from stylesheet")
 for marker in (".nav-row{display:inline-flex", "font-weight:400;font-size:15px",
-               "a.guides-link"):
+               "a.guides-link", ".nav-row>a.guides-link",
+               "font-weight:400!important", "height:44px!important",
+               "font-size:14.5px;font-weight:400",
+               ".drop-menu a span{font-size:12px;font-weight:400"):
     if marker not in css_raw:
         failures.append(f"header row uniform marker missing: {marker}")
 print("header dropdown gate done")
