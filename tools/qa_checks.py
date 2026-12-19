@@ -348,6 +348,8 @@ for selector in ("footer{background:", ".foot-links", ".foot-states"):
 if pearl_block.count("linear-gradient(115deg") < 9:
     failures.append("pearl uniform sweep count below 9")
 print("pearl uniform gate done")
+if "Homepage Contact us white at every width" not in css or ".hero-nav .contact,.hero-nav .contact:active{" not in css:
+    failures.append("homepage Contact us white override missing")
 
 # Table-overlap gate: no sideways-scrolling tables, no transparent sticky
 # first column; wide tables stack as label/value cards on mobile.
