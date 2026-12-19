@@ -754,9 +754,11 @@ print("report export gate done")
 
 # Breadcrumb gradient-bond gate: on every inner page the breadcrumb
 # sits inside the gradient page-hero (never on a plain strip between
-# header and hero), the header is a translucent gradient slice with
-# no border cut, and all six homepage tool cards are whole-clickable.
-for marker in ("body.page header{position:sticky;top:0;z-index:20;border-bottom:0;",
+# header and hero), the header is a transparent gradient slice with
+# no border cut and is NOT sticky (it scrolls away, never overlapping
+# content), and all six homepage tool cards are whole-clickable.
+for marker in ("header{position:relative;top:auto}",
+               "body.page header{position:relative;top:auto;z-index:20;border-bottom:0;",
                "body.page .page-hero{margin-top:-76px;padding-top:104px",
                "body.page .page-hero .crumb{margin:0 0 4px",
                ".tool-card.photo-card h3 a::after{content:'';position:absolute;inset:0;z-index:4}",
@@ -783,6 +785,10 @@ if 'a.scrollIntoView({block:"nearest",inline:"center"})' in app_raw:
     failures.append("rail scrollIntoView can pull state pages below the top on load")
 if "nav.scrollLeft += (aRect.left - navRect.left)" not in app_raw:
     failures.append("rail container-only centring missing (state pages must open at top)")
+if "body.page header{position:sticky" in css:
+    failures.append("inner-page header is sticky again (overlaps content on scroll)")
+if css.rfind("header{position:relative;top:auto}") < css.rfind("header{position:sticky"):
+    failures.append("non-sticky header override does not come after the base sticky rule")
 print("breadcrumb bond gate done")
 
 if failures:
