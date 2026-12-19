@@ -99,8 +99,10 @@ report("contact form present", 'id="contactForm"' in contact and 'action="mailto
 report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"','Slow connection')) and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
 
 # 5. Hero preview = Texas, carousel starts with Texas.
-report("hero card is Texas $5,133 / 82.1%",
-       "Texas net pay" in home and "$5,133" in home and "82.1% keep" in home and "−$1,117" in home)
+report("phone hero is Texas $5,132.71 / 82.1%",
+       'class="phone-hero"' in home and "$5,132.71" in home
+       and "You keep 82.1% of gross pay" in home
+       and "Salary deposited" in home and "+$2,368.94" in home)
 first_tab = re.search(r'class="(photo-tab[^"]*)" href="([^"]+)"', home)
 report("carousel first/active card is Texas",
        bool(first_tab) and "featured" in first_tab.group(1)

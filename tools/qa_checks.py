@@ -615,6 +615,22 @@ if 'id="stickyNet"' not in texas_raw2 or "Advanced deductions +" not in texas_ra
     failures.append("texas sticky net / advanced deductions missing")
 print("fintech rulebook gate done")
 
+# Homepage hero No.6 gate: phone banking + card behind, engine figures,
+# old gross/net stub cards gone, motion + reduced-motion present.
+home_raw2 = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
+for marker in ('class="phone-hero"', 'class="ph-card"', 'class="ph-phone"',
+               "Salary deposited", "+$2,368.94", "$5,132.71",
+               "You keep 82.1% of gross pay"):
+    if marker not in home_raw2:
+        failures.append(f"phone hero marker missing: {marker}")
+if 'class="stub-back"' in home_raw2 or 'class="hero-card"' in home_raw2:
+    failures.append("old homepage hero stub cards still present")
+for marker in (".phone-hero{", "@keyframes ph-drop", "@keyframes ph-fill",
+               ".phone-hero{display:none!important}"):
+    if marker not in css:
+        failures.append(f"phone hero CSS missing {marker}")
+print("phone hero gate done")
+
 
 if failures:
     print("\nFAILURES:")
