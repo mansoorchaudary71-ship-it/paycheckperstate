@@ -317,22 +317,23 @@ for path in sorted(pages):
         failures.append(f"{os.path.relpath(path, dist)} still loads unused font weights")
 print("package A floor gate done")
 
-# Pearl uniform gate: same sheen on every dark teal surface.
+# Pearl uniform gate: same sheen on dark teal surfaces, footer plain.
 pearl_block = css[css.rfind("Pearl Sheen uniformly"):]
 for selector in (".hero-panel{background:",
                  ".page-hero:before{background:",
-                 "footer{background:",
                  ".calc .card:last-child{background:",
                  ".tool-card.dark{background:",
                  ".photo-tab .ov{background:",
-                 ".foot-links a,.foot-states a{",
                  ".sticky-cta{background:",
                  ".fan-arrow{background:",
                  ".app-status:not(.success):not(.error):not(.offline),.skip-link,"):
     if selector not in pearl_block:
         failures.append(f"pearl uniform override missing {selector}")
-if pearl_block.count("linear-gradient(115deg") < 10:
-    failures.append("pearl uniform sweep count below 10")
+for selector in ("footer{background:", ".foot-links", ".foot-states"):
+    if selector in pearl_block:
+        failures.append(f"pearl sheen must not apply to footer: {selector}")
+if pearl_block.count("linear-gradient(115deg") < 9:
+    failures.append("pearl uniform sweep count below 9")
 print("pearl uniform gate done")
 
 # Table-overlap gate: no sideways-scrolling tables, no transparent sticky
