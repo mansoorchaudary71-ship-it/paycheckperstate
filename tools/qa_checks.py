@@ -574,6 +574,11 @@ for marker in (".nav-row{display:inline-flex", "font-weight:400;font-size:15px",
                ".drop-menu a span{font-size:12px;font-weight:400"):
     if marker not in css_raw:
         failures.append(f"header row uniform marker missing: {marker}")
+for marker in ("Mobile header spacing (2026-12-19)",
+               ".nav,.hero-nav{gap:18px}", ".nav-row{gap:18px}",
+               ".nav,.hero-nav{gap:14px}", ".nav-row{gap:14px}"):
+    if marker not in css_raw:
+        failures.append(f"mobile header spacing marker missing: {marker}")
 print("header dropdown gate done")
 
 
