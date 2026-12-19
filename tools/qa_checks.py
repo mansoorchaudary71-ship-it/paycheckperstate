@@ -662,6 +662,14 @@ if 'id="breakBar"' not in texas_raw2 or 'class="break-legend"' not in texas_raw2
     failures.append("texas breakdown bar / legend missing")
 print("premium motions gate done")
 
+
+# Hero gradient gate: seamless green-to-white, no panel edge.
+for marker in ("linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d1fae5 58%,#a7f3d0 80%,#6ee7b7 100%)",
+               ".hero-panel{background:transparent!important"):
+    if marker not in css:
+        failures.append(f"hero gradient CSS missing {marker}")
+print("hero gradient gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
