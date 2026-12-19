@@ -581,6 +581,17 @@ for marker in ("Mobile header spacing (2026-12-19)",
         failures.append(f"mobile header spacing marker missing: {marker}")
 print("header dropdown gate done")
 
+# Downloads-note removal gate (2026-12-19): the paragraph under the
+# Excel/PDF/Copy buttons must not appear on any built page.
+_removed_note = "Downloads are built in your " + "browser"
+for _dirpath, _dirnames, _filenames in os.walk(dist):
+    for _fn in _filenames:
+        if _fn.endswith(".html"):
+            _raw = open(os.path.join(_dirpath, _fn), encoding="utf-8").read()
+            if _removed_note in _raw or "closing this tab discards" in _raw:
+                failures.append(f"removed downloads note still present in {_fn}")
+print("downloads note removal gate done")
+
 
 
 # Tool photo cards No.2 gate: 6 photo cards, teal shade, chip, figure,
