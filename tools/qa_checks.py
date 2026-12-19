@@ -670,6 +670,21 @@ for marker in ("linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d1fae5 58%,#a7f3d
         failures.append(f"hero gradient CSS missing {marker}")
 print("hero gradient gate done")
 
+# Summary tile stability gate: label styles must never match the animated
+# digit spans inside the figure (that stacked digits at label size and
+# changed tile shape); tile geometry stays locked while digits roll.
+if ".sum-tiles span" in css:
+    failures.append("unscoped .sum-tiles span selector can hit digit spans")
+for marker in (".sum-tiles>div>span{display:block;min-height:2.7em",
+               ".sum-tiles b{display:block;height:24px;line-height:1.25;overflow:hidden",
+               ".sum-tiles b span{font:inherit",
+               ".sum-tiles b .odo{display:inline-block"):
+    if marker not in css:
+        failures.append(f"summary tile stability CSS missing {marker}")
+if "function fitTileFigure(" not in app_raw:
+    failures.append("summary tile fitTileFigure JS missing")
+print("summary tile stability gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

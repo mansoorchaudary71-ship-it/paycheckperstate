@@ -291,6 +291,20 @@ function updateEmptyState(isEmpty, title, message, focusId) {
    under reduced-motion. Figures themselves are unchanged. */
 const REDUCE_MOTION = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitTileFigure(el) {
+  /* Summary tiles keep a fixed shape: the figure font only scales down
+     when an unusually long value would otherwise overflow the tile, and
+     returns to the normal size as soon as the value fits again. */
+  if (!el.closest || !el.closest(".sum-tiles")) return;
+  el.style.fontSize = "";
+  const inner = el.firstElementChild;
+  const width = inner ? inner.scrollWidth : el.scrollWidth;
+  const avail = el.clientWidth;
+  if (width > avail && avail > 0) {
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    if (base > 0) el.style.fontSize = (base * avail / width) + "px";
+  }
+}
 function animateFigure(el, formatted, value, headline) {
   if (!el) return;
   const prevText = el.dataset.displayValue || el.textContent.trim();
@@ -302,6 +316,7 @@ function animateFigure(el, formatted, value, headline) {
   const changed = prevText !== formatted;
   if (!changed || REDUCE_MOTION() || !Number.isFinite(prevValue)) {
     el.textContent = formatted;
+    fitTileFigure(el);
     return;
   }
   const up = value >= prevValue;
@@ -323,6 +338,7 @@ function animateFigure(el, formatted, value, headline) {
     }
   }
   el.innerHTML = html + "</span>";
+  fitTileFigure(el);
   if (!headline) return;
   el.classList.remove("digit-flash");
   void el.offsetWidth;
