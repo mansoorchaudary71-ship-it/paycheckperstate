@@ -361,8 +361,8 @@ for selector in ("table{display:table;width:100%;max-width:100%;overflow:visible
     if selector not in table_block:
         failures.append(f"table overlap override missing {selector}")
 wide_count = sum(open(p).read().count('class="wide-table"') for p in pages)
-if wide_count != 26:
-    failures.append(f"wide-table count {wide_count} != 26")
+if wide_count != 27:
+    failures.append(f"wide-table count {wide_count} != 27")
 for path in sorted(pages):
     raw = open(path).read()
     for table_html in re.findall(r'<table class="wide-table">.*?</table>', raw, re.S):
@@ -478,6 +478,27 @@ if ".has-drop:hover .drop-menu" not in css_raw:
     failures.append("header dropdown hover rule missing from stylesheet")
 print("header dropdown gate done")
 
+
+
+# Tool photo cards No.2 gate: 6 photo cards, teal shade, chip, figure,
+# outline + dark actions, Pexels credits present.
+home_raw = open(os.path.join(dist, "index.html")).read()
+if home_raw.count('class="tool-card photo-card"') != 6:
+    failures.append("homepage tool photo card count != 6")
+if home_raw.count('class="tool-chip"') != 6 or home_raw.count('class="tool-fig"') != 6:
+    failures.append("tool photo card chip/figure count != 6")
+if home_raw.count('images.pexels.com/photos/') != 6:
+    failures.append("tool photo card Pexels image count != 6")
+for marker in (".tool-photo:after{", "rgba(1,32,39,.72)",
+               ".tool-actions .dark{background:#0a2e3a"):
+    if marker not in css:
+        failures.append(f"tool photo card style missing {marker}")
+credits_raw = open(os.path.join(dist, "photo-credits", "index.html")).read()
+for name in ("cottonbro studio", "Leeloo The First", "Drone Task Force",
+             "Mikhail Nilov", "Boris Pavlikovsky"):
+    if name not in credits_raw:
+        failures.append(f"photo credit missing {name}")
+print("tool photo cards gate done")
 
 if failures:
     print("\nFAILURES:")
