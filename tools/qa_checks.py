@@ -693,6 +693,31 @@ if "function fitTileFigure(" not in app_raw:
     failures.append("summary tile fitTileFigure JS missing")
 print("summary tile stability gate done")
 
+# Excel/PDF professional report gate: strict OOXML worksheet order
+# (out-of-order sheetViews/pageSetup made strict spreadsheet apps show
+# an empty sheet), per-tool columns/headline, specific filenames.
+for marker in ("function reportData()", "function createExcelFile()",
+               "function createPDFFile()", "columns: [\"Per year\", \"Per paycheck\"]",
+               "headlineLabel:", "docProps/core.xml", "_xlnm.Print_Area",
+               "report.fileBase + \".xlsx\"", "report.fileBase + \".pdf\""):
+    if marker not in app_raw:
+        failures.append(f"report export marker missing {marker}")
+sheet_xml = app_raw[app_raw.index("const sheet = "):app_raw.index("const sheetName =")]
+order = [sheet_xml.index(tag) for tag in
+         ("<sheetPr>", "<dimension", "<sheetViews>", "<sheetFormatPr",
+          "<cols>", "<sheetData>", "<mergeCells", "<printOptions",
+          "<pageMargins", "<pageSetup", "<headerFooter>")]
+if order != sorted(order):
+    failures.append("worksheet XML children out of schema order (empty Excel risk)")
+for rel in ("ohio-paycheck-calculator", "texas-paycheck-calculator",
+            "paycheck-calculator", "overtime-calculator",
+            "no-tax-on-overtime-calculator", "severance-pay-calculator",
+            "holiday-pay-calculator", "retro-pay-calculator"):
+    raw = open(os.path.join(dist, rel, "index.html"), encoding="utf-8").read()
+    if 'class="pill"' in raw:
+        failures.append(f"{rel} still has tax-year pill above heading")
+print("report export gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
