@@ -419,6 +419,18 @@ function calc() {
   const keepPct = r.gross ? r.net / r.gross * 100 : 0;
   animateFigure(document.getElementById("keepRate"),
     keepPct.toFixed(1) + "%", keepPct, false);
+  const breakBar = document.getElementById("breakBar");
+  if (breakBar && inp.gross > 0) {
+    const itemsTotal = r.items.reduce((sum, [, v]) => sum + v, 0);
+    const segs = {net: Math.max(0, inp.gross - r.federal - r.social -
+        r.medicare - r.state - r.local - itemsTotal - r.k401 - r.other),
+      fed: r.federal, fica: r.social + r.medicare,
+      state: r.state + r.local + itemsTotal, other: r.k401 + r.other};
+    breakBar.querySelectorAll("i[data-seg]").forEach(el => {
+      el.style.width = (Math.max(0, segs[el.dataset.seg] || 0) /
+        inp.gross * 100).toFixed(2) + "%";
+    });
+  }
   const dedKind = (label, value) => {
     if (value >= 0) return "";
     const low = label.toLowerCase();
@@ -1252,9 +1264,87 @@ function initRulebook() {
   }
 }
 
+/* Premium motions 1-4: gliding active pill (segmented + state rail),
+   smooth FAQ / advanced-deduction accordion. Breakdown bar re-flow and
+   menu grow are CSS transitions driven from calc() and hover/focus. */
+function initPremiumMotion() {
+  const reduce = REDUCE_MOTION();
+  const place = (glider, el) => {
+    if (!glider || !el) return;
+    glider.style.width = el.offsetWidth + "px";
+    glider.style.height = el.offsetHeight + "px";
+    glider.style.transform =
+      "translate(" + el.offsetLeft + "px," + el.offsetTop + "px)";
+  };
+  document.querySelectorAll(".segmented").forEach(group => {
+    const glider = document.createElement("span");
+    glider.className = "seg-glider"; glider.setAttribute("aria-hidden", "true");
+    group.prepend(glider);
+    const sync = () => place(glider,
+      group.querySelector('button[aria-pressed="true"]'));
+    sync(); requestAnimationFrame(sync);
+    group.addEventListener("click", () => requestAnimationFrame(sync));
+    window.addEventListener("resize", sync, {passive: true});
+  });
+  document.querySelectorAll(".rail-nav").forEach(nav => {
+    const glider = document.createElement("span");
+    glider.className = "rail-glider"; glider.setAttribute("aria-hidden", "true");
+    nav.prepend(glider); nav.classList.add("has-glider");
+    const sync = () => place(glider, nav.querySelector("a.on"));
+    sync(); requestAnimationFrame(sync);
+    nav.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (link) requestAnimationFrame(() => place(glider, link));
+    });
+    window.addEventListener("resize", sync, {passive: true});
+  });
+  if (reduce) return;
+  document.querySelectorAll("details").forEach(details => {
+    const summary = details.querySelector(":scope > summary");
+    if (!summary || details.dataset.smooth) return;
+    details.dataset.smooth = "1";
+    const body = document.createElement("div"); body.className = "faq-body";
+    [...details.childNodes].forEach(node => {
+      if (node !== summary) body.appendChild(node);
+    });
+    details.appendChild(body);
+    let animating = false;
+    summary.addEventListener("click", event => {
+      event.preventDefault();
+      if (animating) return;
+      animating = true;
+      if (details.open) {
+        body.style.height = body.scrollHeight + "px";
+        requestAnimationFrame(() => {
+          body.style.transition = "height .28s ease";
+          body.style.height = "0px";
+        });
+        setTimeout(() => {
+          details.open = false;
+          body.style.height = ""; body.style.transition = "";
+          animating = false;
+        }, 300);
+      } else {
+        details.open = true;
+        const target = body.scrollHeight;
+        body.style.height = "0px";
+        requestAnimationFrame(() => {
+          body.style.transition = "height .28s ease";
+          body.style.height = target + "px";
+        });
+        setTimeout(() => {
+          body.style.height = ""; body.style.transition = "";
+          animating = false;
+        }, 300);
+      }
+    });
+  });
+}
+
 /* State rail tabs on the hub */
 document.addEventListener("DOMContentLoaded", () => {
   initRulebook();
+  initPremiumMotion();
   initUiStates();
   calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const box = document.getElementById("calc");

@@ -646,6 +646,22 @@ for marker in (".odo{", "@keyframes odo-roll-up", "@keyframes digit-flash",
         failures.append(f"digit animation CSS missing {marker}")
 print("digit animation gate done")
 
+
+# Premium motions 1-4 gate: gliding pill, breakdown bar re-flow,
+# menus growing from button, smooth FAQ, reduced-motion off switch.
+for marker in ("function initPremiumMotion()", "seg-glider", "rail-glider",
+               "faq-body", "breakBar"):
+    if marker not in app_raw:
+        failures.append(f"premium motion JS missing {marker}")
+for marker in (".seg-glider{", ".rail-glider{", ".break-bar i{",
+               "transition:width .5s", "scale(.96)", "@keyframes searchGrow",
+               "details[open] summary:after{content:'+';transform:rotate(45deg)}"):
+    if marker not in css:
+        failures.append(f"premium motion CSS missing {marker}")
+if 'id="breakBar"' not in texas_raw2 or 'class="break-legend"' not in texas_raw2:
+    failures.append("texas breakdown bar / legend missing")
+print("premium motions gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

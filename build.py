@@ -1760,6 +1760,76 @@ td.row-moved{animation:row-moved .3s ease both}
  td.row-moved{animation:none!important}}
 """
 
+EXTRA_CSS += """
+/* Premium motions 1-4 (2026-12-19): gliding active pill, breakdown
+   bars that re-flow, menus growing from their button, smooth FAQ. */
+.segmented{position:relative}
+.seg-glider{position:absolute;left:0;top:0;z-index:0;border-radius:999px;
+ background:#047857;pointer-events:none;
+ transition:transform .3s cubic-bezier(.2,.9,.25,1.15),width .3s cubic-bezier(.2,.9,.25,1.15),height .3s ease}
+.segmented button{position:relative;z-index:1;background:transparent!important;
+ transition:color .25s ease,border-color .25s ease}
+.segmented button[aria-pressed="true"]{background:transparent!important;
+ color:#ffffff!important;border-color:transparent!important}
+.rail-nav{position:relative}
+.rail-glider{position:absolute;left:0;top:0;z-index:0;background:#047857;
+ border-radius:0 999px 999px 0;pointer-events:none;
+ transition:transform .3s cubic-bezier(.2,.9,.25,1.15),width .3s cubic-bezier(.2,.9,.25,1.15),height .3s ease}
+.rail-nav a{position:relative;z-index:1}
+.rail-nav.has-glider a.on{background:transparent!important;
+ border-color:transparent!important;box-shadow:none!important}
+@media(max-width:760px){.rail-glider{border-radius:999px}}
+.break-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;
+ background:#e2e8f0;margin:16px 0 8px}
+.break-bar i{display:block;height:100%;min-width:0;
+ transition:width .5s ease-out}
+.break-bar i[data-seg="net"]{background:#059669}
+.break-bar i[data-seg="fed"]{background:#3b82f6}
+.break-bar i[data-seg="fica"]{background:#d97706}
+.break-bar i[data-seg="state"]{background:#6366f1}
+.break-bar i[data-seg="other"]{background:#94a3b8}
+.break-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;
+ color:#475569;margin:0 0 16px;padding:0;list-style:none}
+.break-legend li{display:flex;align-items:center;gap:6px;margin:0}
+.break-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.break-legend i[data-seg="net"]{background:#059669}
+.break-legend i[data-seg="fed"]{background:#3b82f6}
+.break-legend i[data-seg="fica"]{background:#d97706}
+.break-legend i[data-seg="state"]{background:#6366f1}
+.break-legend i[data-seg="other"]{background:#94a3b8}
+.drop-menu{transform:translate(-50%,6px) scale(.96);transform-origin:top center;
+ transition:opacity .2s ease,transform .2s cubic-bezier(.2,.9,.3,1.1),visibility .2s}
+.has-drop:hover .drop-menu,.has-drop:focus-within .drop-menu{
+ transform:translate(-50%,0) scale(1)}
+.drop-menu a{opacity:0;transform:translateY(4px);
+ transition:opacity .2s ease,transform .2s ease,background .2s ease,color .2s ease}
+.has-drop:hover .drop-menu a,.has-drop:focus-within .drop-menu a{
+ opacity:1;transform:none}
+.has-drop:hover .drop-menu a:nth-child(2),.has-drop:focus-within .drop-menu a:nth-child(2){transition-delay:.03s}
+.has-drop:hover .drop-menu a:nth-child(3),.has-drop:focus-within .drop-menu a:nth-child(3){transition-delay:.06s}
+.has-drop:hover .drop-menu a:nth-child(4),.has-drop:focus-within .drop-menu a:nth-child(4){transition-delay:.09s}
+.has-drop:hover .drop-menu a:nth-child(5),.has-drop:focus-within .drop-menu a:nth-child(5){transition-delay:.12s}
+.has-drop:hover .drop-menu a:nth-child(n+6),.has-drop:focus-within .drop-menu a:nth-child(n+6){transition-delay:.15s}
+@media(max-width:700px){
+ .drop-menu.states-menu{transform:translateY(6px) scale(.96)}
+ .has-drop:hover .drop-menu.states-menu,
+ .has-drop:focus-within .drop-menu.states-menu{transform:scale(1)}}
+.search-overlay.open{animation:searchFade .2s ease both}
+.search-panel{transform-origin:top center;animation:searchGrow .2s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes searchFade{from{opacity:0}to{opacity:1}}
+@keyframes searchGrow{from{opacity:0;transform:translateY(-8px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}}
+details summary:after{content:'+';transition:transform .28s ease}
+details[open] summary:after{content:'+';transform:rotate(45deg)}
+.faq-body{overflow:hidden}
+@media(prefers-reduced-motion:reduce){
+ .seg-glider,.rail-glider,.break-bar i,.drop-menu,.drop-menu a,
+ details summary:after{transition:none!important}
+ .drop-menu{transform:translate(-50%,0)}
+ .drop-menu a{opacity:1;transform:none}
+ .search-overlay.open,.search-panel{animation:none!important}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
@@ -1915,6 +1985,15 @@ def calc_block(state=None):
         payroll_checks = f'<fieldset class="adv"><legend>State employee premiums</legend>{payroll_checks}</fieldset>'
     elif hub:
         payroll_checks = ''
+    _items_total = sum(v for _, v in r['items'])
+    _segs = [('net', max(0.0, r['net'])), ('fed', r['federal']),
+             ('fica', r['social'] + r['medicare']),
+             ('state', r['state'] + _items_total), ('other', 0.0)]
+    _bar = ''.join(f'<i data-seg="{k}" style="width:{(v / r["gross"] * 100 if r["gross"] else 0):.2f}%"></i>' for k, v in _segs)
+    _legend = ('<ul class="break-legend" aria-hidden="true">'
+               '<li><i data-seg="net"></i>Take-home</li><li><i data-seg="fed"></i>Federal</li>'
+               '<li><i data-seg="fica"></i>FICA</li><li><i data-seg="state"></i>State and local</li>'
+               '<li><i data-seg="other"></i>Pre-tax</li></ul>')
     return f"""<section class="calc" id="calc" data-state="{state['slug']}"><div class="card"><h2>Enter your pay</h2>
 {state_picker}
 <label for="gross">Annual gross salary ($)<input id="gross" type="text" autocomplete="off" spellcheck="false" value="75,000" inputmode="decimal" placeholder="e.g. 75,000 or 75k"></label>
@@ -1941,7 +2020,7 @@ def calc_block(state=None):
 </details></div>
 <div class="card"><h2>Your take-home pay</h2><div class="result" id="net" aria-live="polite">{money(r['per_period'])}</div><p>Take-home pay per paycheck, estimated</p>
 <div class="sum-tiles"><div><span>Take-home per year</span><b id="netYear">{money(r['net'])}</b></div><div><span>Take-home per month</span><b id="netMonth">{money(r['monthly'])}</b></div><div><span>You keep</span><b id="keepRate">{r['keep']:.1f}%</b></div></div>
-<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead><tbody id="rows">{rows_html}</tbody></table>
+<div class="break-bar" id="breakBar" aria-hidden="true">{_bar}</div>{_legend}<table class="summary-table"><thead><tr><th>Item</th><th>Per year</th><th>Per paycheck</th></tr></thead><tbody id="rows">{rows_html}</tbody></table>
 <div id="bonusSummary"></div>
 {download_row()}
 <p class="small">Estimate only. This tool spreads your estimated annual tax across pay periods. Real withholding follows IRS Publication 15-T and your state tables, your W-4, benefit elections and employer payroll setup, so a real deposit can differ. See the <a href="/methodology/">methodology</a> for formulas and limits.</p></div></section>"""
@@ -2152,7 +2231,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Premium motion added sitewide: the active state tab and filing-status and pay-frequency pills now glide instead of jumping, a take-home breakdown bar re-flows as figures change, header menus and search grow from their button with staggered items, and FAQ and advanced-deduction sections open smoothly. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
