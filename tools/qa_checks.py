@@ -117,7 +117,7 @@ for path in sorted(pages):
     if "December 19, 2026" not in raw:
         failures.append(f"{rel} visible date missing")
 sitemap = open(os.path.join(dist, "sitemap.xml")).read()
-if sitemap.count("<lastmod>2026-12-19</lastmod>") != 29:
+if sitemap.count("<lastmod>2026-12-19</lastmod>") != 33:
     failures.append("sitemap lastmod count/date mismatch")
 if not os.path.exists(os.path.join(dist, "ads.txt")):
     failures.append("ads.txt missing")
@@ -292,8 +292,8 @@ for selector in ("table{display:table;width:100%;max-width:100%;overflow:visible
     if selector not in table_block:
         failures.append(f"table overlap override missing {selector}")
 wide_count = sum(open(p).read().count('class="wide-table"') for p in pages)
-if wide_count != 24:
-    failures.append(f"wide-table count {wide_count} != 24")
+if wide_count != 26:
+    failures.append(f"wide-table count {wide_count} != 26")
 for path in sorted(pages):
     raw = open(path).read()
     for table_html in re.findall(r'<table class="wide-table">.*?</table>', raw, re.S):
@@ -303,8 +303,8 @@ for path in sorted(pages):
 print("table overlap gate done")
 
 # Porcelain Ledger gate: summary table No.1 uniform on every calculator
-# and worked-example summary (36 tables: hub + 11 state calculators,
-# 22 state worked/scenario tables, overtime, no-tax-on-overtime).
+# and worked-example summary (42 tables: hub + 12 state calculators,
+# 24 state worked/scenario tables, overtime, no-tax-on-overtime).
 porcelain_block = css[css.rfind("Porcelain Ledger (uniform"):]
 for selector in ("table.summary-table,.calc .card:last-child table.summary-table{",
                  "background:#fbfefc;color:#173b36",
@@ -314,7 +314,7 @@ for selector in ("table.summary-table,.calc .card:last-child table.summary-table
     if selector not in porcelain_block:
         failures.append(f"porcelain ledger override missing {selector}")
 summary_count = sum(open(p).read().count('class="summary-table"') for p in pages)
-if summary_count != 36:
+if summary_count != 42:
     failures.append(f"summary-table count {summary_count} != 36")
 print("porcelain ledger gate done")
 

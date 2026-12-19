@@ -80,6 +80,9 @@ def state_tax(state, gross, status="single", k401=0.0, other=0.0, deps=0):
         credit = state["credit_rate"] * (FED[status]["ded"] + state["dep_amount"] * deps)
         credit -= state["phaseout_rate"] * max(0.0, wages - state["credit_base"][status])
         return max(0.0, wages * state["rate"] - max(0.0, credit))
+    if kind == "va":
+        taxable = max(0.0, wages - state["ded"][status] - state["exempt"] * persons(status, deps))
+        return bracket(taxable, state["br"])
     if kind == "nm":
         # Dependent deduction (joint/head, after first) and low/middle-income
         # exemption: NMSA 7-2-39 and 7-2-5.8; NM TRD dependent deduction

@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATES = ["texas", "florida", "ohio", "illinois", "pennsylvania", "michigan",
-          "minnesota", "utah", "wisconsin", "washington", "new-mexico"]
+          "minnesota", "utah", "wisconsin", "washington", "new-mexico", "virginia"]
 
 
 def page_text(slug):

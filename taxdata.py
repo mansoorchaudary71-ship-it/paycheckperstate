@@ -309,6 +309,28 @@ STATES = [
         "local": [],
         "payroll": [],
     },
+    {
+        "name": "Virginia", "slug": "virginia", "abbr": "VA", "kind": "va",
+        "phrase": "virginia take home pay calculator",
+        "rule": "four brackets from 2% to 5.75%, $8,750 single standard deduction",
+        # Virginia Tax: standard deduction $8,750 single / $17,500 joint
+        # for 2025-2026, $930 exemption per person, brackets to 5.75%.
+        "ded": {"single": 8750, "joint": 17500, "head": 8750},
+        "exempt": 930,
+        "br": [(3000, .02), (5000, .03), (17000, .05), (10**9, .0575)],
+        "meta": "Virginia take home pay calculator 2026: brackets from 2% to 5.75%, $8,750 single standard deduction and $930 exemptions. See net pay by salary.",
+        "sources": [
+            ("Virginia Tax, standard deduction amounts",
+             "https://www.tax.virginia.gov/node/121"),
+            ("Virginia Tax, exemptions $930 per person",
+             "https://www.tax.virginia.gov/exemptions"),
+            ("Virginia Tax, individual income tax rate schedule",
+             "https://www.tax.virginia.gov/node/218"),
+        ],
+        "neighbors": ["pennsylvania", "ohio"],
+        "local": [],
+        "payroll": [],
+    },
 ]
 
 STATE_BY_SLUG = {s["slug"]: s for s in STATES}

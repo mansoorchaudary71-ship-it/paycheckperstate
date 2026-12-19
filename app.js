@@ -49,6 +49,10 @@ function stateTax(st, gross, status, k401, other, deps) {
     credit -= st.phaseout_rate * Math.max(0, wages - st.credit_base[status]);
     return Math.max(0, wages * st.rate - Math.max(0, credit));
   }
+  if (st.kind === "va") {
+    const taxable = Math.max(0, wages - st.ded[status] - st.exempt * persons(status, deps));
+    return bracket(taxable, st.br);
+  }
   if (st.kind === "nm") {
     const depDed = (status === "joint" || status === "head") ? 4000 * Math.max(0, deps - 1) : 0;
     const threshold = status === "single" ? 20000 : 30000;
@@ -809,6 +813,105 @@ function ntcalc() {
   if (isEmpty) currentSummary = null;
 }
 
+function severance() {
+  clampInputs();
+  if (!document.getElementById("sevsalary")) return;
+  const salary = num("sevsalary"), years = num("sevyears"), weeksPerYear = num("sevweeks");
+  const stateRate = num("sevstate") / 100;
+  const isEmpty = !(salary > 0 && years > 0 && weeksPerYear > 0);
+  updateEmptyState(isEmpty, "Start with your severance",
+    "Enter annual salary, years of service and weeks of pay per year in your employer's policy.",
+    !(salary > 0) ? "sevsalary" : !(years > 0) ? "sevyears" : "sevweeks");
+  const weeks = years * weeksPerYear;
+  const gross = salary / 52 * weeks;
+  const fed = Math.min(gross, TAX.bonus_high_threshold) * TAX.bonus_flat_rate +
+    Math.max(0, gross - TAX.bonus_high_threshold) * TAX.bonus_high_rate;
+  const ss = Math.min(gross, TAX.ss_wage_base) * TAX.ss_rate;
+  const med = gross * TAX.medicare_rate;
+  const state = gross * stateRate;
+  const net = gross - fed - ss - med - state;
+  document.getElementById("sevTotal").textContent = money(net);
+  document.getElementById("sevRows").innerHTML =
+    "<tr><td>Severance weeks (" + years + " years x " + weeksPerYear + ")</td><td>" + weeks + " weeks</td></tr>" +
+    "<tr><td>Gross severance pay</td><td>" + money(gross) + "</td></tr>" +
+    '<tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-' + money(fed) + "</td></tr>" +
+    '<tr><td class="neg">Social Security (6.2%)</td><td class="neg">-' + money(ss) + "</td></tr>" +
+    '<tr><td class="neg">Medicare (1.45%)</td><td class="neg">-' + money(med) + "</td></tr>" +
+    '<tr><td class="neg">State withholding (your rate)</td><td class="neg">-' + money(state) + "</td></tr>" +
+    '<tr class="fin"><td>Estimated net severance</td><td>' + money(net) + "</td></tr>";
+  currentSummary = { title: "Severance pay estimate 2026",
+    inputs: [["Annual salary", money(salary)], ["Years of service", years],
+      ["Weeks per year of service", weeksPerYear], ["State withholding rate", (stateRate * 100) + "%"]],
+    rows: [["Gross severance pay", gross, gross], ["Federal supplemental withholding", -fed, -fed],
+      ["Social Security", -ss, -ss], ["Medicare", -med, -med],
+      ["State withholding", -state, -state], ["Estimated net severance", net, net]],
+    note: "Severance is taxable wages. Federal withholding uses the 22% supplemental rate; final tax is settled on your return. Estimate only.",
+    periodLabel: "Amount" };
+  if (isEmpty) currentSummary = null;
+}
+function holidaypay() {
+  clampInputs();
+  if (!document.getElementById("holrate")) return;
+  const rate = num("holrate"), hours = num("holhours"), ptoHours = num("holpto");
+  const mult = parseFloat(document.getElementById("holmult").value);
+  const isEmpty = !(rate > 0 && (hours > 0 || ptoHours > 0));
+  updateEmptyState(isEmpty, "Start with your holiday pay",
+    "Enter your hourly rate and the hours you work or take as paid holiday time.",
+    !(rate > 0) ? "holrate" : "holhours");
+  const worked = rate * mult * hours;
+  const premium = rate * (mult - 1) * hours;
+  const pto = rate * ptoHours;
+  const total = worked + pto;
+  document.getElementById("holTotal").textContent = money(total);
+  document.getElementById("holRows").innerHTML =
+    "<tr><td>Worked holiday pay (" + hours + " hours at " + mult + "x)</td><td>" + money(worked) + "</td></tr>" +
+    "<tr><td>Premium portion above straight time</td><td>" + money(premium) + "</td></tr>" +
+    "<tr><td>Paid holiday time off (" + ptoHours + " hours)</td><td>" + money(pto) + "</td></tr>" +
+    '<tr class="fin"><td>Total holiday pay (gross)</td><td>' + money(total) + "</td></tr>";
+  currentSummary = { title: "Holiday pay estimate",
+    inputs: [["Hourly rate", money(rate)], ["Holiday hours worked", hours],
+      ["Multiplier", mult + "x"], ["Paid holiday hours off", ptoHours]],
+    rows: [["Worked holiday pay", worked, worked], ["Premium portion", premium, premium],
+      ["Paid holiday time off", pto, pto], ["Total holiday pay (gross)", total, total]],
+    note: "Gross pay before taxes. Federal law does not require holiday premium pay; your employer policy or contract sets the multiplier.",
+    periodLabel: "Amount" };
+  if (isEmpty) currentSummary = null;
+}
+function retropay() {
+  clampInputs();
+  if (!document.getElementById("retroold")) return;
+  const oldRate = num("retroold"), newRate = num("retronew");
+  const hours = num("retroh"), periods = num("retrop");
+  const isEmpty = !(oldRate > 0 && newRate > 0 && hours > 0 && periods > 0);
+  updateEmptyState(isEmpty, "Start with your retro pay",
+    "Enter your old rate, new rate, hours per pay period and how many periods the raise covers.",
+    !(oldRate > 0) ? "retroold" : !(newRate > 0) ? "retronew" : !(hours > 0) ? "retroh" : "retrop");
+  const diff = newRate - oldRate;
+  const totalHours = hours * periods;
+  const gross = diff * totalHours;
+  const fed = Math.max(0, gross) * TAX.bonus_flat_rate;
+  const ss = Math.max(0, gross) * TAX.ss_rate;
+  const med = Math.max(0, gross) * TAX.medicare_rate;
+  const net = gross - fed - ss - med;
+  document.getElementById("retroTotal").textContent = money(net);
+  document.getElementById("retroRows").innerHTML =
+    "<tr><td>Rate increase per hour</td><td>" + money(diff) + "</td></tr>" +
+    "<tr><td>Hours covered (" + hours + " x " + periods + " periods)</td><td>" + totalHours + " hours</td></tr>" +
+    "<tr><td>Gross back pay owed</td><td>" + money(gross) + "</td></tr>" +
+    '<tr><td class="neg">Federal supplemental withholding (22%)</td><td class="neg">-' + money(fed) + "</td></tr>" +
+    '<tr><td class="neg">Social Security and Medicare (7.65%)</td><td class="neg">-' + money(ss + med) + "</td></tr>" +
+    '<tr class="fin"><td>Estimated net retro pay</td><td>' + money(net) + "</td></tr>";
+  currentSummary = { title: "Retro pay estimate 2026",
+    inputs: [["Old hourly rate", money(oldRate)], ["New hourly rate", money(newRate)],
+      ["Hours per pay period", hours], ["Pay periods covered", periods]],
+    rows: [["Gross back pay owed", gross, gross], ["Federal supplemental withholding", -fed, -fed],
+      ["Social Security and Medicare", -(ss + med), -(ss + med)],
+      ["Estimated net retro pay", net, net]],
+    note: "Back pay is taxable wages in the year paid. Withholding estimate uses the 22% supplemental rate plus FICA; final tax settles on your return.",
+    periodLabel: "Amount" };
+  if (isEmpty) currentSummary = null;
+}
+
 /* Complete interface states shared by every page. */
 function clearPageInputs() {
   document.querySelectorAll(".calc input, .calc select, #contactForm input, #contactForm textarea")
@@ -817,14 +920,14 @@ function clearPageInputs() {
       else if (el.tagName === "SELECT") {
         const selected = [...el.options].findIndex(option => option.defaultSelected);
         el.selectedIndex = selected >= 0 ? selected : 0;
-      } else if (["gross", "rate", "hours", "ntrate", "nthours", "ntweeks"].includes(el.id)) {
+      } else if (["gross", "rate", "hours", "ntrate", "nthours", "ntweeks", "sevsalary", "holrate", "retroold", "retronew"].includes(el.id)) {
         el.value = "";
       } else {
         el.value = el.defaultValue || "";
       }
       setFieldError(el, "");
     });
-  calc(); overtime(); ntcalc();
+  calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const contactStatus = document.getElementById("contactStatus");
   if (contactStatus) contactStatus.textContent = "";
   showStatus("Inputs cleared. No account or session was stored.", "success", 4200);
@@ -977,7 +1080,7 @@ function initUiStates() {
 /* State rail tabs on the hub */
 document.addEventListener("DOMContentLoaded", () => {
   initUiStates();
-  calc(); overtime(); ntcalc();
+  calc(); overtime(); ntcalc(); severance(); holidaypay(); retropay();
   const box = document.getElementById("calc");
   if (box) box.addEventListener("input", calc);
   document.querySelectorAll(".rail-nav a.on").forEach(a=>a.scrollIntoView({block:"nearest",inline:"center"}));
@@ -1063,6 +1166,10 @@ function initSearch() {
     ["Wisconsin (WI) Paycheck Calculator", "State", "wisconsin-paycheck-calculator/", "wi wisconsin brackets"],
     ["Washington (WA) Paycheck Calculator", "State", "washington-paycheck-calculator/", "wa washington wa cares paid leave no income tax"],
     ["New Mexico (NM) Paycheck Calculator", "State", "new-mexico-paycheck-calculator/", "nm new mexico brackets"],
+    ["Virginia (VA) Paycheck Calculator", "State", "virginia-paycheck-calculator/", "va virginia take home pay brackets"],
+    ["Severance Pay Calculator", "Calculator", "severance-pay-calculator/", "severance pay tax layoff weeks salary"],
+    ["Holiday Pay Calculator", "Calculator", "holiday-pay-calculator/", "holiday pay premium pto time and a half"],
+    ["Retro Pay Calculator", "Calculator", "retro-pay-calculator/", "retro pay back pay raise owed"],
     ["Overtime Calculator", "Calculator", "overtime-calculator/", "overtime time and a half double time hourly"],
     ["No Tax on Overtime Calculator", "Calculator", "no-tax-on-overtime-calculator/", "overtime deduction premium irs"],
     ["Paycheck Guides", "Guide", "blog/", "guides blog learn"],

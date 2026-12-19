@@ -144,3 +144,97 @@ GUIDE_SOURCES = {
  'gross-vs-net-pay': [("IRS Topic No. 751, Social Security and Medicare withholding","https://www.irs.gov/taxtopics/tc751"),("IRS Publication 15-B, cafeteria plans and HSA","https://www.irs.gov/pub/irs-pdf/p15b.pdf")],
  'no-income-tax-states': [("Texas Constitution, Article VIII, Section 24-a","https://tcss.legis.texas.gov/resources/CN/htm/CN.8/CN.8.24-a.htm"),("Florida Department of Revenue, no personal income tax","https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466"),("Washington Department of Revenue, income tax","https://dor.wa.gov/taxes-rates/income-tax")],
 }
+
+SEV_SECTIONS = """
+<p>On a $75,000 salary with six years of service and a policy paying two weeks per year, gross severance is $17,307.69. Federal supplemental withholding at 22%, Social Security at 6.2% and Medicare at 1.45% leave $12,175.96 before state tax. The state-rate field starts at 0%; enter your state withholding rate if severance is taxed there.</p>
+<h2>The severance formula</h2>
+<p>Weekly pay is annual salary divided by 52: $75,000 gives $1,442.31 a week. Multiply years of service by weeks paid per year: six years at two weeks gives 12 severance weeks. Gross severance is $1,442.31 times 12, which is $17,307.69 allowing for rounding. If an agreement pays a flat number of weeks, set the inputs so their product equals that amount. If it caps total weeks, use the cap, because a cap changes the result before tax is considered.</p>
+<table><thead><tr><th>Input</th><th>Default</th><th>Result</th></tr></thead><tbody>
+<tr><td>Annual salary</td><td>$75,000</td><td>$1,442.31 per week</td></tr>
+<tr><td>Years of service</td><td>6</td><td>12 severance weeks</td></tr>
+<tr><td>Gross severance</td><td>2 weeks per year</td><td>$17,307.69</td></tr></tbody></table>
+<h2>Worked example: from gross to net</h2>
+<p>Severance is wages for federal withholding, Social Security and Medicare. When it is identified separately from regular wages and IRS supplemental-wage conditions are met, an employer may withhold federal tax at the optional flat rate of 22%: $3,807.69 on $17,307.69. Social Security at 6.2% is $1,073.08, assuming year-to-date Social Security wages remain below the wage base. Medicare at 1.45% is $250.96. Total estimated deductions are $5,131.73, leaving $12,175.96 with the state rate at 0%.</p>
+<table><thead><tr><th>Line</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Gross severance</td><td>-</td><td>$17,307.69</td></tr>
+<tr><td>Federal supplemental withholding</td><td>22%</td><td>-$3,807.69</td></tr>
+<tr><td>Social Security</td><td>6.2%</td><td>-$1,073.08</td></tr>
+<tr><td>Medicare</td><td>1.45%</td><td>-$250.96</td></tr>
+<tr><td>Estimated net, state rate 0%</td><td>-</td><td>$12,175.96</td></tr></tbody></table>
+<h2>Withholding is not the final tax</h2>
+<p>The 22% figure is a withholding rate, not a separate severance tax and not your final marginal rate. Severance joins your other income on the return and is taxed through normal brackets. If 22% withholding exceeds the tax on the payment, the excess returns through a refund or smaller balance due. If other income puts the severance in a higher bracket, you may owe more. An employer may instead use the aggregate method, combining severance with regular wages. Supplemental wages above $1 million in a calendar year face 37% withholding on the excess.</p>
+<h2>State tax and federal limits</h2>
+<p>State treatment sits in the optional rate field because states set their own rules and some charge no wage income tax. Entering 5% on the default example withholds another $865.38 and reduces net pay to $11,310.58. Two federal limits can move the result: passing the Social Security wage base before severance is paid can cut the 6.2% line to zero, and wages above $200,000 from one employer can attract 0.9% Additional Medicare Tax withholding on the excess. Compare ordinary wages in the <a href="/paycheck-calculator/">state paycheck calculators</a>.</p>
+<h2>Lump sum or salary continuation</h2>
+<p>A lump sum concentrates withholding in one payment. Salary continuation spreads severance across pay periods, which can change state withholding, benefit deductions and the year income is reported. Payments made in January generally belong to the new tax year even when separation occurred in December. Instalments may keep health coverage or retirement contributions running, depending on the agreement and plan rules. The same $17,307.69 paid at once or over 12 weeks is the same gross promise, but deposits and tax-year split can differ.</p>
+<h2>What the estimate leaves out</h2>
+<p>Unused PTO payout, final wages, earned commissions, expense reimbursement and any bonus owed under a plan are separate lines unless the agreement folds them into severance. Federal wage law does not require severance pay or a weeks-per-year formula; entitlement usually comes from a contract, policy, collective bargaining agreement, separation agreement or a specific state rule. Confirm the salary base, whether bonuses count in it, how partial years round, the payment date, and whether accepting severance affects unemployment benefits in your state.</p>
+"""
+SEV_FAQS = [
+ ("Is severance taxed at a flat 22%?", "Not as a final tax rate. Severance is wages, and an employer that identifies it separately may withhold federal income tax at the optional flat 22% supplemental rate when IRS conditions are met. Your return applies normal brackets, so excess withholding can return as a refund."),
+ ("Does federal law require severance pay?", "No. Federal wage law does not require severance pay, a set number of weeks, or payment based on years of service. Entitlement usually comes from an employment contract, company policy, collective bargaining agreement, separation agreement, or a specific state law covering the circumstances of the job loss."),
+ ("Why is state tax set to 0% by default?", "State withholding rules differ, and some states charge no income tax on wages. The estimate therefore starts with the state rate at 0% and leaves the field open for your state's rate. On the default example, entering 5% withholds $865.38 more and lowers net severance to $11,310.58."),
+ ("Is a lump sum taxed differently from instalments?", "The income is wages either way, but timing changes withholding and the tax year. A lump sum is withheld in one payment, while salary continuation spreads withholding across pay periods and may continue benefit deductions. Payments received in January generally count as income for that new year."),
+ ("Does severance include unused PTO?", "Only if the agreement says so. Unused PTO, final wages, earned commissions and expense reimbursements are normally separate payment lines with their own rules. Check the separation agreement line by line, then add any separate gross amounts before estimating withholding on the full final payment package."),
+]
+SEV_SOURCES = [("IRS Publication 15-B, supplemental wage withholding", "https://www.irs.gov/pub/irs-pdf/p15b.pdf"), ("US Department of Labor, Handy Reference Guide to the FLSA", "https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa/")]
+
+HOL_SECTIONS = """
+<p>At $25 an hour, working an eight-hour holiday at time and a half pays $300. The premium portion above straight time is $100. Eight hours of holiday PTO paid separately at the regular rate adds $200, so working the holiday and receiving the separate PTO benefit pays $500 in total. If only one benefit applies, use only that line: $300 worked, or $200 paid time off.</p>
+<h2>The holiday pay formula</h2>
+<p>Worked holiday pay is hourly rate times holiday hours times multiplier: $25 times 8 times 1.5 equals $300. Straight-time value for the same shift is $200, so the premium portion is $100, the extra half-rate paid because the hours fell on a holiday. Holiday PTO is separate: rate times PTO hours with no multiplier, $25 times 8 equals $200. Keeping the lines apart prevents applying the multiplier to PTO hours or counting the same eight hours twice when a policy pays only one benefit.</p>
+<table><thead><tr><th>Scenario</th><th>Calculation</th><th>Pay</th></tr></thead><tbody>
+<tr><td>Holiday worked, no separate PTO</td><td>$25 x 8 x 1.5</td><td>$300</td></tr>
+<tr><td>Premium portion only</td><td>$300 - $200 straight time</td><td>$100</td></tr>
+<tr><td>Holiday PTO, not worked</td><td>$25 x 8</td><td>$200</td></tr>
+<tr><td>Worked plus separate PTO</td><td>$300 + $200</td><td>$500</td></tr></tbody></table>
+<h2>Premium pay is a policy benefit</h2>
+<p>The Fair Labor Standards Act does not require payment for time not worked, including holidays, and does not require premium pay for working on a holiday. Holiday pay and premiums normally come from employer policy, a contract or a collective bargaining agreement. Some government contracts carry holiday fringe-benefit requirements in wage determinations, and state or public-sector rules can add their own. Two employers in the same town can therefore treat the same holiday differently, one paying double time plus PTO and another straight time only, both following federal law.</p>
+<h2>Holiday hours and overtime</h2>
+<p>Federal overtime turns on hours actually worked past 40 in a workweek. Paid holiday hours you did not work do not count toward the federal threshold, although a contract or state rule may count them. Working 32 regular hours plus the eight-hour holiday is 40 hours worked, so no federal overtime premium is owed. Working 40 regular hours and then the holiday shift makes those eight hours overtime as well for a covered non-exempt employee. Whether holiday and overtime premiums stack depends on policy wording and payroll coding. Compare the week in the <a href="/overtime-calculator/">overtime calculator</a>.</p>
+<h2>Reading the PTO line</h2>
+<p>The PTO field is paid separately from worked holiday hours. Use it when policy grants a paid holiday benefit on top of pay for working, or when you did not work and received holiday PTO. Leave it at zero when working the holiday replaces the day-off benefit. Eligibility can reduce the line: part-time schedules may be pro-rated, new hires may face a waiting period, and some policies require working scheduled shifts before and after the holiday. Shift differentials may or may not be included in the PTO rate.</p>
+<h2>Taxes and stub checks</h2>
+<p>Holiday premium pay and holiday PTO are ordinary wages, subject to federal withholding under your W-4, Social Security to the wage base, Medicare, and state tax where it applies. There is no special federal holiday tax rate, and the premium portion is not excluded from taxable wages. On your stub, match holiday hours, multiplier, PTO hours and the rate used for each line. A $400 total at the defaults suggests straight time plus PTO with the premium omitted; $300 when you expected $500 suggests the PTO benefit was replaced by the worked shift.</p>
+"""
+HOL_FAQS = [
+ ("Does federal law require holiday premium pay?", "No. The Fair Labor Standards Act does not require pay for holidays not worked or premium pay for working a holiday. Those benefits normally come from employer policy, an employment contract, a collective bargaining agreement, a government-contract wage determination, or a state or public-sector rule that applies to the job."),
+ ("What is the premium portion of holiday pay?", "It is the amount above straight-time value. At $25 an hour for eight hours, straight time is $200 and time-and-a-half holiday pay is $300, so the premium portion is $100. Payroll may show that $100 as a separate line or blend it into one holiday-pay figure."),
+ ("Do paid holiday hours count toward overtime?", "Under federal rules, overtime is based on hours actually worked past 40 in a workweek, so paid holiday hours you did not work do not count toward that threshold. A union contract, employer policy or state rule can count them anyway, which is why stub treatment varies."),
+ ("Can I receive holiday PTO and worked holiday pay together?", "Yes, if policy grants both benefits separately. In the default example, worked holiday pay is $300 and eight PTO hours add $200, for $500 total. Some policies instead treat working the holiday as replacing the paid day off, in which case only the worked line is paid."),
+ ("Is holiday pay taxed differently from regular pay?", "No. Holiday premium pay and holiday PTO are ordinary wages for federal withholding, Social Security, Medicare and state tax where it applies. Withholding can look higher in a week containing both benefits because payroll annualises that paycheck, but annual tax follows the normal income brackets."),
+]
+HOL_SOURCES = [("US Department of Labor, Holiday Pay", "https://www.dol.gov/general/topic/workhours/holidays"), ("US Department of Labor, Handy Reference Guide to the FLSA", "https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa/")]
+
+RETRO_SECTIONS = """
+<p>A raise from $25 to $27 an hour, applied retroactively to 80 hours per pay period for three periods, produces $480 of gross back pay. The difference is $2 an hour, covered hours total 240, and $2 times 240 equals $480. That is gross: federal withholding, Social Security, Medicare and any state tax still come out before the money reaches your account.</p>
+<h2>The retro pay formula</h2>
+<p>Subtract the old rate from the new rate: $27 minus $25 is $2. Multiply hours per period by periods covered: 80 times 3 is 240 hours. Multiply difference by total hours: $2 times 240 is $480. Each covered period accounts for $160, which makes stub checking simple. If payroll paid only two periods, the gross line would read $320 and one period would be missing.</p>
+<table><thead><tr><th>Input</th><th>Default</th><th>Result</th></tr></thead><tbody>
+<tr><td>Old hourly rate</td><td>$25</td><td>-</td></tr>
+<tr><td>New hourly rate</td><td>$27</td><td>$2 hourly difference</td></tr>
+<tr><td>Hours and periods</td><td>80 x 3</td><td>240 covered hours</td></tr>
+<tr><td>Gross retro pay</td><td>-</td><td>$480</td></tr></tbody></table>
+<h2>The effective date decides the count</h2>
+<p>The period count runs from the raise effective date, not the date it was approved or announced. If a raise is effective March 1 but payroll implements it in the period ending April 15, every hour worked from March 1 at the old rate belongs in the calculation. Partial periods need actual hours rather than a full 80. Unpaid leave, a mid-period start and schedule changes all reduce covered hours. When hours vary by period, add the periods individually instead of multiplying one period by the count.</p>
+<h2>Overtime hours need their own adjustment</h2>
+<p>The default covers straight-time hours. Overtime hours in the retro period were paid at one and a half times the old rate, so they are owed one and a half times the difference: at a $2 raise, each overtime hour is owed $3, not $2. Ten overtime hours add $30 rather than $20. The same logic applies to percentage shift differentials, holiday premiums priced from the hourly rate, and PTO hours paid at the old rate in the covered window. List premium hours separately at their own multiplier.</p>
+<h2>How retro pay is taxed</h2>
+<p>Back wages are wages, treated as supplemental wages for federal withholding. When back pay is identified separately and supplemental conditions are met, an employer may withhold at the optional flat rate of 22%; otherwise the aggregate method combines it with regular wages. On $480, flat withholding is $105.60. Social Security at 6.2% takes $29.76 and Medicare at 1.45% takes $6.96, leaving $337.68 before state tax and benefit deductions. The 22% is withholding only; final tax follows normal brackets.</p>
+<table><thead><tr><th>Line</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Gross retro pay</td><td>-</td><td>$480.00</td></tr>
+<tr><td>Federal supplemental withholding</td><td>22%</td><td>-$105.60</td></tr>
+<tr><td>Social Security</td><td>6.2%</td><td>-$29.76</td></tr>
+<tr><td>Medicare</td><td>1.45%</td><td>-$6.96</td></tr>
+<tr><td>Estimated net before state tax</td><td>-</td><td>$337.68</td></tr></tbody></table>
+<h2>Year paid, and missing pieces</h2>
+<p>Retro pay is generally reported as wages in the year paid, even when hours were worked earlier. A raise effective in December but paid in January normally appears on the January year Form W-2, and Social Security and Medicare usually follow the payment year too. Verify the effective date, hours per period, and whether overtime, holiday and PTO hours were repriced. A retirement match set as a percentage of pay may owe a true-up on the $480, and percentage deductions such as a 401(k) deferral may be taken from the back-pay check itself.</p>
+"""
+RETRO_FAQS = [
+ ("Is retro pay taxed at 22%?", "Back wages are supplemental wages, so an employer that identifies them separately may withhold federal income tax at the optional flat 22% rate when IRS conditions are met. That is withholding, not a final tax rate. Your return applies normal brackets, and Social Security and Medicare also apply."),
+ ("Which hours count toward retro pay?", "Hours worked at the old rate between the raise's effective date and the first paycheck at the new rate. Use actual hours for partial periods, unpaid leave or schedule changes. In the default example, 80 hours across three periods gives 240 covered hours at a $2 difference."),
+ ("How are overtime hours handled in back pay?", "Overtime hours are owed the difference at the overtime multiplier. With a $2 raise, each time-and-a-half hour is owed $3 rather than $2. Price overtime, holiday premium and percentage-based shift differentials separately, then add them to the straight-time back pay for the covered periods."),
+ ("Does retro pay belong to the year worked or the year paid?", "Generally the year paid. Back wages are normally reported on that year's Form W-2 even when the hours were worked earlier, and Social Security and Medicare usually follow the payment year too. Statutory back-pay awards can follow special allocation rules, so check the stub and W-2."),
+ ("Why is my retro check smaller than the gross amount?", "Federal withholding, Social Security, Medicare and state tax come out first, and percentage-based deductions such as retirement deferrals, garnishments or union dues may also apply. On $480 of gross back pay, federal supplemental withholding and FICA alone leave $337.68 before state tax or benefit deductions."),
+]
+RETRO_SOURCES = [("IRS, bonuses and other supplemental wages including back wages", "https://www.irs.gov/newsroom/for-small-business-week-backup-withholding-rate-now-24-percent-bonuses-22-percent-workers-urged-to-do-a-paycheck-checkup"), ("IRS Publication 15-B, supplemental wage withholding", "https://www.irs.gov/pub/irs-pdf/p15b.pdf")]

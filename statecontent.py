@@ -285,3 +285,31 @@ STATE_CHECKS = {
 "washington": "Check a Washington stub for WA Cares and Paid Leave before calling the state layer zero. WA Cares is 0.58% of gross wages with no cap unless you hold an exemption. Paid Leave uses the employee share of the premium and stops at the wage cap. If one premium is missing, confirm exemption or employer payment in writing; if both are present, this estimate should track the stub closely.",
 "new-mexico": "Check a New Mexico stub after the federal standard deduction, dependent deduction and low- and middle-income exemption have been applied. Those last two items are now included in this calculator for joint and head of household filers where the rules allow them. Other New Mexico credits still depend on household details not asked for here, so a qualifying family can owe less than this estimate. No city wage tax is added.",
 }
+
+STATE_CONTENT.update({
+"virginia": {
+ "intro": "Virginia taxes wages in four brackets from 2% to 5.75%, after an $8,750 single standard deduction and a $930 exemption per person. On $75,000 single, Virginia tax is $3,498.40 and take-home pay is $2,234.39 every two weeks, after federal tax and FICA.",
+ "what": [
+  "The brackets are narrow at the bottom. Taxable income pays 2% to $3,000, 3% to $5,000, 5% to $17,000 and 5.75% above that, so most full-time workers sit in the top bracket on the last slice of pay. The standard deduction is $8,750 single or head of household and $17,500 married filing jointly for 2026, and each person on the return adds a $930 exemption. Virginia has no separate head of household standard deduction amount.",
+  "Virginia tax starts from federal adjusted gross income, so pre-tax 401(k) deferrals, Section 125 health premiums and payroll HSA contributions reduce Virginia wages as they reduce federal wages. There is no Virginia city or county income tax on wages and no employee unemployment or paid-leave premium to add. The stub lines are federal tax, Social Security, Medicare, Virginia tax and your own benefit elections."],
+ "example_title": "Worked example: $75,000 single in Virginia",
+ "example_note": "Taxable income is $75,000 minus the $8,750 standard deduction and one $930 exemption, leaving $65,320. The first $17,000 costs $720 through the lower brackets and the remaining $48,320 is taxed at 5.75%, giving $3,498.40 of Virginia tax. That is an effective state rate of about 4.66% of gross pay, even though the top bracket is 5.75%.",
+ "local_note": "Virginia localities do not levy an income tax on wages, so there is no city selector to set. If you live in Virginia and work in Maryland, West Virginia or Washington, DC, reciprocity and credit rules decide which state withholds; this page prices Virginia tax on Virginia wages only.",
+ "mistakes": [
+  "Multiplying salary by 5.75%. The top rate applies only above $17,000 of taxable income, after the standard deduction and exemptions. At $75,000 the shortcut overstates Virginia tax by about $814 a year.",
+  "Using the federal standard deduction. Virginia allows $8,750 single in 2026, far below the $16,100 federal amount. Copying the federal figure into a Virginia estimate understates state tax by roughly $422 at the top rate.",
+  "Claiming one exemption on a joint return. Each spouse and each dependent adds $930, worth $53.48 of tax at 5.75%. Forgetting a spouse and two children overstates Virginia tax by about $160 a year."],
+ "faqs": [
+  ("What is the Virginia income tax rate for 2026?",
+   "Virginia has four brackets: 2% on taxable income to $3,000, 3% to $5,000, 5% to $17,000 and 5.75% above $17,000. The same schedule applies to every filing status. Deductions and exemptions come off first, so your effective rate is lower than 5.75%."),
+  ("What is the Virginia standard deduction in 2026?",
+   "It is $8,750 for single and head of household filers and $17,500 for married couples filing jointly, provided you did not itemize on the federal return. Virginia requires the same choice as federal: itemize federally and you itemize on the Virginia return too."),
+  ("How much is the Virginia personal exemption?",
+   "Virginia allows $930 for yourself, $930 for a spouse on a joint return and $930 for each dependent claimed on the federal return. Extra exemptions apply at age 65 or over and for blindness; those are not included in this calculator."),
+  ("Does a 401(k) reduce Virginia tax?",
+   "Yes. Virginia taxable income starts from federal adjusted gross income, and pre-tax 401(k) deferrals are excluded from federal wages, so they are excluded from Virginia wages too. Section 125 health premiums and payroll HSA contributions get the same treatment on both returns."),
+  ("Do Virginia cities tax paychecks?",
+   "No. Virginia cities and counties do not levy an income tax on wages, so there is no local line to add to a Virginia stub. Commuters should still check reciprocity: living in Virginia and working in Maryland, West Virginia or DC changes which state withholds.")],
+},
+})
+STATE_CHECKS["virginia"] = "Check a Virginia stub against three numbers: the $8,750 or $17,500 standard deduction, $930 for each exemption claimed on Form VA-4, and the 5.75% top bracket on taxable income over $17,000. Virginia withholding uses its own VA-4 exemptions rather than the federal W-4, so a federal change does not move the state line. If you commute into Maryland, West Virginia or DC, confirm which state payroll is withholding for before querying the amount."
