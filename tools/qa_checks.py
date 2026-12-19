@@ -426,6 +426,11 @@ for marker in (".tool-actions .dark,.contact,.hero-nav .contact{",
         failures.append(f"Contact us primary green style missing {marker}")
 if ".tool-actions .outline,.contact" in color_block:
     failures.append("Contact us still in secondary white button rule")
+for marker in (".contact:link,.contact:visited,.contact:hover,.contact:active,",
+               ".hero-nav .contact:focus,.hero-nav .contact:focus-visible{",
+               "color:#ffffff!important}"):
+    if marker not in color_block:
+        failures.append(f"Contact us white font rule missing {marker}")
 
 # Table-overlap gate: no sideways-scrolling tables, no transparent sticky
 # first column; wide tables stack as label/value cards on mobile.
