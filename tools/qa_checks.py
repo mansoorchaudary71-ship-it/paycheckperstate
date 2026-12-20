@@ -381,13 +381,12 @@ for path in sorted(pages):
 print("dark pill gate done")
 
 # Package A floor gate: no coin/tool-arrow markup, un-tilted cards,
-# contrast fixes, sentence-case labels, solid header/sticky.
+# contrast fixes, sentence-case labels and solid header.
 pkg_block = css[css.rfind("Package A floor fixes"):]
 for selector in (".stub-back,.hero-card,.mini-stub,.calc .card:last-child{transform:none}",
                  ".hero-field{color:#435e64",
                  "color:#5d747a;letter-spacing:0;text-transform:none",
                  "header{background:#fff;backdrop-filter:none}",
-                 ".sticky-cta{background:#012d34;backdrop-filter:none",
                  "outline:3px solid var(--focus-dark)"):
     if selector not in pkg_block:
         failures.append(f"package A override missing {selector}")
@@ -417,7 +416,6 @@ for selector in (".hero-panel{background:",
                  ".calc .card:last-child{background:",
                  ".tool-card.dark{background:",
                  ".photo-tab .ov{background:",
-                 ".sticky-cta{background:",
                  ".fan-arrow{background:",
                  ".app-status:not(.success):not(.error):not(.offline),.skip-link,"):
     if selector not in pearl_block:
@@ -476,10 +474,11 @@ if summary_count != 42:
     failures.append(f"summary-table count {summary_count} != 36")
 print("porcelain ledger gate done")
 
-# Complete UI-states gate: empty, loading, error, offline, slow network,
-# zero search, permission, session, validation and success must all stay.
+# Complete UI-states gate: empty, error, offline, zero search,
+# permission, session, validation and success must all stay. The
+# slow-loading notice was removed at the user's request (2026-12-20).
 app_js = open(os.path.join(dist, "assets", "app.js")).read()
-for marker in ("updateEmptyState", "Loading interactive tools", "Slow connection",
+for marker in ("updateEmptyState",
                "window.addEventListener(\"offline\"", "serviceWorker",
                "No results for", "data-search-suggestion", "escapeHtml(input.value.trim())",
                "Copy was blocked by the browser", "download started",
@@ -527,15 +526,29 @@ for marker in ("--tap:44px", "min-height:var(--tap)",
         failures.append(f"UI audit CSS missing {marker}")
 print("UI audit gate done")
 
-# Persistent primary action gate (mobile sticky calculator shortcut).
-if ".sticky-cta" not in css or "body.has-sticky-cta" not in css:
-    failures.append("sticky calculator CTA CSS missing")
-for path in calculator_pages:
+# Removed mobile bottom bar / slow-loading notice gate (2026-12-20):
+# neither may return in markup, CSS or JS on any page.
+for marker in (".sticky-cta", "has-sticky-cta", "stickyNet", "stickyFreq"):
+    if marker in css or marker in app_js:
+        failures.append(f"removed mobile bottom bar marker still present: {marker}")
+for path in sorted(pages):
     raw = open(path).read()
     rel = os.path.relpath(path, dist)
-    if 'class="sticky-cta"' not in raw or 'href="#calc"' not in raw or 'id="calc"' not in raw:
-        failures.append(f"{rel} sticky calculator CTA missing")
-print("sticky CTA gate done")
+    for marker in ('class="sticky-cta"', 'id="stickyNet"', "has-sticky-cta",
+                   "Still loading. A slow connection",
+                   "Slow connection detected",
+                   "Slow connection: page content is ready"):
+        if marker in raw:
+            failures.append(f"{rel} removed notice/bar still present: {marker}")
+for marker in ("Still loading. A slow connection", "Slow connection detected",
+               '"Loading page..."'):
+    if marker in app_js:
+        failures.append(f"removed slow-loading notice still in app.js: {marker}")
+for path in calculator_pages:
+    raw = open(path).read()
+    if 'id="calc"' not in raw:
+        failures.append(f"{os.path.relpath(path, dist)} calculator section missing")
+print("removed mobile bar and slow-loading notice gate done")
 # Flexible money-input gate (Postel: accept $75,000 / 75k, show grouped digits).
 app_js = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
 for marker in ("function parseAmount", "MONEY_FIELDS", "formatMoneyField"):
@@ -641,12 +654,12 @@ for marker in ("grid-template-columns:11fr 9fr","max-width:72ch",
         failures.append(f"rulebook marker missing {marker}")
 app_raw = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
 for marker in ("function initRulebook()","Updated for 2026 Federal & State Tax Brackets",
-               "How this is calculated","stickyNet","Advanced deductions"):
+               "How this is calculated","Advanced deductions"):
     if marker not in app_raw and marker not in open(os.path.join(ROOT,"build.py"),encoding="utf-8").read():
         failures.append(f"rulebook control missing {marker}")
 texas_raw2 = open(os.path.join(dist,"texas-paycheck-calculator","index.html"),encoding="utf-8").read()
-if 'id="stickyNet"' not in texas_raw2 or "Advanced deductions +" not in texas_raw2:
-    failures.append("texas sticky net / advanced deductions missing")
+if "Advanced deductions +" not in texas_raw2:
+    failures.append("texas advanced deductions missing")
 print("fintech rulebook gate done")
 
 # Homepage hero No.6 gate: phone banking + card behind, engine figures,
@@ -668,7 +681,7 @@ print("phone hero gate done")
 
 
 # Digit animation gate (No.5 + No.1): odometer, mint flash, delta chip,
-# quiet row slide, reduced-motion off switch, sticky settled value.
+# quiet row slide and reduced-motion off switch.
 for marker in ("function animateFigure(", "odo-strip", "delta-chip",
                "digit-flash", "row-moved", "dataset.displayValue",
                'matchMedia("(prefers-reduced-motion: reduce)")'):
@@ -800,7 +813,7 @@ for marker in ("function initStateSwap()", "function loadStatePage(",
                "function initPageContent()", "history.pushState",
                "history.replaceState", 'window.addEventListener("popstate"',
                "captureCalcInputs()", "restoreCalcInputs(",
-               "fetchStatePage(", "main-swap-in", "function updateStickyNet()",
+               "fetchStatePage(", "main-swap-in",
                "window.location.href = url"):
     if marker not in app_raw:
         failures.append(f"state swap JS missing {marker}")

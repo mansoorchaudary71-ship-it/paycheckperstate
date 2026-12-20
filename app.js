@@ -497,7 +497,6 @@ function calc() {
     note: "Estimate only, not tax advice. Built in your browser from your current inputs."
   };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 async function copySummary(button) {
   if (!currentSummary) {
@@ -1065,7 +1064,6 @@ function overtime() {
     note: "Gross pay before taxes and deductions. Estimate only.", columns: ["This week"],
     headlineLabel: "Gross pay for the week", headlineValue: regPay + otPay };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 function ntcalc() {
   clampInputs();
@@ -1110,7 +1108,6 @@ function ntcalc() {
     columns: ["Amount"], headlineLabel: "Estimated deduction", headlineValue: deduction,
     note: "Federal deduction estimate only. FICA still applies to all overtime pay, subject to the Social Security wage base and additional Medicare threshold; state tax may still apply. Qualified overtime is the FLSA-required premium portion.", };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 
 function severance() {
@@ -1150,7 +1147,6 @@ function severance() {
     note: "Severance is taxable wages. Federal withholding uses the 22% supplemental rate; final tax is settled on your return. Estimate only.",
     };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 function holidaypay() {
   clampInputs();
@@ -1181,7 +1177,6 @@ function holidaypay() {
     note: "Gross pay before taxes. Federal law does not require holiday premium pay; your employer policy or contract sets the multiplier.",
     };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 function retropay() {
   clampInputs();
@@ -1218,7 +1213,6 @@ function retropay() {
     note: "Back pay is taxable wages in the year paid. Withholding estimate uses the 22% supplemental rate plus FICA; final tax settles on your return.",
     };
   if (isEmpty) currentSummary = null;
-  updateStickyNet();
 }
 
 /* Complete interface states shared by every page. */
@@ -1242,15 +1236,9 @@ function clearPageInputs() {
   showStatus("Inputs cleared. No account or session was stored.", "success", 4200);
 }
 function initUiStates() {
-  window.__paycheckReady = true;
   const status = document.getElementById("appStatus");
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  const slowConnection = connection &&
-    (connection.saveData || ["slow-2g", "2g"].includes(connection.effectiveType));
   if (!navigator.onLine) {
     showStatus("You are offline. Saved calculators still work; reconnect for the newest pages.", "offline", 0);
-  } else if (slowConnection) {
-    showStatus("Slow connection detected. Tools are ready; photos and new pages may take longer.", "offline", 6500);
   } else if (status) {
     status.hidden = true;
   }
@@ -1290,12 +1278,6 @@ function initUiStates() {
     if (url.origin !== window.location.origin ||
         (url.pathname === window.location.pathname && url.hash)) return;
     progress?.classList.add("active");
-    showStatus(navigator.onLine ? "Loading page..." : "Offline: opening the saved copy if available...", "", 0);
-    setTimeout(() => {
-      if (window.__paycheckReady) {
-        showStatus("Still loading. A slow connection can delay the next page; this page remains usable.", "offline", 0);
-      }
-    }, 4500);
   });
   window.addEventListener("pageshow", () => progress?.classList.remove("active"));
 
@@ -1387,21 +1369,9 @@ function initUiStates() {
 }
 
 
-function updateStickyNet() {
-  const stickyNet = document.getElementById("stickyNet");
-  if (!stickyNet) return;
-  const source = document.getElementById("net") ||
-    document.querySelector(".calc .result");
-  if (source) stickyNet.textContent =
-    source.dataset.displayValue || source.textContent.trim();
-  const stickyFreq = document.getElementById("stickyFreq");
-  const freq = document.getElementById("freq");
-  if (stickyFreq) stickyFreq.textContent = freq
-    ? freq.options[freq.selectedIndex].textContent : "estimated net";
-}
 
-/* Fintech rulebook controls: segmented pills, affixes, trust badge,
-   live mobile take-home bar. Logic and figures untouched. */
+/* Fintech rulebook controls: segmented pills, affixes and trust badge.
+   Logic and figures untouched. */
 function initRulebook() {
   const affixes = {gross:["$","/yr"],hourly:["$","/hr"],hpw:["","/wk"],
     k401:["","%"],otherPretax:["$","/yr"],step3:["$",""],step4a:["$",""],
@@ -1464,17 +1434,6 @@ function initRulebook() {
       const link = document.createElement("a"); link.className = "how-link";
       link.href = "/methodology/"; link.textContent = "How this is calculated";
       summary.appendChild(link);
-    }
-  }
-  const stickyNet = document.getElementById("stickyNet");
-  if (stickyNet) {
-    updateStickyNet();
-    if (!stickyNet.dataset.bound) {
-      stickyNet.dataset.bound = "1";
-      document.addEventListener("input",
-        () => requestAnimationFrame(updateStickyNet), {passive:true});
-      document.addEventListener("change",
-        () => requestAnimationFrame(updateStickyNet), {passive:true});
     }
   }
 }
@@ -1712,14 +1671,6 @@ async function loadStatePage(url, push, restoreScroll) {
         "", window.location.href);
     }
     main.replaceWith(document.importNode(newMain, true));
-    const oldSticky = document.querySelector(".sticky-cta");
-    const newSticky = doc.querySelector(".sticky-cta");
-    if (newSticky && !oldSticky) {
-      document.getElementById("main")
-        .after(document.importNode(newSticky, true));
-    } else if (!newSticky && oldSticky) {
-      oldSticky.remove();
-    }
     document.body.className = doc.body.className;
     syncHeadFrom(doc);
     if (push) history.pushState({ stateSwap: true, scrollY: 0 }, "", url);
@@ -1772,8 +1723,8 @@ function initStateSwap() {
     }
     return { link, url };
   };
-  /* Capture phase, so the generic "Loading page..." handler in
-     initUiStates sees the prevented default and stays out of the way. */
+  /* Capture phase, so in-place state changes win over ordinary
+     link handling. */
   document.addEventListener("click", event => {
     const hit = eligibleLink(event);
     if (!hit) return;

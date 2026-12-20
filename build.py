@@ -869,32 +869,18 @@ table,.result-figure,.summary td,.summary th{font-variant-numeric:tabular-nums}
  *,*::before,*::after{animation-duration:.01ms!important;
   animation-iteration-count:1!important;transition-duration:.01ms!important;
   scroll-behavior:auto!important}}
-/* Persistent primary action (Amazon redesign lesson): calculator pages keep
-   one clear next step within thumb reach on mobile. */
-.sticky-cta{display:none}
-@media(max-width:760px){
- body.has-sticky-cta{padding-bottom:76px}
- .sticky-cta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;
-  align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;
-  border-radius:999px;background:rgba(1,45,52,.94);color:#eafff2;
-  box-shadow:0 18px 40px rgba(1,45,52,.35);backdrop-filter:blur(12px)}
- .sticky-cta span{font-size:14px;font-weight:450;line-height:1.25}
- .sticky-cta a{flex:none;min-height:44px;display:inline-flex;align-items:center;
-  padding:10px 18px;border-radius:999px;background:#e7f6ec;color:#0b5a43;
-  font-weight:450;text-decoration:none}
- .app-status{bottom:88px}}
 """
 EXTRA_CSS += """
 /* Dark pill buttons sitewide (user screenshot shape, 2026-12-19): wide
    pill, thin light outline, centred white text, no arrow chip.
    Colour No.13 Midnight Petrol #0a2e3a — sits naturally against the
    site's deep-teal hero and cream/white backgrounds. On dark surfaces
-   (hero panel, dark summary card, sticky bar, footer) a lighter petrol
+   (hero panel, dark summary card, footer) a lighter petrol
    with a pale outline keeps the pill defined instead of disappearing.
    Search pill (input-like) and round fan/arrow navigation keep their
    shapes; mint stays only on non-button labels (pills, tags, chips). */
 .btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),
-.rail-cta,.contact,.sticky-cta a{
+.rail-cta,.contact{
  background:#0a2e3a!important;color:#fff!important;
  border:1px solid rgba(255,255,255,.55);border-radius:999px;
  font-weight:500;letter-spacing:.1px;text-align:center;
@@ -907,30 +893,29 @@ button:not(.search-btn):not(.search-close):not(.fan-arrow){
 .contact{padding:12px 30px!important;min-height:46px;
  display:inline-flex;align-items:center}
 .btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
-.rail-cta:hover,.contact:hover,.sticky-cta a:hover{
+.rail-cta:hover,.contact:hover{
  background:#113d4d!important;color:#fff!important;
  transform:translateY(-1px);
  box-shadow:0 14px 30px rgba(10,46,58,.36),
   inset 0 1px 0 rgba(255,255,255,.20)!important}
 .btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,
-.rail-cta:active,.contact:active,.sticky-cta a:active{
+.rail-cta:active,.contact:active{
  background:#08242f!important;color:#fff!important;
  transform:translateY(0) scale(.98);
  box-shadow:0 6px 16px rgba(10,46,58,.30)!important}
 .btn:focus-visible,button:focus-visible,.rail-cta:focus-visible,
-.contact:focus-visible,.sticky-cta a:focus-visible{
+.contact:focus-visible{
  outline:3px solid #7fc8b8;outline-offset:3px}
 .btn-arrow{display:none!important}
 /* dark surfaces: lighter petrol fill + pale outline */
 .hero .btn,.hero-nav .contact,
-.calc .card:last-child .dl-row button,.sticky-cta a{
+.calc .card:last-child .dl-row button{
  background:#124354!important;color:#fff!important;
  border:1px solid rgba(255,255,255,.65)}
 .hero .btn:hover,.hero-nav .contact:hover,
-.calc .card:last-child .dl-row button:hover,.sticky-cta a:hover{
+.calc .card:last-child .dl-row button:hover{
  background:#17536a!important;color:#fff!important}
 .calc .card:last-child .dl-row button{padding:13px 24px;min-height:48px}
-.sticky-cta a{padding:10px 24px;min-height:46px}
 /* active state tab joins the dark pill system */
 .rail-nav a.on{background:#0a2e3a;color:#fff;font-weight:500;
  border:1px solid rgba(255,255,255,.55);
@@ -983,7 +968,6 @@ table.summary-table th,.calc .card:last-child table.summary-table th{
 .fan-arrow{font-size:24px}
 .foot-links a:focus-visible,.foot-states a:focus-visible{
  outline:3px solid var(--focus-dark);outline-offset:3px}
-.sticky-cta{background:#012d34;backdrop-filter:none;box-shadow:none}
 .rail-bar i{width:100%;transition:transform .35s ease;transform-origin:left}
 .nav a:not(.logo)::after,.hero-nav a:not(.logo):not(.contact):not(.arrow)::after{right:0;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
 .nav a:not(.logo):hover::after,.hero-nav a:not(.logo):not(.contact):not(.arrow):hover::after{transform:scaleX(1)}
@@ -1014,19 +998,19 @@ EXTRA_CSS += """
    pearl sweep over the Midnight Petrol pill, lit top edge, soft pearl
    halo. Shape, colour and text unchanged; hover shines brighter. */
 .btn,button:not(.search-btn):not(.search-close):not(.fan-arrow),
-.rail-cta,.sticky-cta a{
+.rail-cta{
  background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,rgba(210,245,235,.11) 52%,transparent 65%)!important;
  box-shadow:0 10px 24px rgba(10,46,58,.30),0 6px 22px rgba(160,235,215,.14),
   inset 0 1px 0 rgba(255,255,255,.30),
   inset 0 -12px 24px rgba(190,240,225,.06)!important}
 .btn:hover,button:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
-.rail-cta:hover,.sticky-cta a:hover{
+.rail-cta:hover{
  background-image:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.10) 48%,rgba(210,245,235,.16) 52%,transparent 68%)!important;
  box-shadow:0 14px 30px rgba(10,46,58,.36),0 8px 26px rgba(160,235,215,.20),
   inset 0 1px 0 rgba(255,255,255,.34),
   inset 0 -12px 24px rgba(190,240,225,.08)!important}
 .btn:active,button:not(.search-btn):not(.search-close):not(.fan-arrow):active,
-.rail-cta:active,.sticky-cta a:active{
+.rail-cta:active{
  box-shadow:0 6px 16px rgba(10,46,58,.30),0 4px 14px rgba(160,235,215,.10),
   inset 0 1px 0 rgba(255,255,255,.22)!important}
 /* Pearl Sheen uniformly on dark teal surfaces (2026-12-19): the
@@ -1058,10 +1042,6 @@ EXTRA_CSS += """
 .photo-tab .ov{background:
  linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 48%,rgba(210,245,235,.09) 52%,transparent 65%),
  linear-gradient(transparent,rgba(1,45,52,.93))}
-.sticky-cta{background:
- linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 48%,rgba(210,245,235,.09) 52%,transparent 65%),
- #012d34;
- box-shadow:inset 0 1px 0 rgba(210,245,235,.16)}
 .fan-arrow{background:
  linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,rgba(210,245,235,.45) 52%,transparent 65%),
  #e7f6ec;
@@ -1283,7 +1263,7 @@ h3,h4,h5,h6,.rail-head,details summary,.adv summary{
  letter-spacing:-.02em;line-height:1.3}
 .nav,.hero-nav,.crumb,.rail-nav,.drop-menu,.search-btn,.search-results,
 label,.check,input,select,textarea,button,.btn,.contact,.rail-cta,
-.dl-row button,.sticky-cta,footer,.foot-links,.foot-states,
+.dl-row button,footer,.foot-links,.foot-states,
 .pill,.tool-tag,.tool-badge,.tool-chip{font-family:var(--font-body)}
 label,.check{font-weight:500}
 input,select,textarea,.search-head input{font-weight:500}
@@ -1398,13 +1378,13 @@ summary:after{color:#059669}
 .tool-mini i.on,.tool-card.dark .tool-mini i.on,
 .tool-card.guides .tool-mini i.on{background:#059669}
 /* Primary actions: Emerald Forest Green */
-a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),.hero .btn,.rail-cta,.sticky-cta a,.tool-actions .dark,.contact,.hero-nav .contact{
+a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),.hero .btn,.rail-cta,.tool-actions .dark,.contact,.hero-nav .contact{
  background:#059669!important;background-image:none!important;color:#ffffff!important;
  border:1px solid #059669!important;box-shadow:0 4px 16px rgba(5,150,105,.22)!important}
-a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,.hero .btn:hover,.rail-cta:hover,.sticky-cta a:hover,
+a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,.hero .btn:hover,.rail-cta:hover,
 .tool-actions .dark:hover,.contact:hover,.hero-nav .contact:hover{background:#047857!important;color:#ffffff!important;
  border-color:#047857;box-shadow:0 6px 20px rgba(4,120,87,.26)!important}
-a.btn.btn:active,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):active,.hero .btn:active,.rail-cta:active,.sticky-cta a:active,
+a.btn.btn:active,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):active,.hero .btn:active,.rail-cta:active,
 .contact:active,.hero-nav .contact:active{
  background:#047857!important;color:#ffffff!important}
 /* Secondary actions: white, slate border */
@@ -1508,7 +1488,7 @@ table.summary-table tbody tr.fin td,table.summary-table tbody tr.fin:hover td,
 .wide-table td{border-bottom:1px solid #e2e8f0}
 .wide-table td:before{color:#475569}
 .wide-table td:first-child{color:#0f172a}
-/* Footer, sticky bar, search, status: light surfaces, no heavy dark */
+/* Footer, search and status: light surfaces, no heavy dark */
 footer{background:#ffffff;color:#475569;border-top:1px solid #e2e8f0}
 .foot .logo,.foot .logo:hover{color:#0f172a}
 footer p,footer .small{color:#475569}
@@ -1520,8 +1500,6 @@ footer p a:hover{color:#047857!important}
 .foot-links a:focus-visible,.foot-states a:focus-visible{
  background:#f1f5f9;border-color:#a7f3d0;color:#065f46;
  box-shadow:0 4px 12px rgba(15,23,42,.06);outline:3px solid rgba(5,150,105,.35)}
-.sticky-cta{background:#ffffff;color:#334155;border:1px solid #e2e8f0;
- box-shadow:0 8px 24px rgba(15,23,42,.10)}
 .search-overlay{background:rgba(15,23,42,.45)}
 .search-panel{background:#ffffff;box-shadow:0 24px 60px rgba(15,23,42,.18)}
 .search-head{background:#f8fafc;border-bottom:1px solid #e2e8f0}
@@ -1614,18 +1592,14 @@ table{border-radius:12px}
 .segmented button:hover{border-color:#059669!important}
 .sr-select{position:absolute!important;width:1px!important;height:1px!important;
  opacity:0;pointer-events:none}
-.sticky-net{display:flex;flex-direction:column;line-height:1.2}
-.sticky-net small{font-size:12px;color:#475569;font-weight:600}
-.sticky-net b{font-size:18px;color:#0f172a;font-variant-numeric:tabular-nums;
- font-feature-settings:"tnum" 1,"cv05" 1}
 /* AA: white on #059669 is ~3.8:1; text-bearing primaries/links use
    #047857 (~5.5:1). #059669 remains the accent/bar/focus colour. */
 a{color:#047857}
 a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),
-.hero .btn,.rail-cta,.sticky-cta a,.tool-actions .dark,.contact,
+.hero .btn,.rail-cta,.tool-actions .dark,.contact,
 .hero-nav .contact{background:#047857!important;border-color:#047857!important}
 a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
-.hero .btn:hover,.rail-cta:hover,.sticky-cta a:hover,.tool-actions .dark:hover,
+.hero .btn:hover,.rail-cta:hover,.tool-actions .dark:hover,
 .contact:hover,.hero-nav .contact:hover{background:#065f46!important;
  border-color:#065f46!important}
 .rail-nav a.on{background:#047857;border-color:#047857}
@@ -1634,7 +1608,6 @@ a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):h
 @media(max-width:767px){
  .card,.stat,details,.tool-card,.calc .card{padding:16px}
  .wrap{padding:16px 16px 64px}
- .sticky-cta{gap:16px;padding:8px 16px}
  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
  table.summary-table{display:table;overflow:visible}}
 """
@@ -2008,8 +1981,6 @@ def page(slug,title,desc,body,schema=None):
  is_calc='calculator' in slug
  if is_calc and 'id="calc"' not in body:
   body=body.replace('<section class="calc">','<section class="calc" id="calc">',1)
- sticky=('<nav class="sticky-cta" aria-label="Live take-home summary"><span class="sticky-net"><small>Net take-home</small><b id="stickyNet">—</b><small id="stickyFreq"></small></span>'
-         '<a href="#calc">Calculate my pay</a></nav>') if is_calc else ''
  canon=SITE_URL+'/'+(slug+'/' if slug else '')
  sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"url":canon}
  sch.setdefault('dateModified',UPDATED_DATE_ISO)
@@ -2028,15 +1999,14 @@ def page(slug,title,desc,body,schema=None):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Paycheck Per State take-home pay calculators"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/og.png"><meta name="theme-color" content="#f8fafc"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 {FONT_LINKS}
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}"><script type="application/ld+json">{json.dumps(sch)}</script><script type="application/ld+json">{json.dumps(bc)}</script></head>
-<body class="{"home" if not slug else "page"}{" has-sticky-cta" if is_calc else ""}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a>{header_links()}<span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
-<main class="wrap" id="main">{body}</main>{sticky}
+<body class="{"home" if not slug else "page"}"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="/" aria-label="Paycheck Per State home">Paycheck</a>{header_links()}<span class="sp"></span><button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-label="Search states, guides and calculators"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button><a class="contact" href="/contact/">Contact us</a></nav></header>
+<main class="wrap" id="main">{body}</main>
 <footer><div class="foot"><a class="logo" href="/">{BRAND}</a><p>Free paycheck estimates by state. Estimates only, not tax advice.</p>
 <p class="foot-links"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a><a href="/disclaimer/">Disclaimer</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a><a href="/photo-credits/">Photo Credits</a></p>
 <nav class="foot-states" aria-label="State calculators">{''.join(f'<a href="/{x['slug']}-paycheck-calculator/">{x['name']}</a>' for x in STATES)}<a href="/severance-pay-calculator/">Severance</a><a href="/holiday-pay-calculator/">Holiday pay</a><a href="/retro-pay-calculator/">Retro pay</a><a href="/overtime-calculator/">Overtime</a><a href="/no-tax-on-overtime-calculator/">No tax on overtime</a><a href="/blog/">Guides</a></nav>
 <p class="small">{BRAND} is founded and operated by Muhammad Mansoor Haidar, Founder &amp; Lead Operator, Lahore, Pakistan. Email <a href="mailto:support@paycheckperstate.com">support@paycheckperstate.com</a> or use the <a href="/contact/">contact form</a>, Monday to Saturday, 09:00 to 18:00 PKT. Independent site: not affiliated with the IRS or any state revenue department.</p>
 <p class="small">Last updated {UPDATED_DATE}. Tax figures are date-stamped on each page and reviewed every January and after any state rate change.</p></div></footer>
-<div class="page-progress" id="pageProgress" aria-hidden="true"></div><div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><noscript><style>#appStatus{{display:none}}</style><div class="noscript-note">Interactive calculators, search and downloads need JavaScript. The worked examples and guides on this page still work without it.</div></noscript><script>window.__paycheckReady=false;setTimeout(function(){{if(!window.__paycheckReady){{var s=document.getElementById('appStatus'),t=document.getElementById('appStatusText');if(s&&t){{s.classList.add('offline');t.textContent='Slow connection: page content is ready, interactive tools are still loading.';}}}}}} ,2500);</script>
-<script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>"""
+<div class="page-progress" id="pageProgress" aria-hidden="true"></div><div class="app-status" id="appStatus" role="status" aria-live="polite" hidden><span id="appStatusText"></span></div><noscript><style>#appStatus{{display:none}}</style><div class="noscript-note">Interactive calculators, search and downloads need JavaScript. The worked examples and guides on this page still work without it.</div></noscript><script src="/assets/app.js?v={ASSET_V}" defer></script></body></html>"""
  d=os.path.join(OUT,slug) if slug else OUT; os.makedirs(d,exist_ok=True)
  open(os.path.join(d,'index.html'),'w').write(html_doc); return canon
 def download_row():
@@ -2346,7 +2316,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 19, 2026</h2><ul><li>Changing state no longer refreshes the page: picking a state in the Switch-state table, the ranking table, the header States menu, the footer or search loads that state's calculator in place, with the address bar and title updated, Back and Forward working, the page opening at the top, and pay figures already entered carried across to the new state. Figures unchanged.</li><li>The header no longer overlaps page content while scrolling: on every page it now scrolls away with the page instead of staying fixed over the text, while keeping the green-to-white gradient bond at the top. Figures unchanged.</li><li>Header and hero are now bonded on every inner page like the homepage: the breadcrumb sits inside the green-to-white gradient hero and the header sits transparently inside the same gradient, with no white strip or border cut between them. The six homepage tool cards are now clickable anywhere on the card, and state pages open at the top instead of jumping down to the state tabs. Figures unchanged.</li><li>The estimate note under the state paycheck results was shortened. Figures unchanged.</li><li>The note under the Excel, PDF and Copy summary buttons was removed from every calculator. Figures unchanged.</li><li>Mobile header spacing set uniform: the same distance between the logo and States as between States, Tools and Guides, on the homepage and every inner page. Figures unchanged.</li><li>Excel and PDF downloads rebuilt as professional reports for each calculator, with the tool title, headline result, your inputs, full results table and notes. The Excel file structure was corrected so spreadsheet apps open the report instead of showing an empty sheet. Tax-year label pills above tool headings were removed. Figures unchanged.</li><li>Green-to-white gradient blending now applies uniformly on every page: homepage, calculators, guides and company pages share one continuous hero gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Summary tiles fixed: take-home per year, per month and keep-rate tiles now keep the same shape and font size while figures change; only the digits roll. Figures unchanged.</li><li>Homepage hero background is now one green-to-white gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Premium motion added sitewide: the active state tab and filing-status and pay-frequency pills now glide instead of jumping, a take-home breakdown bar re-flows as figures change, header menus and search grow from their button with staggered items, and FAQ and advanced-deduction sections open smoothly. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 20, 2026</h2><ul><li>Removed the slow-loading notice and the fixed mobile bottom take-home and Calculate my pay bar from calculator pages. Figures unchanged.</li></ul><h2>December 19, 2026</h2><ul><li>Changing state no longer refreshes the page: picking a state in the Switch-state table, the ranking table, the header States menu, the footer or search loads that state's calculator in place, with the address bar and title updated, Back and Forward working, the page opening at the top, and pay figures already entered carried across to the new state. Figures unchanged.</li><li>The header no longer overlaps page content while scrolling: on every page it now scrolls away with the page instead of staying fixed over the text, while keeping the green-to-white gradient bond at the top. Figures unchanged.</li><li>Header and hero are now bonded on every inner page like the homepage: the breadcrumb sits inside the green-to-white gradient hero and the header sits transparently inside the same gradient, with no white strip or border cut between them. The six homepage tool cards are now clickable anywhere on the card, and state pages open at the top instead of jumping down to the state tabs. Figures unchanged.</li><li>The estimate note under the state paycheck results was shortened. Figures unchanged.</li><li>The note under the Excel, PDF and Copy summary buttons was removed from every calculator. Figures unchanged.</li><li>Mobile header spacing set uniform: the same distance between the logo and States as between States, Tools and Guides, on the homepage and every inner page. Figures unchanged.</li><li>Excel and PDF downloads rebuilt as professional reports for each calculator, with the tool title, headline result, your inputs, full results table and notes. The Excel file structure was corrected so spreadsheet apps open the report instead of showing an empty sheet. Tax-year label pills above tool headings were removed. Figures unchanged.</li><li>Green-to-white gradient blending now applies uniformly on every page: homepage, calculators, guides and company pages share one continuous hero gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Summary tiles fixed: take-home per year, per month and keep-rate tiles now keep the same shape and font size while figures change; only the digits roll. Figures unchanged.</li><li>Homepage hero background is now one green-to-white gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Premium motion added sitewide: the active state tab and filing-status and pay-frequency pills now glide instead of jumping, a take-home breakdown bar re-flows as figures change, header menus and search grow from their button with staggered items, and FAQ and advanced-deduction sections open smoothly. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -2600,7 +2570,7 @@ def build():
  for slug,title,text in trust:
   urls.append(page(slug,f'{title} | {BRAND}',trust_desc[slug],f'<section class="page-hero"><div class="copy"><p class="pill">{BRAND}</p><h1>{title}</h1><p class="lede">{text}</p></div><aside class="mini-stub"><span class="lab">Last updated</span><div class="big" style="font-size:34px">{UPDATED_DATE}</div><div class="row"><span>Estimates only</span><b>Not tax advice</b></div></aside></section>'+extra.get(slug,'')+f'<p class="small">Last updated {UPDATED_DATE}.</p>'))
  # 404, robots, sitemap
- open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192">{FONT_LINKS}<link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body class="page"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a>{header_links(SITE_URL)}<a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><section class="page-hero"><nav class="crumb" aria-label="Breadcrumb"><a href="{SITE_URL}/">Home</a><span>/</span>Page not found</nav><div class="copy"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main>'+f'<div class="app-status" id="appStatus" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="appStatusText">Loading interactive tools...</span></div><script>window.__paycheckReady=false;</script><script src="{SITE_URL}/assets/app.js?v={ASSET_V}" defer></script></body></html>')
+ open(os.path.join(OUT,'404.html'),'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | {BRAND}</title><meta name="description" content="That page does not exist. Open the state paycheck calculators instead."><meta name="robots" content="noindex"><link rel="icon" href="{SITE_URL}/assets/favicon-192.png" type="image/png" sizes="192x192">{FONT_LINKS}<link rel="stylesheet" href="{SITE_URL}/assets/style.css?v={ASSET_V}"></head><body class="page"><a class="skip-link" href="#main">Skip to content</a><header><nav class="nav" aria-label="Main"><a class="logo" href="{SITE_URL}/" aria-label="Paycheck Per State home">Paycheck</a>{header_links(SITE_URL)}<a class="contact" href="{SITE_URL}/contact/">Contact us</a></nav></header><main class="wrap" id="main"><section class="page-hero"><nav class="crumb" aria-label="Breadcrumb"><a href="{SITE_URL}/">Home</a><span>/</span>Page not found</nav><div class="copy"><h1>Page not found</h1><p>That page does not exist. Pick your state from the calculator hub instead.</p><p><a class="btn" href="{SITE_URL}/paycheck-calculator/">All state calculators</a></p><p>'+''.join(f'<a href="{SITE_URL}/{x["slug"]}-paycheck-calculator/">{x["name"]}</a> ' for x in STATES)+'</p></main>'+f'<div class="app-status" id="appStatus" role="status" aria-live="polite" hidden><span id="appStatusText"></span></div><script src="{SITE_URL}/assets/app.js?v={ASSET_V}" defer></script></body></html>')
  open(os.path.join(OUT,'ads.txt'),'w').write('# No authorized advertising sellers are listed yet. This file will name the publisher account before any ads are served.\n')
  open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
  sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{UPDATED_DATE_ISO}</lastmod></url>\n' for u in urls)+'</urlset>\n'

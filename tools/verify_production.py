@@ -96,7 +96,7 @@ report("operator attribution retained",
        and "support@paycheckperstate.com" in home)
 contact = open(os.path.join(DIST, "contact", "index.html"), encoding="utf-8").read()
 report("contact form present", 'id="contactForm"' in contact and 'action="mailto:support@paycheckperstate.com"' in contact)
-report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"','Slow connection')) and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
+report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"')) and 'Slow connection' not in home and 'sticky-cta' not in home and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
 
 # 5. Hero preview = Texas, carousel starts with Texas.
 report("phone hero is Texas $5,132.71 / 82.1%",
