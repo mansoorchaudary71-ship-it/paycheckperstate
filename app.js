@@ -1937,45 +1937,74 @@ if (document.readyState === "loading")
 else
   initSearch();
 
-/* 7E Focused Explorer (homepage): salary switch + pin up to 3 states. */
+/* 7E Focused Explorer (homepage): map + table + compare tray, poster layout.
+   Metrics come from the same computePay engine as the calculators. */
 (function () {
   const root = document.getElementById("compareStates");
   if (!root || typeof TAX === "undefined") return;
-  let salary = 75000;
+  let salary = 75000, metric = "burden";
   const pinned = ["texas", "florida", "illinois"];
-  const netOf = slug => {
+  const slugs = [...root.querySelectorAll("[data-cmp-row]")].map(r => r.dataset.cmpRow);
+  const resultOf = slug => {
     const st = TAX.states[slug];
     return computePay(st, { gross: salary, status: "single", k401Pct: 0, other: 0,
       children: 0, otherDeps: 0, step3: 0, step4a: 0, step4b: 0, step4c: 0,
       periods: 26, localId: "none", localRate: 0,
       payrollOn: new Set((st.payroll || []).map(i => i.id)),
-      bonus: 0, bonusMethod: "flat" }).net;
+      bonus: 0, bonusMethod: "flat" });
+  };
+  const burdenOf = r => r.state + r.items.reduce((a, i) => a + i[1], 0);
+  const valueOf = (r) => metric === "income" ? r.state
+    : metric === "takehome" ? r.net
+    : metric === "keep" ? r.net / salary * 100 : burdenOf(r);
+  const fmt = v => metric === "keep" ? v.toFixed(1) + "%" : money(v);
+  const shade = t => {
+    const lo = [143, 208, 168], dk = [4, 92, 63];
+    return "rgb(" + lo.map((c, i) => Math.round(c + (dk[i] - c) * t)).join(",") + ")";
   };
   function render() {
-    const nets = {};
-    root.querySelectorAll("[data-cmp-row]").forEach(row => {
-      nets[row.dataset.cmpRow] = netOf(row.dataset.cmpRow);
-    });
-    const order = Object.keys(nets).sort((a, b) => nets[b] - nets[a]);
+    const res = {}, vals = {};
+    slugs.forEach(slug => { res[slug] = resultOf(slug); vals[slug] = valueOf(res[slug]); });
+    const hi = Math.max(...slugs.map(s => burdenOf(res[s]))) || 1;
+    const order = [...slugs].sort((a, b) =>
+      metric === "takehome" || metric === "keep" ? vals[b] - vals[a] : vals[a] - vals[b]);
     const tbody = root.querySelector("tbody");
     order.forEach((slug, i) => {
       const row = root.querySelector(`[data-cmp-row="${slug}"]`);
-      row.querySelector("[data-cmp-net]").textContent = money(nets[slug]);
+      row.querySelector("[data-cmp-cost]").textContent = fmt(vals[slug]);
       const badge = row.querySelector("[data-cmp-badge]");
       badge.textContent = i < 2 ? "LOWEST" : i < 5 ? "LOW" : i < 9 ? "MEDIUM" : "HIGH";
-      badge.className = "cmp7-badge" + (i < 5 ? "" : i < 9 ? " mid" : " high");
+      badge.className = "cmp7-overall" + (i < 2 ? " lowest" : i >= 9 ? " high" : "");
+      row.classList.toggle("best", i === 0);
       row.classList.toggle("pinned", pinned.includes(slug));
       tbody.appendChild(row);
     });
-    root.querySelectorAll("[data-cmp-tile]").forEach(t =>
-      t.setAttribute("aria-pressed", pinned.includes(t.dataset.cmpTile) ? "true" : "false"));
+    root.querySelector("[data-cmp-col]").textContent =
+      metric === "takehome" ? "Take-home" : metric === "keep" ? "You keep" : "Est. cost";
+    root.querySelectorAll("[data-cmp-tile]").forEach(t => {
+      const slug = t.dataset.cmpTile;
+      t.setAttribute("fill", shade(burdenOf(res[slug]) / hi));
+      t.classList.toggle("pinned", pinned.includes(slug));
+    });
     root.querySelector("[data-cmp-count]").textContent =
       pinned.length + (pinned.length === 1 ? " state pinned" : " states pinned");
     root.querySelector("[data-cmp-chips]").innerHTML = pinned.map(slug =>
-      `<span class="cmp7-chip">${TAX.states[slug].abbr} ${TAX.states[slug].name}</span>`).join(" ");
-    const vals = pinned.map(slug => nets[slug]);
-    root.querySelector("[data-cmp-diff]").textContent = vals.length > 1
-      ? money(Math.max(...vals) - Math.min(...vals)) + " / yr" : "Pin 2+ states";
+      `<span class="cmp7-chip">${TAX.states[slug].abbr} ${TAX.states[slug].name}` +
+      `<button type="button" data-cmp-unpin="${slug}" aria-label="Unpin ${TAX.states[slug].name}">×</button></span>`).join("");
+    root.querySelectorAll("[data-cmp-unpin]").forEach(b =>
+      b.addEventListener("click", () => toggle(b.dataset.cmpUnpin)));
+    const label = root.querySelector("[data-cmp-diff-label]");
+    if (pinned.length > 1) {
+      const sorted = [...pinned].sort((a, b) => burdenOf(res[a]) - burdenOf(res[b]));
+      const best = sorted[0], worst = sorted[sorted.length - 1];
+      label.firstChild.textContent =
+        `Est. savings ${TAX.states[best].abbr} vs ${TAX.states[worst].abbr}`;
+      root.querySelector("[data-cmp-diff]").textContent =
+        money(burdenOf(res[worst]) - burdenOf(res[best])) + " /yr";
+    } else {
+      label.firstChild.textContent = "Est. savings";
+      root.querySelector("[data-cmp-diff]").textContent = "Pin 2+ states";
+    }
   }
   function toggle(slug) {
     const i = pinned.indexOf(slug);
@@ -1983,8 +2012,12 @@ else
     else { if (pinned.length >= 3) pinned.shift(); pinned.push(slug); }
     render();
   }
-  root.querySelectorAll("[data-cmp-tile]").forEach(t =>
-    t.addEventListener("click", () => toggle(t.dataset.cmpTile)));
+  root.querySelectorAll("[data-cmp-tile]").forEach(t => {
+    t.addEventListener("click", () => toggle(t.dataset.cmpTile));
+    t.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(t.dataset.cmpTile); }
+    });
+  });
   root.querySelectorAll("[data-cmp-row]").forEach(row =>
     row.addEventListener("click", e => {
       if (!e.target.closest("a")) toggle(row.dataset.cmpRow);
@@ -1996,5 +2029,61 @@ else
         x.setAttribute("aria-pressed", x === b ? "true" : "false"));
       render();
     }));
+  root.querySelectorAll("[data-cmp-metric]").forEach(b =>
+    b.addEventListener("click", () => {
+      metric = b.dataset.cmpMetric;
+      root.querySelectorAll("[data-cmp-metric]").forEach(x =>
+        x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      render();
+    }));
+  const search = root.querySelector("[data-cmp-search]");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    root.querySelectorAll("[data-cmp-row]").forEach(row => {
+      const st = TAX.states[row.dataset.cmpRow];
+      row.style.display = !q || st.name.toLowerCase().includes(q) ||
+        st.abbr.toLowerCase() === q ? "" : "none";
+    });
+  });
+  search.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const q = search.value.trim().toLowerCase();
+    const hit = slugs.find(s => TAX.states[s].name.toLowerCase().startsWith(q) ||
+      TAX.states[s].abbr.toLowerCase() === q);
+    if (hit && !pinned.includes(hit)) toggle(hit);
+  });
+  /* Map pan and zoom, as the poster promises. */
+  const map = root.querySelector("[data-cmp-map]"), svg = map.querySelector("svg");
+  let scale = 1, tx = 0, ty = 0, drag = null;
+  const apply = () => { svg.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; };
+  const clamp = () => {
+    const r = map.getBoundingClientRect();
+    tx = Math.max(-r.width * (scale - 1) / 2 - 40, Math.min(r.width * (scale - 1) / 2 + 40, tx));
+    ty = Math.max(-r.height * (scale - 1) / 2 - 40, Math.min(r.height * (scale - 1) / 2 + 40, ty));
+  };
+  const zoom = f => { scale = Math.max(1, Math.min(3.2, scale * f)); if (scale === 1) { tx = ty = 0; } clamp(); apply(); };
+  root.querySelectorAll("[data-cmp-zoom]").forEach(b =>
+    b.addEventListener("click", () => zoom(Number(b.dataset.cmpZoom) > 0 ? 1.3 : 1 / 1.3)));
+  root.querySelector("[data-cmp-reset]").addEventListener("click", () => {
+    scale = 1; tx = ty = 0; apply();
+  });
+  map.addEventListener("wheel", e => {
+    if (!e.ctrlKey && scale === 1 && e.deltaY > 0) return;
+    e.preventDefault(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { passive: false });
+  map.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX - tx, y: e.clientY - ty, moved: false };
+  });
+  map.addEventListener("pointermove", e => {
+    if (!drag || scale === 1) return;
+    const nx = e.clientX - drag.x, ny = e.clientY - drag.y;
+    if (Math.abs(nx - tx) + Math.abs(ny - ty) > 3) drag.moved = true;
+    tx = nx; ty = ny; clamp(); apply();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev =>
+    map.addEventListener(ev, () => { drag = null; }));
+  map.addEventListener("click", e => {
+    if (drag && drag.moved) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   render();
 })();

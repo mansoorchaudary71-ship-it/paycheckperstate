@@ -17,6 +17,7 @@ from taxdata import (SITE_URL, BRAND, TAX_YEAR, DATE, DATE_ISO, FED,
                      BONUS_HIGH_THRESHOLD, IRS_SOURCES, STATES, STATE_BY_SLUG)
 from engine import compute
 from statecontent import STATE_CONTENT, STATE_CHECKS
+from usmap import US_PATHS, US_LABELS
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'dist')
 
@@ -1914,42 +1915,96 @@ EXTRA_CSS += """
 @media(prefers-reduced-motion:reduce){.main-swap-in{animation:none!important}}
 """
 
+
 EXTRA_CSS += """
-/* 7E Focused Explorer comparing table (2026-12-20): map-led split view
-   above homepage FAQs. Covered states only, coloured by state-layer cost. */
-.cmp7{background:#fff;border:1px solid #d9e6de;border-radius:24px;padding:26px;margin:34px 0;box-shadow:0 18px 44px rgba(4,47,46,.07)}
-.cmp7-top{display:grid;grid-template-columns:250px 1fr 330px;gap:26px;align-items:start}
-.cmp7 h2{margin:0 0 10px;font-size:clamp(26px,3vw,36px);line-height:1.12;color:#064e3b}
-.cmp7 .cmp7-sub{color:#47635a;font-size:14.5px;line-height:1.55;margin:0 0 16px}
-.cmp7-salaries{display:flex;flex-wrap:wrap;gap:7px}
-.cmp7-salaries button{border:1px solid #bcd8c9;background:#f2f8f4;color:#065f46;border-radius:999px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer}
-.cmp7-salaries button[aria-pressed="true"]{background:#047857;border-color:#047857;color:#fff}
-.cmp7-map{position:relative;min-height:330px;background:linear-gradient(180deg,#f4faf6,#eaf5ee);border:1px solid #dcebe1;border-radius:18px;overflow:hidden}
-.cmp7-tile{position:absolute;transform:translate(-50%,-50%);width:58px;height:44px;border:2px solid #fff;border-radius:11px;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(4,47,46,.18);transition:transform .18s ease,outline-color .18s ease}
-.cmp7-tile:hover,.cmp7-tile:focus-visible{transform:translate(-50%,-50%) scale(1.1);z-index:3}
-.cmp7-tile[aria-pressed="true"]{outline:3px solid #f59e0b;outline-offset:1px;z-index:2}
-.cmp7-legend{position:absolute;left:14px;bottom:12px;display:flex;align-items:center;gap:7px;font-size:11px;color:#47635a}
-.cmp7-legend i{width:52px;height:7px;border-radius:99px;background:linear-gradient(90deg,#34d399,#065f46)}
+/* 7E Focused Explorer comparing table (2026-12-20): exact poster layout.
+   Cream panel, serif heading left, real US map centre with filter pills and
+   zoom controls, ranked table card right, dark compare tray with gold button.
+   Only the 12 covered states carry figures; other states are map context. */
+.cmp7{background:#fbf8ef;border:1px solid #e4ddc9;border-radius:20px;padding:20px 26px 22px;margin:34px 0;box-shadow:0 18px 44px rgba(4,47,46,.07);color:#17352c}
+.cmp7-topbar{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.cmp7-brand{display:flex;align-items:center;gap:8px;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:700;color:#06402f;white-space:nowrap}
+.cmp7-brand svg{color:#0a7a55;flex:none}
+.cmp7-search{margin:0 auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ddd6c2;border-radius:999px;padding:8px 16px;width:min(360px,100%);color:#8a927f}
+.cmp7-search input{border:0;outline:0;background:none;font:400 13.5px Inter,sans-serif;color:#17352c;width:100%}
+.cmp7-grid{display:grid;grid-template-columns:230px minmax(0,1fr) 345px;gap:20px;align-items:stretch}
+.cmp7-left{display:flex;flex-direction:column;padding-top:26px}
+.cmp7 h2{margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(28px,2.6vw,37px);line-height:1.16;color:#06402f;letter-spacing:-.01em}
+.cmp7-sub{color:#4c5b50;font-size:13.5px;line-height:1.6;margin:0 0 18px}
+.cmp7-salaries{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.cmp7-salaries button{border:1px solid #cfe0d2;background:#fff;color:#065f46;border-radius:999px;padding:6px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.cmp7-salaries button[aria-pressed="true"]{background:#045c3f;border-color:#045c3f;color:#fff}
+.cmp7-legend{margin-top:auto;display:flex;align-items:center;gap:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:#4c5b50;padding-bottom:8px}
+.cmp7-legend i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cmp7-legend .lo{background:#8fd0a8}.cmp7-legend .hi{background:#045c3f}
+.cmp7-mapwrap{position:relative;min-width:0}
+.cmp7-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 44px 4px 0}
+.cmp7-pills button{border:1px solid #ddd6c2;background:#fff;color:#3d4f45;border-radius:999px;padding:6px 14px;font:500 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.cmp7-pills button[aria-pressed="true"]{background:#045c3f;border-color:#045c3f;color:#fff;font-weight:600}
+.cmp7-map{overflow:hidden;cursor:grab;touch-action:pan-y}
+.cmp7-map:active{cursor:grabbing}
+.cmp7-map svg{display:block;width:100%;height:auto;transform-origin:50% 50%}
+.cmp7-map path{stroke:#fbf8ef;stroke-width:1.1}
+.cmp7-map path[data-cmp-tile]{cursor:pointer;transition:filter .15s ease}
+.cmp7-map path[data-cmp-tile]:hover,.cmp7-map path[data-cmp-tile]:focus-visible{filter:brightness(1.14);outline:none}
+.cmp7-map path.pinned{stroke:#f0b93e;stroke-width:3}
+.cmp7-map text{font:600 12.5px Inter,sans-serif;fill:#0b4630;text-anchor:middle;pointer-events:none}
+.cmp7-map text.on-dark{fill:#eafff2}
+.cmp7-zoom{position:absolute;right:0;top:64px;display:flex;flex-direction:column;gap:8px}
+.cmp7-zoom .grp{display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c2;border-radius:9px;overflow:hidden}
+.cmp7-zoom button{width:34px;height:34px;border:0;background:#fff;color:#33473c;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.cmp7-zoom .grp button+button{border-top:1px solid #eee7d2}
+.cmp7-zoom .layers{border:1px solid #ddd6c2;border-radius:9px;font-size:14px}
+.cmp7-tablecard{background:#fff;border:1px solid #e4ddc9;border-radius:14px;padding:8px 6px;align-self:start;width:100%}
 .cmp7-table{width:100%;border-collapse:collapse;font-size:13.5px}
-.cmp7-table th{text-align:left;color:#6b857b;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #e2eee6}
-.cmp7-table td{padding:7px 8px;border-bottom:1px solid #eef4f0;vertical-align:middle}
+.cmp7-table th{text-align:left;color:#7d8a7c;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid #eee7d2}
+.cmp7-table td{padding:8px 10px;border-bottom:1px solid #f3efe0;vertical-align:middle}
+.cmp7-table tbody tr:last-child td{border-bottom:0}
 .cmp7-table tr[data-cmp-row]{cursor:pointer}
-.cmp7-table tr[data-cmp-row]:hover td{background:#f2f8f4}
-.cmp7-table tr.pinned td{background:#ecfdf5}
-.cmp7-abbr{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:6px;color:#fff;font-size:10.5px;font-weight:700;margin-right:7px}
-.cmp7-badge{font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:#e7f4ec;color:#047857;white-space:nowrap}
-.cmp7-badge.high{background:#fdecec;color:#b42318}
-.cmp7-badge.mid{background:#fef4e2;color:#b54708}
-.cmp7-net{font-weight:700;color:#064e3b;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cmp7-tray{margin-top:20px;background:#043f35;color:#e7f6ee;border-radius:16px;padding:15px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.cmp7-tray b{color:#fff}
-.cmp7-chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600}
-.cmp7-tray .cmp7-diff{margin-left:auto;text-align:right;font-size:12px;color:#bfe6d2}
-.cmp7-tray .cmp7-diff b{display:block;font-size:19px}
-.cmp7-open{background:#f5c04e;color:#3a2a05;border-radius:999px;padding:11px 18px;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
-.cmp7-note{font-size:12px;color:#6b857b;margin:12px 2px 0}
-@media(max-width:980px){.cmp7-top{grid-template-columns:1fr}.cmp7-map{min-height:300px}.cmp7{padding:20px 16px}}
-@media(prefers-reduced-motion:reduce){.cmp7-tile{transition:none}}
+.cmp7-table tr[data-cmp-row]:hover td{background:#f4faf2}
+.cmp7-table tr.best td{background:#e9f6e4}
+.cmp7-table tr.pinned td:first-child{box-shadow:inset 3px 0 0 #f0b93e}
+.cmp7-abbr{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:6px;color:#fff;font-size:10.5px;font-weight:700;margin-right:8px;vertical-align:-6px}
+.cmp7-table a{color:#17352c;text-decoration:none;font-weight:500}
+.cmp7-overall{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#5b6d60;white-space:nowrap}
+.cmp7-overall.lowest{color:#0a7a55}.cmp7-overall.high{color:#8a5a12}
+.cmp7-cost{font-weight:600;color:#17352c;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp7-arrow{color:#7d8a7c;text-align:right;width:26px}
+.cmp7-tray{margin-top:16px;background:#043f35;color:#e7f6ee;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cmp7-tray .tray-title{display:flex;align-items:center;gap:10px}
+.cmp7-tray .spark{color:#f0b93e;font-size:19px}
+.cmp7-tray b{color:#fff;font-size:15px}
+.cmp7-tray small{display:block;color:#a9cbb8;font-size:11.5px;margin-top:1px}
+.cmp7-chips{display:flex;gap:8px;flex-wrap:wrap}
+.cmp7-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 8px 6px 13px;font-size:12.5px;font-weight:600}
+.cmp7-chip button{border:0;background:none;color:#cfe8d8;font-size:14px;cursor:pointer;padding:0 3px;line-height:1}
+.cmp7-diff{margin-left:auto;text-align:right;font-size:11.5px;color:#a9cbb8}
+.cmp7-diff b{display:block;font-size:18px;margin-top:1px}
+.cmp7-open{background:#f2c14e;color:#3a2a05;border-radius:999px;padding:12px 22px;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.cmp7-open:hover{background:#f7cd6a}
+.cmp7-note{font-size:12px;color:#7d8a7c;margin:11px 2px 0}
+@media(max-width:1120px){.cmp7-grid{grid-template-columns:205px minmax(0,1fr) 300px;gap:14px}.cmp7{padding:18px}}
+@media(max-width:980px){.cmp7-grid{grid-template-columns:1fr}.cmp7-left{padding-top:6px}.cmp7-legend{margin-top:4px}.cmp7-topbar{flex-wrap:wrap}.cmp7-search{order:3;flex:1 1 100%}.cmp7-pills{justify-content:flex-start;margin-right:44px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.cmp7-diff{margin-left:0;text-align:left}.cmp7-open{margin-left:auto}}
+@media(max-width:520px){.cmp7{padding:16px 14px}.cmp7-table{font-size:12.5px}.cmp7-table td,.cmp7-table th{padding:7px 6px}.cmp7-abbr{width:26px;margin-right:5px}.cmp7-tray{padding:14px}.cmp7-open{width:100%;text-align:center}}
+.cmp7 button{min-height:0;height:auto;box-shadow:none;text-transform:none;letter-spacing:0;margin:0;background:none}
+.cmp7 button:hover{transform:none;box-shadow:none}
+.cmp7>p{font-size:12px;color:#7d8a7c;margin:11px 2px 0;line-height:1.55}
+#compareStates .cmp7-pills button[aria-pressed="true"],#compareStates .cmp7-salaries button[aria-pressed="true"]{background:#045c3f!important;color:#fff!important;border-color:#045c3f!important}
+#compareStates .cmp7-chip button{background:none!important;color:#cfe8d8!important;border:0!important;box-shadow:none!important}
+#compareStates .cmp7-zoom button{background:#fff!important;color:#33473c!important;border:0!important;box-shadow:none!important}
+.cmp7-zoom{right:2px}.cmp7-zoom button{min-width:0;padding:0!important}.cmp7-zoom .grp{width:36px}.cmp7-zoom button{width:100%;padding:0;text-align:center}
+.cmp7-search input{height:auto;padding:0;margin:0;box-shadow:none;border-radius:0}
+.cmp7-pills{flex-wrap:nowrap}
+.cmp7-pills button{padding:6px 12px;font-size:12px}
+.cmp7-salaries button{padding:6px 11px}
+.cmp7-zoom button{width:34px;height:34px;padding:0;border-radius:0}
+.cmp7-zoom .layers{border-radius:9px}
+.cmp7-table{table-layout:fixed}
+.cmp7-table td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp7-table th{white-space:nowrap}
+.cmp7-table td{padding:7px 10px}
+@media(max-width:980px){.cmp7-pills{flex-wrap:wrap;overflow:visible;justify-content:flex-start}.cmp7-salaries{flex-wrap:nowrap}.cmp7-salaries button{padding:6px 9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.cmp7-map path[data-cmp-tile]{transition:none}}
 """
 
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
@@ -2010,7 +2065,7 @@ def split_long_paras(body):
     def hold(m):
         held.append(m.group(0)); return f'\x00{len(held)-1}\x00'
     body=re.sub(r'<details>.*?</details>',hold,body,flags=re.S)
-    body=re.sub(r'<p([^>]*)>(.*?)</p>',lambda m: repl2(m),body,flags=re.S)
+    body=re.sub(r'<p(?=[\s>])([^>]*)>(.*?)</p>',lambda m: repl2(m),body,flags=re.S)  # not SVG <path>
     for i,h in enumerate(held): body=body.replace(f'\x00{i}\x00',h)
     return body
 
@@ -2346,7 +2401,7 @@ METHODOLOGY = """<h2>Order of calculation</h2><p>Gross pay is annualised first. 
 <h2>What is not included</h2><p>Itemized deductions beyond the W-4 Step 4b field, refundable credit amounts, state credits not named on the state page, school district taxes, garnishments, union dues and after-tax benefits are not modelled. Pennsylvania health FSA treatment is not separately verified: on the Pennsylvania page, enter only Section 125 health premiums and payroll HSA in Other pre-tax, and leave health FSA out of that field. Ohio school district taxes are not modelled. Married filing separately is not modelled. Additional Medicare tax uses the liability threshold for your filing status; employer withholding starts above $200,000 from one employer regardless of status, and Form 8959 reconciles the difference.</p>
 <h2>State limits named on each page</h2><p>Philadelphia wage tax uses the July 2026 rate and a gross-compensation base. Ohio school district tax is not modelled. Michigan city exemptions are per person. Minnesota standard-deduction reduction and dependent-exemption phase-out are applied. New Mexico dependent deduction and low- and middle-income exemption are included; other household credits are not. Washington and Minnesota premiums are toggleable because employers may pay more than the employee share.</p><h2>Sources</h2><p>Federal figures come from IRS Revenue Procedure 2025-32, IRS Topic 751, Publication 15-B and Publication 15-T. The wage base comes from the Social Security Administration. Each state page links the revenue department, statute or agency page behind its figures and shows the date they were last verified, or last updated where an item remains unverified. Corrections are recorded on the <a href="/changelog/">changelog</a>.</p>"""
 
-CHANGELOG = """<h2>December 20, 2026</h2><ul><li>State tax comparing table added above the homepage FAQs: pin up to three of the 12 covered states on the map or table, switch salary, and see the take-home gap in the compare tray. Figures use the same calculator engine.</li><li>Removed the single-filer note under the salary table on every state calculator page. Figures unchanged.</li><li>State calculator text shortened to the point on all 12 state pages: tighter headings, helper notes, estimate notes and sources lines. Every figure, table and FAQ unchanged.</li><li>Removed the single-filer comparison note under the state tabs and above the ranking table, on the hub and every state calculator page. Figures unchanged.</li><li>Removed the slow-loading notice and the fixed mobile bottom take-home and Calculate my pay bar from calculator pages. Figures unchanged.</li></ul><h2>December 19, 2026</h2><ul><li>Changing state no longer refreshes the page: picking a state in the Switch-state table, the ranking table, the header States menu, the footer or search loads that state's calculator in place, with the address bar and title updated, Back and Forward working, the page opening at the top, and pay figures already entered carried across to the new state. Figures unchanged.</li><li>The header no longer overlaps page content while scrolling: on every page it now scrolls away with the page instead of staying fixed over the text, while keeping the green-to-white gradient bond at the top. Figures unchanged.</li><li>Header and hero are now bonded on every inner page like the homepage: the breadcrumb sits inside the green-to-white gradient hero and the header sits transparently inside the same gradient, with no white strip or border cut between them. The six homepage tool cards are now clickable anywhere on the card, and state pages open at the top instead of jumping down to the state tabs. Figures unchanged.</li><li>The estimate note under the state paycheck results was shortened. Figures unchanged.</li><li>The note under the Excel, PDF and Copy summary buttons was removed from every calculator. Figures unchanged.</li><li>Mobile header spacing set uniform: the same distance between the logo and States as between States, Tools and Guides, on the homepage and every inner page. Figures unchanged.</li><li>Excel and PDF downloads rebuilt as professional reports for each calculator, with the tool title, headline result, your inputs, full results table and notes. The Excel file structure was corrected so spreadsheet apps open the report instead of showing an empty sheet. Tax-year label pills above tool headings were removed. Figures unchanged.</li><li>Green-to-white gradient blending now applies uniformly on every page: homepage, calculators, guides and company pages share one continuous hero gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Summary tiles fixed: take-home per year, per month and keep-rate tiles now keep the same shape and font size while figures change; only the digits roll. Figures unchanged.</li><li>Homepage hero background is now one green-to-white gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Premium motion added sitewide: the active state tab and filing-status and pay-frequency pills now glide instead of jumping, a take-home breakdown bar re-flows as figures change, header menus and search grow from their button with staggered items, and FAQ and advanced-deduction sections open smoothly. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
+CHANGELOG = """<h2>December 20, 2026</h2><ul><li>State tax comparing explorer added above the homepage FAQs in the Focused Explorer layout: real US map with zoom and pan, filter pills, ranked table and compare tray. Pin up to three of the 12 covered states, switch salary, and see the estimated saving. Figures use the same calculator engine.</li><li>Removed the single-filer note under the salary table on every state calculator page. Figures unchanged.</li><li>State calculator text shortened to the point on all 12 state pages: tighter headings, helper notes, estimate notes and sources lines. Every figure, table and FAQ unchanged.</li><li>Removed the single-filer comparison note under the state tabs and above the ranking table, on the hub and every state calculator page. Figures unchanged.</li><li>Removed the slow-loading notice and the fixed mobile bottom take-home and Calculate my pay bar from calculator pages. Figures unchanged.</li></ul><h2>December 19, 2026</h2><ul><li>Changing state no longer refreshes the page: picking a state in the Switch-state table, the ranking table, the header States menu, the footer or search loads that state's calculator in place, with the address bar and title updated, Back and Forward working, the page opening at the top, and pay figures already entered carried across to the new state. Figures unchanged.</li><li>The header no longer overlaps page content while scrolling: on every page it now scrolls away with the page instead of staying fixed over the text, while keeping the green-to-white gradient bond at the top. Figures unchanged.</li><li>Header and hero are now bonded on every inner page like the homepage: the breadcrumb sits inside the green-to-white gradient hero and the header sits transparently inside the same gradient, with no white strip or border cut between them. The six homepage tool cards are now clickable anywhere on the card, and state pages open at the top instead of jumping down to the state tabs. Figures unchanged.</li><li>The estimate note under the state paycheck results was shortened. Figures unchanged.</li><li>The note under the Excel, PDF and Copy summary buttons was removed from every calculator. Figures unchanged.</li><li>Mobile header spacing set uniform: the same distance between the logo and States as between States, Tools and Guides, on the homepage and every inner page. Figures unchanged.</li><li>Excel and PDF downloads rebuilt as professional reports for each calculator, with the tool title, headline result, your inputs, full results table and notes. The Excel file structure was corrected so spreadsheet apps open the report instead of showing an empty sheet. Tax-year label pills above tool headings were removed. Figures unchanged.</li><li>Green-to-white gradient blending now applies uniformly on every page: homepage, calculators, guides and company pages share one continuous hero gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Summary tiles fixed: take-home per year, per month and keep-rate tiles now keep the same shape and font size while figures change; only the digits roll. Figures unchanged.</li><li>Homepage hero background is now one green-to-white gradient with no panel edge, fading into the page below. Figures unchanged.</li><li>Premium motion added sitewide: the active state tab and filing-status and pay-frequency pills now glide instead of jumping, a take-home breakdown bar re-flows as figures change, header menus and search grow from their button with staggered items, and FAQ and advanced-deduction sections open smoothly. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Result figures now animate when they change: the headline take-home pay rolls like an odometer on the digits that changed, flashes soft mint and shows a small plus or minus chip with the exact move, while summary tiles roll quietly and deduction rows slide. Motion switches off under reduced-motion settings. Figures unchanged.</li><li>Homepage hero redesigned as a phone banking scene with a bank card behind it: Texas net pay per month, keep-rate bar and biweekly salary deposit, with gentle motion that respects reduced-motion settings. Figures unchanged.</li><li>Homepage header search button set white with a hairline border; inner-page search buttons unchanged. Figures unchanged.</li><li>Interface audit fixes sitewide: calculator split view with sticky summary, live take-home bar on mobile, segmented filing-status and pay-frequency controls, currency and percent affixes inside fields, advanced deductions grouped, larger touch targets and stronger button contrast. Figures unchanged.</li><li>Contact us button text is now white in every state on every page, uniformly. Figures unchanged.</li><li>Contact us button now uses the primary Emerald Forest Green style on desktop, matching the main calculator actions; it remains hidden in the mobile header. Figures unchanged.</li><li>Mobile header simplified: the Contact us button no longer shows in the header on phones; it remains in the desktop header and footer. Figures unchanged.</li><li>Colour uniformity fixes: the contact form button now uses the emerald primary style, footer email and contact links are visible on the light footer, duplicate holiday and retro pay cards were removed from the homepage, and page updates now revalidate so the new design applies on every page instead of a cached copy. Figures unchanged.</li><li>Colour system updated sitewide to a clean light fintech palette: soft off-white pages, white cards, Emerald Forest Green primary buttons and active state tabs, a soft mint take-home summary, and federal, FICA and state deductions distinguished in blue, amber and indigo. Layout, typography and figures unchanged.</li><li>Typography updated sitewide: Plus Jakarta Sans for the brand mark and headings, Inter for body, navigation, forms and guides, and tabular figures for money readouts, tables and numeric inputs so digits stay aligned. Figures unchanged.</li><li>Header navigation set in one row on every page: States, Tools and Guides in the same thin font, Guides visible on mobile too, and the States and Tools dropdown lists set in the same lighter weight. Figures unchanged.</li><li>Homepage tool cards redesigned with real photographs, a soft teal shade, one real figure per tool and Details and Calculate actions. Photographers are credited on the Photo Credits page. Figures unchanged.</li><li>Homepage Contact us button set white at every screen width, plain without glow. Figures unchanged.</li><li>Header navigation now has States and Tools dropdowns that open on hover, listing every state calculator and pay tool from any page. Figures unchanged.</li><li>Fixed a false error banner that appeared when opening the overtime, severance, holiday and retro pay calculators. The tools themselves and all figures were unaffected.</li><li>Soft pearl sheen applied to dark teal surfaces: a faint diagonal light sweep across the hero, state panel, summary card, dark tool card, homepage photo tabs, sticky bar and every dark pill button, a whisper line under each state, and the selected state brightest. The footer, its buttons and the Contact us button stay plain, without the sheen. Layout, colours and figures unchanged.</li><li>Design audit floor fixes: decorative coin and card arrows removed, tilted cards straightened, small-text contrast raised, labels set in sentence case, and hover, shadow and blur effects calmed sitewide. Tax figures unchanged.</li><li>Buttons redesigned sitewide as dark Midnight Petrol pills with centred white text and no arrow; a lighter petrol variant keeps buttons defined on dark panels.</li><li>Virginia paycheck calculator added with 2026 brackets, $8,750 single standard deduction and $930 exemptions, checked against Virginia Tax. Severance pay, holiday pay and retro pay calculators added; severance and back pay use IRS supplemental withholding guidance, holiday premium rules follow US Department of Labor guidance.</li><li>Money fields now accept flexible formats such as $75,000, 75k and 1.2m, reformat with grouped digits, and show a field error for invalid text instead of silently changing the amount. Tax figures unchanged; last verified December 17, 2026.</li></ul><h2>December 18, 2026</h2><ul><li>Complete interface states added: guided empty calculators, loading and slow-connection notices, error recovery, offline reopening for core calculators, helpful zero-search results, honest clipboard and download feedback, field-level validation, contact-form checks and success messages. No account or session is created, and calculator inputs remain only in the open tab.</li><li>Accessibility audit pass applied, and a persistent mobile "Calculate my pay" action added on calculator pages.</li></ul><h2>December 17, 2026</h2><ul>
 <li>Split the single pre-tax field into 401(k) / 403(b) and other pre-tax, with FICA applied to each correctly. Source: <a href="https://www.irs.gov/pub/irs-pdf/p15b.pdf" rel="noopener">IRS Publication 15-B</a>.</li>
 <li>Pennsylvania 401(k) deferrals are now taxed by the state, Philadelphia wage tax and local earned income tax options added, employee unemployment contribution added. Sources: Pennsylvania PIT Guide, DCED, City of Philadelphia.</li>
 <li>Michigan, Illinois, Minnesota, Wisconsin, Utah and New Mexico now apply filing status, exemptions and dependent amounts; Ohio uses the 2026 schedule of $332 plus 2.75% over $26,050; Utah applies the taxpayer credit.</li>
@@ -2380,43 +2435,65 @@ def _write_icon_png(path,size):
  open(path,'wb').write(png); return png
 
 
-# Tile positions are each covered state's approximate geographic centre,
-# scaled into the panel; only the 12 covered states are drawn.
-CMP_POS={'washington':(10,16),'utah':(20,42),'new-mexico':(30,68),'texas':(46,76),
- 'minnesota':(55,20),'wisconsin':(63,27),'illinois':(65,48),'michigan':(74,27),
- 'ohio':(78,44),'pennsylvania':(86,40),'virginia':(86,56),'florida':(80,88)}
+# 7E Focused Explorer: real US outlines (usmap.py, CC0), covered states
+# shaded by state-layer cost; other states are pale map context only.
 def compare_explorer():
  ranked=sorted(STATES,key=lambda x:-example(x)['net'])
- costs={x['slug']:example(x)['state']+sum(v for _,v in example(x)['items']) for x in STATES}
+ def cost(x): return example(x)['state']+sum(v for _,v in example(x)['items'])
+ costs={x['slug']:cost(x) for x in STATES}
  hi=max(costs.values()) or 1
  def shade(slug):
   t=costs[slug]/hi
-  lo=(52,211,153); dk=(6,95,70)
+  lo=(143,208,168); dk=(4,92,63)
   return '#%02x%02x%02x'%tuple(round(lo[i]+(dk[i]-lo[i])*t) for i in range(3))
  def badge(i):
-  return ('LOWEST','') if i<2 else ('LOW','') if i<5 else ('MEDIUM',' mid') if i<9 else ('HIGH',' high')
- tiles=''.join(f'<button type="button" class="cmp7-tile" data-cmp-tile="{x["slug"]}" aria-pressed="{"true" if x["slug"] in ("texas","florida","illinois") else "false"}" aria-label="Pin {x["name"]} for comparison" title="{x["name"]}: {money(example(x)["net"])} take-home on $75,000" style="left:{CMP_POS[x["slug"]][0]}%;top:{CMP_POS[x["slug"]][1]}%;background:{shade(x["slug"])}">{x["abbr"]}</button>' for x in STATES)
+  return ('LOWEST','lowest') if i<2 else ('LOW','') if i<5 else ('MEDIUM','') if i<9 else ('HIGH','high')
+ by_abbr={x['abbr']:x for x in STATES}
+ paths=''; labels=''
+ for abbr,d in US_PATHS.items():
+  x=by_abbr.get(abbr)
+  if x:
+   pin=' pinned' if x['slug'] in ('texas','florida','illinois') else ''
+   paths+=(f'<path class="st{pin}" data-cmp-tile="{x["slug"]}" tabindex="0" role="button" '
+    f'aria-label="Pin {x["name"]} for comparison" fill="{shade(x["slug"])}" d="{d}">'
+    f'<title>{x["name"]}: {money(cost(x))} state cost, {money(example(x)["net"])} take-home on $75,000</title></path>')
+  else:
+   paths+=f'<path class="st" fill="#b7dcbf" d="{d}"/>'
+ for abbr,(lx,ly) in US_LABELS.items():
+  x=by_abbr.get(abbr)
+  dark=' class="on-dark"' if x and costs[x['slug']]/hi>0.45 else ''
+  labels+=f'<text x="{lx}" y="{ly}"{dark}>{abbr}</text>'
  rows=''
  for i,x in enumerate(ranked):
   lab,cls=badge(i)
-  rows+=(f'<tr data-cmp-row="{x["slug"]}" class="{"pinned" if x["slug"] in ("texas","florida","illinois") else ""}">'
-   f'<td><span class="cmp7-abbr" style="background:{shade(x["slug"])}">{x["abbr"]}</span><a href="/{x["slug"]}-paycheck-calculator/">{x["name"]}</a></td>'
-   f'<td><span class="cmp7-badge{cls}" data-cmp-badge>{lab}</span></td>'
-   f'<td class="cmp7-net" data-cmp-net>{money(example(x)["net"])}</td></tr>')
+  rows+=(f'<tr data-cmp-row="{x["slug"]}" class="{"best" if i==0 else ""}{" pinned" if x["slug"] in ("texas","florida","illinois") else ""}">'
+   f'<td><span class="cmp7-abbr" style="background:{shade(x["slug"])}">{x["abbr"]}</span>{x["name"]}</td>'
+   f'<td><span class="cmp7-overall {cls}" data-cmp-badge>{lab}</span></td>'
+   f'<td class="cmp7-cost" data-cmp-cost>{money(cost(x))}</td>'
+   f'<td class="cmp7-arrow"><a href="/{x["slug"]}-paycheck-calculator/" aria-label="Open the {x["name"]} paycheck calculator">&#8594;</a></td></tr>')
  salaries=''.join(f'<button type="button" data-cmp-salary="{v}" aria-pressed="{"true" if v==75000 else "false"}">${v//1000}k</button>' for v in (50000,75000,100000,150000))
- diff=example(STATE_BY_SLUG['texas'])['net']-example(STATE_BY_SLUG['illinois'])['net']
+ pills=''.join(f'<button type="button" data-cmp-metric="{m}" aria-pressed="{"true" if m=="burden" else "false"}">{t}</button>'
+  for m,t in [('burden','Tax Burden'),('income','Income Tax'),('takehome','Take-home'),('keep','Keep Rate')])
+ diff=cost(STATE_BY_SLUG['illinois'])-cost(STATE_BY_SLUG['florida'])
+ leaf=('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+  '<path d="M12 21c-4.5-1.6-7-5.2-7-10.2C5 6.4 8.2 3.4 12 3c3.8.4 7 3.4 7 7.8 0 5-2.5 8.6-7 10.2Z" fill="currentColor" opacity=".22"/>'
+  '<path d="M12 21V9m0 0c-1.8-.4-3-1.7-3.4-3.6C10.4 5.7 11.6 6.9 12 9Zm0 0c1.8-.4 3-1.7 3.4-3.6C13.6 5.7 12.4 6.9 12 9Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>')
  return f"""<section class="cmp7" id="compareStates" aria-label="Compare state taxes">
-<div class="cmp7-top"><div><h2>Which state keeps more of your money?</h2>
-<p class="cmp7-sub">Pick a salary, then pin up to three states on the map or table. Darker means a heavier state layer.</p>
-<div class="cmp7-salaries" role="group" aria-label="Salary">{salaries}</div></div>
-<div class="cmp7-map" aria-label="Map of the 12 covered states">{tiles}<span class="cmp7-legend">Lower state tax <i></i> Higher</span></div>
-<table class="cmp7-table"><thead><tr><th>State</th><th>Overall</th><th style="text-align:right">Take-home / yr</th></tr></thead><tbody>{rows}</tbody></table></div>
-<div class="cmp7-tray"><span><b>Compare tray</b><br><small data-cmp-count>3 states pinned</small></span>
-<span data-cmp-chips><span class="cmp7-chip">TX Texas</span> <span class="cmp7-chip">FL Florida</span> <span class="cmp7-chip">IL Illinois</span></span>
-<span class="cmp7-diff">Best vs lowest pinned<b data-cmp-diff>{money(diff)} / yr</b></span>
-<a class="cmp7-open" href="/paycheck-calculator/">Open comparison</a></div>
-<p class="cmp7-note">Only the 12 covered states are shown. Local tax is not included; add it on the state page.</p></section>"""
-
+<div class="cmp7-topbar"><span class="cmp7-brand">{leaf}Paycheck Per State</span>
+<label class="cmp7-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" data-cmp-search placeholder="Search a state..." aria-label="Search a covered state"></label></div>
+<div class="cmp7-grid"><div class="cmp7-left"><h2>Which state keeps more of your money?</h2>
+<p class="cmp7-sub">Drag to pan. Scroll to zoom.<br>Click states to pin.</p>
+<div class="cmp7-salaries" role="group" aria-label="Salary">{salaries}</div>
+<div class="cmp7-legend"><span><i class="lo"></i>LOW TAX BURDEN</span><span><i class="hi"></i>HIGH</span></div></div>
+<div class="cmp7-mapwrap"><div class="cmp7-pills" role="group" aria-label="Compare by">{pills}</div>
+<div class="cmp7-map" data-cmp-map aria-label="Map of the United States; the 12 covered states are shaded by state tax cost"><svg viewBox="0 0 959 593" role="img" aria-label="United States map">{paths}{labels}</svg></div>
+<div class="cmp7-zoom"><span class="grp"><button type="button" data-cmp-zoom="1" aria-label="Zoom map in">+</button><button type="button" data-cmp-zoom="-1" aria-label="Zoom map out">&#8722;</button></span><button type="button" class="layers" data-cmp-reset aria-label="Reset map view" title="Reset map view">&#9783;</button></div></div>
+<div class="cmp7-tablecard"><table class="cmp7-table"><colgroup><col style="width:44%"><col style="width:22%"><col style="width:26%"><col style="width:9%"></colgroup><thead><tr><th>State</th><th>Overall</th><th style="text-align:right" data-cmp-col>Est. cost</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></div>
+<div class="cmp7-tray"><span class="tray-title"><span class="spark" aria-hidden="true">&#10022;</span><span><b>Compare Tray</b><small data-cmp-count>3 states pinned</small></span></span>
+<span class="cmp7-chips" data-cmp-chips><span class="cmp7-chip">TX Texas</span><span class="cmp7-chip">FL Florida</span><span class="cmp7-chip">IL Illinois</span></span>
+<span class="cmp7-diff" data-cmp-diff-label>Est. savings FL vs IL<b data-cmp-diff>{money(diff)} /yr</b></span>
+<a class="cmp7-open" href="/paycheck-calculator/">Open Comparison &#8594;</a></div>
+<p class="cmp7-note">Est. cost is the state layer only (state income tax plus state employee premiums) at the salary picked, from the same calculator engine. Only the 12 covered states carry figures; local tax is added on the state page.</p></section>"""
 
 def build():
  if os.path.exists(OUT): shutil.rmtree(OUT)

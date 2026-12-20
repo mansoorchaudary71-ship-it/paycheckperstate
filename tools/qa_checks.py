@@ -144,7 +144,7 @@ for path in sorted(pages):
     # paragraph (the search icon <path> otherwise opens a false <p>).
     body = re.sub(r"<header>.*?</header>", "", body, flags=re.S)
     body = re.sub(r'<nav class="hero-nav".*?</nav>', "", body, flags=re.S)
-    for para in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S):
+    for para in re.findall(r"<p(?=[\s>])[^>]*>(.*?)</p>", body, re.S):  # not SVG <path>
         words = len(re.sub(r"<[^>]+>", " ", para).split())
         if words > 55:
             failures.append(f"{rel} paragraph {words} words")
@@ -847,6 +847,14 @@ if 'id="compareStates"' not in _home or _home.index('id="compareStates"') > _hom
     failures.append("7E comparing table missing or not above homepage FAQs")
 if _home.count("data-cmp-tile=") != 12 or _home.count("data-cmp-row=") != 12:
     failures.append("7E comparing table must show exactly the 12 covered states")
+for _marker in ("Which state keeps more of your money?", "Drag to pan. Scroll to zoom.",
+                "Click states to pin.", "LOW TAX BURDEN", "Tax Burden", "Income Tax",
+                "Search a state...", "Compare Tray", "Open Comparison", "Est. cost",
+                "data-cmp-zoom", "data-cmp-search", 'viewBox="0 0 959 593"'):
+    if _marker not in _home:
+        failures.append(f"7E poster element missing from homepage: {_marker}")
+if _home.count('class="st') < 50:
+    failures.append("7E map must draw every US state outline")
 print("7E comparing table gate done")
 
 if failures:
