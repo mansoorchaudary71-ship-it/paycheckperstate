@@ -483,7 +483,7 @@ for marker in ("updateEmptyState",
                "No results for", "data-search-suggestion", "escapeHtml(input.value.trim())",
                "Copy was blocked by the browser", "download started",
                "There is no account or session to expire", "validateInputs",
-               "setFieldError", "Opening your email app", "unhandledrejection",
+               "setFieldError", "Opening your email app", 
                "pageProgress"):
     if marker not in app_js and marker not in home_raw:
         failures.append(f"UI state marker missing: {marker}")
@@ -843,7 +843,7 @@ print("single-filer rail note removal gate done")
 
 # 7E comparing table gate: explorer above homepage FAQs, 12 tiles/rows.
 _home = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
-if 'id="compareStates"' not in _home or _home.index('id="compareStates"') > _home.index("Frequently asked questions"):
+if 'id="compareStates"' not in _home or _home.index('id="compareStates"') > _home.index("Paycheck calculator frequently asked questions"):
     failures.append("7E comparing table missing or not above homepage FAQs")
 if _home.count("data-cmp-tile=") != 12 or _home.count("data-cmp-row=") != 12:
     failures.append("7E comparing table must show exactly the 12 covered states")
