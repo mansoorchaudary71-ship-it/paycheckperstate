@@ -1248,26 +1248,6 @@ function initUiStates() {
   window.addEventListener("online", () => {
     showStatus("Back online. Reload for the newest pages and figures.", "success", 5200);
   });
-  let errorShown = false;
-  const showError = () => {
-    if (errorShown) return;
-    errorShown = true;
-    showStatus("Something went wrong in this page tool. Your typed inputs were not sent anywhere. Reload to recover.", "error", 0);
-    const box = document.getElementById("appStatus");
-    if (box && !box.querySelector("[data-reload-page]")) {
-      const reload = document.createElement("button");
-      reload.type = "button";
-      reload.dataset.reloadPage = "1";
-      reload.textContent = "Reload";
-      reload.addEventListener("click", () => window.location.reload());
-      box.appendChild(reload);
-    }
-  };
-  window.addEventListener("error", event => {
-    if (event.target === window || !event.target || event.target === document) showError();
-  });
-  window.addEventListener("unhandledrejection", showError);
-
   const progress = document.getElementById("pageProgress");
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
