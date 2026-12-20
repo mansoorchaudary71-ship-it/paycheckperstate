@@ -863,6 +863,18 @@ for _marker in ("function press(slug)", 'row.classList.toggle("selected"',
 _css = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
 if ".cmp7-table tr.selected td" not in _css:
     failures.append("selected table-row highlight missing from homepage CSS")
+for _marker in ('root.querySelectorAll("[data-cmp-salary]")',
+                'root.querySelectorAll("[data-cmp-metric]")',
+                "salary = Number(b.dataset.cmpSalary)",
+                "metric = b.dataset.cmpMetric"):
+    if _marker not in _appjs:
+        failures.append(f"salary/filter pill handler missing from app.js: {_marker}")
+for _pill in ('data-cmp-salary="50000"', 'data-cmp-salary="75000"',
+              'data-cmp-salary="100000"', 'data-cmp-salary="150000"',
+              'data-cmp-metric="burden"', 'data-cmp-metric="income"',
+              'data-cmp-metric="takehome"', 'data-cmp-metric="keep"'):
+    if _pill not in _home:
+        failures.append(f"salary/filter pill missing from homepage: {_pill}")
 print("7E comparing table gate done")
 
 if failures:
