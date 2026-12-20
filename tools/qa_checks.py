@@ -832,11 +832,12 @@ print("state swap gate done")
 # on the hub or any state calculator page.
 _removed_rail = "gap between tabs is the state " + "layer"
 _removed_rank = "ranking is purely the state " + "layer.</p>"
+_removed_table = "Single filer, biweekly, no pre-tax " + "deductions, no local tax."
 for root, _dirs, files in os.walk(dist):
     for name in files:
         if name.endswith(".html"):
             _raw = open(os.path.join(root, name), encoding="utf-8").read()
-            if _removed_rail in _raw or _removed_rank in _raw or 'class="rail-note"' in _raw:
+            if _removed_rail in _raw or _removed_rank in _raw or _removed_table in _raw or 'class="rail-note"' in _raw:
                 failures.append(f"removed single-filer rail note still present in {name} in {root}")
 print("single-filer rail note removal gate done")
 
