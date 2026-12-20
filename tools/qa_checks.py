@@ -827,6 +827,19 @@ if "loads here without refreshing the page" not in hub_raw:
     failures.append("hub copy does not describe no-refresh state loading")
 print("state swap gate done")
 
+# Single-filer rail note removal gate: the comparison note under the
+# state tabs was removed at the owner's request and must not return
+# on the hub or any state calculator page.
+_removed_rail = "gap between tabs is the state " + "layer"
+_removed_rank = "ranking is purely the state " + "layer.</p>"
+for root, _dirs, files in os.walk(dist):
+    for name in files:
+        if name.endswith(".html"):
+            _raw = open(os.path.join(root, name), encoding="utf-8").read()
+            if _removed_rail in _raw or _removed_rank in _raw or 'class="rail-note"' in _raw:
+                failures.append(f"removed single-filer rail note still present in {name} in {root}")
+print("single-filer rail note removal gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
