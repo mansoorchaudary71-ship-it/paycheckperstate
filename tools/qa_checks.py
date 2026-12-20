@@ -855,6 +855,14 @@ for _marker in ("Which state keeps more of your money?", "Drag to pan. Scroll to
         failures.append(f"7E poster element missing from homepage: {_marker}")
 if _home.count('class="st') < 50:
     failures.append("7E map must draw every US state outline")
+_appjs = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
+for _marker in ("function press(slug)", 'row.classList.toggle("selected"',
+                "scrollIntoView", 'press(t.dataset.cmpTile)'):
+    if _marker not in _appjs:
+        failures.append(f"map-press row selection missing from app.js: {_marker}")
+_css = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
+if ".cmp7-table tr.selected td" not in _css:
+    failures.append("selected table-row highlight missing from homepage CSS")
 print("7E comparing table gate done")
 
 if failures:

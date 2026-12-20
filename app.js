@@ -1944,6 +1944,7 @@ else
   if (!root || typeof TAX === "undefined") return;
   let salary = 75000, metric = "burden";
   const pinned = ["texas", "florida", "illinois"];
+  let selected = null;
   const slugs = [...root.querySelectorAll("[data-cmp-row]")].map(r => r.dataset.cmpRow);
   const resultOf = slug => {
     const st = TAX.states[slug];
@@ -1977,6 +1978,9 @@ else
       badge.className = "cmp7-overall" + (i < 2 ? " lowest" : i >= 9 ? " high" : "");
       row.classList.toggle("best", i === 0);
       row.classList.toggle("pinned", pinned.includes(slug));
+      row.classList.toggle("selected", slug === selected);
+      if (slug === selected) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
       tbody.appendChild(row);
     });
     root.querySelector("[data-cmp-col]").textContent =
@@ -1985,6 +1989,7 @@ else
       const slug = t.dataset.cmpTile;
       t.setAttribute("fill", shade(burdenOf(res[slug]) / hi));
       t.classList.toggle("pinned", pinned.includes(slug));
+      t.classList.toggle("selected", slug === selected);
     });
     root.querySelector("[data-cmp-count]").textContent =
       pinned.length + (pinned.length === 1 ? " state pinned" : " states pinned");
@@ -2009,18 +2014,38 @@ else
   function toggle(slug) {
     const i = pinned.indexOf(slug);
     if (i >= 0) pinned.splice(i, 1);
-    else { if (pinned.length >= 3) pinned.shift(); pinned.push(slug); }
+    if (selected === slug) selected = null;
     render();
   }
+  /* Pressing a state on the map (or its row) selects that state's
+     line in the table: strong highlight, pinned to the tray, and
+     scrolled into view so the selection is visible on phones too,
+     where the table sits below the map. Unpin via the tray chips. */
+  function press(slug) {
+    selected = slug;
+    if (!pinned.includes(slug)) {
+      if (pinned.length >= 3) pinned.shift();
+      pinned.push(slug);
+    }
+    const box = root.querySelector("[data-cmp-search]");
+    if (box.value) {
+      box.value = "";
+      root.querySelectorAll("[data-cmp-row]").forEach(r => { r.style.display = ""; });
+    }
+    render();
+    const row = root.querySelector(`[data-cmp-row="${slug}"]`);
+    if (row) row.scrollIntoView({ block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   root.querySelectorAll("[data-cmp-tile]").forEach(t => {
-    t.addEventListener("click", () => toggle(t.dataset.cmpTile));
+    t.addEventListener("click", () => press(t.dataset.cmpTile));
     t.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(t.dataset.cmpTile); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); press(t.dataset.cmpTile); }
     });
   });
   root.querySelectorAll("[data-cmp-row]").forEach(row =>
     row.addEventListener("click", e => {
-      if (!e.target.closest("a")) toggle(row.dataset.cmpRow);
+      if (!e.target.closest("a")) press(row.dataset.cmpRow);
     }));
   root.querySelectorAll("[data-cmp-salary]").forEach(b =>
     b.addEventListener("click", () => {
@@ -2050,7 +2075,7 @@ else
     const q = search.value.trim().toLowerCase();
     const hit = slugs.find(s => TAX.states[s].name.toLowerCase().startsWith(q) ||
       TAX.states[s].abbr.toLowerCase() === q);
-    if (hit && !pinned.includes(hit)) toggle(hit);
+    if (hit) press(hit);
   });
   /* Map pan and zoom, as the poster promises. */
   const map = root.querySelector("[data-cmp-map]"), svg = map.querySelector("svg");
