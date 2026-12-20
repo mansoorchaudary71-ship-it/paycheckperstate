@@ -841,6 +841,14 @@ for root, _dirs, files in os.walk(dist):
                 failures.append(f"removed single-filer rail note still present in {name} in {root}")
 print("single-filer rail note removal gate done")
 
+# 7E comparing table gate: explorer above homepage FAQs, 12 tiles/rows.
+_home = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
+if 'id="compareStates"' not in _home or _home.index('id="compareStates"') > _home.index("Frequently asked questions"):
+    failures.append("7E comparing table missing or not above homepage FAQs")
+if _home.count("data-cmp-tile=") != 12 or _home.count("data-cmp-row=") != 12:
+    failures.append("7E comparing table must show exactly the 12 covered states")
+print("7E comparing table gate done")
+
 if failures:
     print("\nFAILURES:")
     for f in failures:

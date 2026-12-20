@@ -1936,3 +1936,65 @@ if (document.readyState === "loading")
   document.addEventListener("DOMContentLoaded", initSearch);
 else
   initSearch();
+
+/* 7E Focused Explorer (homepage): salary switch + pin up to 3 states. */
+(function () {
+  const root = document.getElementById("compareStates");
+  if (!root || typeof TAX === "undefined") return;
+  let salary = 75000;
+  const pinned = ["texas", "florida", "illinois"];
+  const netOf = slug => {
+    const st = TAX.states[slug];
+    return computePay(st, { gross: salary, status: "single", k401Pct: 0, other: 0,
+      children: 0, otherDeps: 0, step3: 0, step4a: 0, step4b: 0, step4c: 0,
+      periods: 26, localId: "none", localRate: 0,
+      payrollOn: new Set((st.payroll || []).map(i => i.id)),
+      bonus: 0, bonusMethod: "flat" }).net;
+  };
+  function render() {
+    const nets = {};
+    root.querySelectorAll("[data-cmp-row]").forEach(row => {
+      nets[row.dataset.cmpRow] = netOf(row.dataset.cmpRow);
+    });
+    const order = Object.keys(nets).sort((a, b) => nets[b] - nets[a]);
+    const tbody = root.querySelector("tbody");
+    order.forEach((slug, i) => {
+      const row = root.querySelector(`[data-cmp-row="${slug}"]`);
+      row.querySelector("[data-cmp-net]").textContent = money(nets[slug]);
+      const badge = row.querySelector("[data-cmp-badge]");
+      badge.textContent = i < 2 ? "LOWEST" : i < 5 ? "LOW" : i < 9 ? "MEDIUM" : "HIGH";
+      badge.className = "cmp7-badge" + (i < 5 ? "" : i < 9 ? " mid" : " high");
+      row.classList.toggle("pinned", pinned.includes(slug));
+      tbody.appendChild(row);
+    });
+    root.querySelectorAll("[data-cmp-tile]").forEach(t =>
+      t.setAttribute("aria-pressed", pinned.includes(t.dataset.cmpTile) ? "true" : "false"));
+    root.querySelector("[data-cmp-count]").textContent =
+      pinned.length + (pinned.length === 1 ? " state pinned" : " states pinned");
+    root.querySelector("[data-cmp-chips]").innerHTML = pinned.map(slug =>
+      `<span class="cmp7-chip">${TAX.states[slug].abbr} ${TAX.states[slug].name}</span>`).join(" ");
+    const vals = pinned.map(slug => nets[slug]);
+    root.querySelector("[data-cmp-diff]").textContent = vals.length > 1
+      ? money(Math.max(...vals) - Math.min(...vals)) + " / yr" : "Pin 2+ states";
+  }
+  function toggle(slug) {
+    const i = pinned.indexOf(slug);
+    if (i >= 0) pinned.splice(i, 1);
+    else { if (pinned.length >= 3) pinned.shift(); pinned.push(slug); }
+    render();
+  }
+  root.querySelectorAll("[data-cmp-tile]").forEach(t =>
+    t.addEventListener("click", () => toggle(t.dataset.cmpTile)));
+  root.querySelectorAll("[data-cmp-row]").forEach(row =>
+    row.addEventListener("click", e => {
+      if (!e.target.closest("a")) toggle(row.dataset.cmpRow);
+    }));
+  root.querySelectorAll("[data-cmp-salary]").forEach(b =>
+    b.addEventListener("click", () => {
+      salary = Number(b.dataset.cmpSalary);
+      root.querySelectorAll("[data-cmp-salary]").forEach(x =>
+        x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      render();
+    }));
+  render();
+})();
