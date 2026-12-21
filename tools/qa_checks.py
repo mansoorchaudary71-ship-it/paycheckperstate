@@ -112,12 +112,12 @@ for path in sorted(pages):
     meta = re.search(r'name="description" content="([^"]+)"', raw)
     if not meta or not (110 <= len(meta.group(1)) <= 170):
         failures.append(f"{rel} meta description length {len(meta.group(1)) if meta else 0}")
-    if '"dateModified": "2026-12-19"' not in raw:
+    if '"dateModified": "2026-12-21"' not in raw:
         failures.append(f"{rel} dateModified mismatch")
-    if "December 19, 2026" not in raw:
+    if "December 21, 2026" not in raw:
         failures.append(f"{rel} visible date missing")
 sitemap = open(os.path.join(dist, "sitemap.xml")).read()
-if sitemap.count("<lastmod>2026-12-19</lastmod>") != 33:
+if sitemap.count("<lastmod>2026-12-21</lastmod>") != 33:
     failures.append("sitemap lastmod count/date mismatch")
 if not os.path.exists(os.path.join(dist, "ads.txt")):
     failures.append("ads.txt missing")
@@ -713,7 +713,7 @@ print("premium motions gate done")
 # Hero gradient gate: green-to-white blending on all pages uniformly,
 # no panel edge on homepage or any inner page hero.
 for marker in (".hero,.page-hero{background:",
-               "linear-gradient(135deg,#111827 0%,#0b2027 50%,#134e4a 100%)",
+               "linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d9e6e3 58%,#b9cfcb 80%,#7fa8a2 100%)",
                ".hero-panel,.page-hero:before{background:transparent!important"):
     if marker not in css:
         failures.append(f"hero gradient CSS missing {marker}")
