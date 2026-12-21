@@ -290,7 +290,7 @@ print("typography gate done")
 color_block = css[css.rfind("Emerald light colour system"):]
 for marker in ("--canvas:#f8fafc", "--emerald:#134e4a",
                "--emerald-hover:#0b2027", "body{background:#f8fafc;color:#334155}",
-               "background:#134e4a!important;background-image:none!important;color:#ffffff!important",
+               "background:#0f766e!important;background-image:none!important;color:#ffffff!important",
                ".rail-nav a.on{background:#134e4a;color:#ffffff",
                ".calc .card:last-child{background:#eef4f3;color:#334155",
                "border:1px solid #b9cfcb", ".sum-tiles div:last-child{background:#d9e6e3}",

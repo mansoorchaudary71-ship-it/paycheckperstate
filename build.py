@@ -1378,16 +1378,16 @@ summary:after{color:#134e4a}
 .tool-mini i,.tool-card.dark .tool-mini i,.tool-card.guides .tool-mini i{background:#e2e8f0}
 .tool-mini i.on,.tool-card.dark .tool-mini i.on,
 .tool-card.guides .tool-mini i.on{background:#134e4a}
-/* Primary actions: Emerald Forest Green */
+/* Primary actions: noticeable teal (Contact us / Calculate) */
 a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),.hero .btn,.rail-cta,.tool-actions .dark,.contact,.hero-nav .contact{
- background:#134e4a!important;background-image:none!important;color:#ffffff!important;
- border:1px solid #134e4a!important;box-shadow:0 4px 16px rgba(19,78,74,.22)!important}
+ background:#0f766e!important;background-image:none!important;color:#ffffff!important;
+ border:1px solid #0f766e!important;box-shadow:0 6px 18px rgba(15,118,110,.32)!important}
 a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,.hero .btn:hover,.rail-cta:hover,
-.tool-actions .dark:hover,.contact:hover,.hero-nav .contact:hover{background:#0b2027!important;color:#ffffff!important;
- border-color:#0b2027;box-shadow:0 6px 20px rgba(11,32,39,.26)!important}
+.tool-actions .dark:hover,.contact:hover,.hero-nav .contact:hover{background:#115e59!important;color:#ffffff!important;
+ border-color:#115e59;box-shadow:0 8px 22px rgba(17,94,89,.36)!important}
 a.btn.btn:active,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):active,.hero .btn:active,.rail-cta:active,
 .contact:active,.hero-nav .contact:active{
- background:#0b2027!important;color:#ffffff!important}
+ background:#134e4a!important;color:#ffffff!important}
 /* Secondary actions: white, slate border */
 button:not(.btn):not(.search-btn):not(.search-close):not(.fan-arrow):not(.drop-btn),
 .calc .card:last-child .dl-row button[type="button"],
@@ -1593,16 +1593,16 @@ table{border-radius:12px}
 .segmented button:hover{border-color:#134e4a!important}
 .sr-select{position:absolute!important;width:1px!important;height:1px!important;
  opacity:0;pointer-events:none}
-/* AA: white on #134e4a is ~3.8:1; text-bearing primaries/links use
-   #0b2027 (~5.5:1). #134e4a remains the accent/bar/focus colour. */
+/* Primary buttons noticeable teal #0f766e, white text; links keep
+   charcoal teal. #134e4a remains the accent/bar/focus colour. */
 a{color:#0b2027}
 a.btn.btn,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow),
 .hero .btn,.rail-cta,.tool-actions .dark,.contact,
-.hero-nav .contact{background:#0b2027!important;border-color:#0b2027!important}
+.hero-nav .contact{background:#0f766e!important;border-color:#0f766e!important;color:#ffffff!important}
 a.btn.btn:hover,button.btn:not(.search-btn):not(.search-close):not(.fan-arrow):hover,
 .hero .btn:hover,.rail-cta:hover,.tool-actions .dark:hover,
-.contact:hover,.hero-nav .contact:hover{background:#0b2027!important;
- border-color:#0b2027!important}
+.contact:hover,.hero-nav .contact:hover{background:#115e59!important;
+ border-color:#115e59!important;color:#ffffff!important}
 .rail-nav a.on{background:#0b2027;border-color:#0b2027}
 @media(max-width:900px){.calc{grid-template-columns:1fr}
  .calc .card:last-child{position:static}}
