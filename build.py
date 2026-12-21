@@ -2041,6 +2041,18 @@ EXTRA_CSS += """
 @media(prefers-reduced-motion:reduce){.hero::before,.page-hero::after{filter:none}}
 """
 
+EXTRA_CSS += """
+/* Card 6 Gold Accent ATM card (2026-12-21, owner pick): charcoal bank
+   card with gold chip on the hero. Colour only; layout unchanged. */
+.ph-card{background:linear-gradient(135deg,#111827,#292524);color:#ffffff;
+ box-shadow:24px 32px 48px rgba(17,24,39,.38),inset 0 1px 0 rgba(212,175,55,.45)}
+.ph-card .ph-lab{color:#d4af37}
+.ph-chip{background:linear-gradient(135deg,#e8c96a,#d4af37);
+ box-shadow:inset 0 0 0 2px rgba(120,90,0,.35)}
+.ph-card .ph-num{color:#ffffff}
+.ph-card .ph-sub{color:#e7e5e4}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
