@@ -288,19 +288,19 @@ print("typography gate done")
 # Emerald light colour gate: off-white canvas, white cards, emerald
 # primary/active states, mint summary, slate text, coloured deductions.
 color_block = css[css.rfind("Emerald light colour system"):]
-for marker in ("--canvas:#f8fafc", "--emerald:#059669",
-               "--emerald-hover:#047857", "body{background:#f8fafc;color:#334155}",
-               "background:#059669!important;background-image:none!important;color:#ffffff!important",
-               ".rail-nav a.on{background:#059669;color:#ffffff",
-               ".calc .card:last-child{background:#ecfdf5;color:#334155",
-               "border:1px solid #a7f3d0", ".sum-tiles div:last-child{background:#d1fae5}",
+for marker in ("--canvas:#f8fafc", "--emerald:#134e4a",
+               "--emerald-hover:#0b2027", "body{background:#f8fafc;color:#334155}",
+               "background:#134e4a!important;background-image:none!important;color:#ffffff!important",
+               ".rail-nav a.on{background:#134e4a;color:#ffffff",
+               ".calc .card:last-child{background:#eef4f3;color:#334155",
+               "border:1px solid #b9cfcb", ".sum-tiles div:last-child{background:#d9e6e3}",
                "input,select,textarea{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a",
                "input::placeholder,textarea::placeholder{color:#94a3b8}",
                "footer{background:#ffffff;color:#475569",
                "table.summary-table tr.ded-fed td:first-child:before{background:#3b82f6}",
                "table.summary-table tr.ded-fica td:first-child:before{background:#d97706}",
                "table.summary-table tr.ded-state td:first-child:before{background:#6366f1}",
-               ".rail-bar i{background:#059669}"):
+               ".rail-bar i{background:#134e4a}"):
     if marker not in color_block:
         failures.append(f"emerald colour system missing {marker}")
 for slug, kinds in (("texas-paycheck-calculator", ("ded-fed", "ded-fica")),
@@ -354,11 +354,11 @@ print("responsive summary gate done")
 
 # Mint Porcelain gate: Guides-pill No.2 button style must stay applied.
 mint_block = css[css.rfind("Mint Porcelain buttons"):]
-for selector in ("background:#e7f6ec!important;color:#0b5a43!important",
-                 ".btn-arrow{background:#fff;color:#0b5a43",
-                 ".rail-nav a.on{background:#e7f6ec;color:#0b5a43",
-                 ".pill{background:#e7f6ec",
-                 ".fan-arrow,.arrow{background:#e7f6ec"):
+for selector in ("background:#eef4f3!important;color:#0e2f33!important",
+                 ".btn-arrow{background:#fff;color:#0e2f33",
+                 ".rail-nav a.on{background:#eef4f3;color:#0e2f33",
+                 ".pill{background:#eef4f3",
+                 ".fan-arrow,.arrow{background:#eef4f3"):
     if selector not in mint_block:
         failures.append(f"mint porcelain override missing {selector}")
 for weight in re.findall(r"font-weight:(\\d+)", mint_block):
@@ -368,11 +368,11 @@ print("mint porcelain gate done")
 
 # Dark pill gate: Midnight Petrol pill buttons sitewide, no arrow chip.
 pill_block = css[css.rfind("Dark pill buttons sitewide"):]
-for selector in ("background:#0a2e3a!important;color:#fff!important",
+for selector in ("background:#0b2027!important;color:#fff!important",
                  "border:1px solid rgba(255,255,255,.55);border-radius:999px",
                  ".btn-arrow{display:none!important}",
                  "background:#124354!important;color:#fff!important",
-                 ".rail-nav a.on{background:#0a2e3a;color:#fff"):
+                 ".rail-nav a.on{background:#0b2027;color:#fff"):
     if selector not in pill_block:
         failures.append(f"dark pill override missing {selector}")
 for path in sorted(pages):
@@ -384,8 +384,8 @@ print("dark pill gate done")
 # contrast fixes, sentence-case labels and solid header.
 pkg_block = css[css.rfind("Package A floor fixes"):]
 for selector in (".stub-back,.hero-card,.mini-stub,.calc .card:last-child{transform:none}",
-                 ".hero-field{color:#435e64",
-                 "color:#5d747a;letter-spacing:0;text-transform:none",
+                 ".hero-field{color:#0e2f33",
+                 "color:#134e4a;letter-spacing:0;text-transform:none",
                  "header{background:#fff;backdrop-filter:none}",
                  "outline:3px solid var(--focus-dark)"):
     if selector not in pkg_block:
@@ -463,10 +463,10 @@ print("table overlap gate done")
 # 24 state worked/scenario tables, overtime, no-tax-on-overtime).
 porcelain_block = css[css.rfind("Porcelain Ledger (uniform"):]
 for selector in ("table.summary-table,.calc .card:last-child table.summary-table{",
-                 "background:#fbfefc;color:#173b36",
+                 "background:#fbfefc;color:#111827",
                  "table.summary-table td.neg{color:#b0563f}",
                  "table.summary-table tbody tr.fin td",
-                 "background:#e7f6ec;color:#0b5a43;font-weight:550"):
+                 "background:#eef4f3;color:#0e2f33;font-weight:550"):
     if selector not in porcelain_block:
         failures.append(f"porcelain ledger override missing {selector}")
 summary_count = sum(open(p).read().count('class="summary-table"') for p in pages)
@@ -635,7 +635,7 @@ if home_raw.count('class="tool-chip"') != 6 or home_raw.count('class="tool-fig"'
 if home_raw.count('images.pexels.com/photos/') != 6:
     failures.append("tool photo card Pexels image count != 6")
 for marker in (".tool-photo:after{", "rgba(1,32,39,.72)",
-               ".tool-actions .dark{background:#0a2e3a"):
+               ".tool-actions .dark{background:#0b2027"):
     if marker not in css:
         failures.append(f"tool photo card style missing {marker}")
 credits_raw = open(os.path.join(dist, "photo-credits", "index.html")).read()
@@ -648,7 +648,7 @@ print("tool photo cards gate done")
 # Fintech rulebook gate (2026-12-19 audit rectification)
 for marker in ("grid-template-columns:11fr 9fr","max-width:72ch",
                "input,select,textarea,.search-head input{font-size:16px",
-               ".segmented button[aria-pressed=\"true\"]{background:#047857!important",
+               ".segmented button[aria-pressed=\"true\"]{background:#0b2027!important",
                ".trust-badge{",".affix{display:flex","border-radius:16px;padding:24px"):
     if marker not in css:
         failures.append(f"rulebook marker missing {marker}")
@@ -713,7 +713,7 @@ print("premium motions gate done")
 # Hero gradient gate: green-to-white blending on all pages uniformly,
 # no panel edge on homepage or any inner page hero.
 for marker in (".hero,.page-hero{background:",
-               "linear-gradient(102deg,#ffffff 0%,#f0fdf7 34%,#d1fae5 58%,#a7f3d0 80%,#6ee7b7 100%)",
+               "linear-gradient(135deg,#111827 0%,#0b2027 50%,#134e4a 100%)",
                ".hero-panel,.page-hero:before{background:transparent!important"):
     if marker not in css:
         failures.append(f"hero gradient CSS missing {marker}")
