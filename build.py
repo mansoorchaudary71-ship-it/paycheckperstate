@@ -2027,6 +2027,20 @@ body.page .page-hero .crumb span{color:#b9cfcb}
 @media(max-width:900px){.hero,.page-hero{background:linear-gradient(180deg,#111827 0%,#0b2027 55%,#134e4a 100%)}}
 """
 
+EXTRA_CSS += """
+/* Glow 1 Soft Halo (2026-12-21, owner pick): barely-noticeable premium
+   teal halo behind the calculator/result card on the Gradient 5 hero.
+   Glow only; no layout, colour or content change. */
+.hero,.page-hero{position:relative;overflow:hidden}
+.hero::before,.page-hero::after{content:"";position:absolute;width:640px;height:640px;
+ right:-120px;top:-220px;z-index:0;pointer-events:none;filter:blur(10px);
+ background:radial-gradient(circle,rgba(45,212,191,.28) 0%,rgba(20,184,166,.12) 38%,transparent 68%)}
+.hero-copy,.hero-nav,.page-hero .copy{position:relative;z-index:2}
+.hero-card,.mini-stub{box-shadow:0 24px 60px rgba(0,0,0,.28),0 0 0 1px rgba(153,246,228,.18),0 0 44px rgba(45,212,191,.22)}
+@media(max-width:900px){.hero::before,.page-hero::after{width:440px;height:440px;right:-140px;top:auto;bottom:-160px}}
+@media(prefers-reduced-motion:reduce){.hero::before,.page-hero::after{filter:none}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
