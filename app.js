@@ -1340,10 +1340,10 @@ function initUiStates() {
         return;
       }
       if (statusEl) {
-        statusEl.textContent = "Opening your email app. Press Send there to deliver the message; this website does not store it.";
+        statusEl.textContent = "Thank you. Opening your email app — press Send there to deliver the message; this website does not store it.";
         statusEl.className = "small action-msg success";
       }
-      showStatus("Opening your email app. Press Send there to finish.", "success", 6500);
+      showStatus("Thank you. Opening your email app — press Send there to finish.", "success", 6500);
     });
     contactForm.addEventListener("input", event => setFieldError(event.target, ""));
   }

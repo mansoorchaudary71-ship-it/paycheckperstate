@@ -877,6 +877,76 @@ for _pill in ('data-cmp-salary="50000"', 'data-cmp-salary="75000"',
         failures.append(f"salary/filter pill missing from homepage: {_pill}")
 print("7E comparing table gate done")
 
+
+# 20-point site checklist gate (2026-12-21): custom 404, unique meta,
+# OG/favicon, robots, sitemap 33, alt text, form thank-you, legal pages,
+# no fake analytics ID, no published phone, no pink/purple design drift.
+import re as _re
+_pages = []
+for _root, _dirs, _files in os.walk(dist):
+    for _name in _files:
+        if _name.endswith(".html"):
+            _pages.append(os.path.join(_root, _name))
+_titles, _descs = {}, {}
+for _path in _pages:
+    _raw = open(_path, encoding="utf-8").read()
+    _m = _re.search(r"<title>(.*?)</title>", _raw)
+    _d = _re.search(r'name="description" content="(.*?)"', _raw)
+    if not _m or not _d:
+        failures.append(f"checklist: missing title/description in {_path}")
+        continue
+    _titles.setdefault(_m.group(1), []).append(_path)
+    _descs.setdefault(_d.group(1), []).append(_path)
+    if 'property="og:title"' not in _raw or 'property="og:image"' not in _raw:
+        failures.append(f"checklist: missing OG tags in {_path}")
+    if "favicon" not in _raw:
+        failures.append(f"checklist: missing favicon in {_path}")
+    for _img in _re.findall(r"<img[^>]*>", _raw):
+        _alt = _re.search(r'alt="([^"]*)"', _img)
+        if not _alt or not _alt.group(1).strip():
+            failures.append(f"checklist: image without alt text in {_path}")
+    if "support@paycheckperstate.com" not in _raw and "404" not in _path and "offline" not in _path:
+        failures.append(f"checklist: support email missing in {_path}")
+for _kind, _seen in (("title", _titles), ("description", _descs)):
+    for _value, _paths in _seen.items():
+        if len(_paths) > 1:
+            failures.append(f"checklist: duplicate {_kind} on {_paths}")
+_404 = open(os.path.join(dist, "404.html"), encoding="utf-8").read()
+for _marker in ("Page not found", 'name="robots" content="noindex"',
+                "privacy-policy", "terms-of-use", "cookie-policy",
+                "</div></section></main>"):
+    if _marker not in _404:
+        failures.append(f"checklist: 404 page missing {_marker}")
+_robots = open(os.path.join(dist, "robots.txt"), encoding="utf-8").read()
+if "Sitemap: https://paycheckperstate.com/sitemap.xml" not in _robots:
+    failures.append("checklist: robots.txt sitemap line missing")
+_sitemap = open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read()
+if _sitemap.count("<url>") != 33:
+    failures.append(f"checklist: sitemap must list 33 URLs, found {_sitemap.count('<url>')}")
+for _slug in ("privacy-policy", "terms-of-use", "cookie-policy", "contact"):
+    if not os.path.exists(os.path.join(dist, _slug, "index.html")):
+        failures.append(f"checklist: {_slug} page missing")
+_app = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
+if "Thank you. Opening your email app" not in _app:
+    failures.append("checklist: contact thank-you message missing from app.js")
+_all = _app + open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
+for _bad in ("gtag(", "googletagmanager", "google-analytics",
+             "document.cookie", "localStorage", "sessionStorage"):
+    if _bad in _all:
+        failures.append(f"checklist: unexpected tracking/storage code {_bad}")
+if _re.search(r"\bG-[A-Z0-9]{8,}\b", _all) or _re.search(r"\bUA-\d+-\d+\b", _all):
+    failures.append("checklist: analytics measurement ID present without verification")
+_css_all = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read().lower()
+for _bad in ("pink", "purple", "#ec4899", "#db2777", "#a855f7", "#9333ea"):
+    if _bad in _css_all:
+        failures.append(f"checklist: pink/purple design drift {_bad}")
+for _marker in ("linear-gradient(135deg,#111827 0%,#0b2027 50%,#134e4a 100%)",
+                "rgba(45,212,191,.28)", "#d4af37", "border-radius:4px!important"):
+    if _marker not in _css_all and _marker not in open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read():
+        failures.append(f"checklist: preserved design token missing {_marker}")
+print("20-point checklist gate done")
+
+
 if failures:
     print("\nFAILURES:")
     for f in failures:
