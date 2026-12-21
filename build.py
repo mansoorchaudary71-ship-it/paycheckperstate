@@ -2053,6 +2053,13 @@ EXTRA_CSS += """
 .ph-card .ph-sub{color:#e7e5e4}
 """
 
+EXTRA_CSS += """
+/* Radius 1 Crisp Fintech (2026-12-21, owner pick): Calculate my pay
+   and Contact us buttons only, 4px corners. Colour/layout unchanged. */
+.hero-copy .btn,.rail-cta,.contact,.hero-nav .contact,.nav .contact{
+ border-radius:4px!important}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
