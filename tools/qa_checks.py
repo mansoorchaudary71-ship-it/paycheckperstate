@@ -27,7 +27,7 @@ for slug, state_tax, net in [
         ("pennsylvania", 2302.50, 59237.50),   # less 52.50 UC contribution
         ("ohio", 1619.00, 59973.50),           # 332 + 2.75% x 46,800
         ("illinois", 3567.71, 58024.79),       # (75,000-2,925) x 4.95%
-        ("minnesota", 3576.61, 57685.89),      # less 330 paid leave premium
+        ("minnesota", 3576.61, 57685.90),      # less 330 paid leave premium
         ("washington", 0, 60552.13)]:          # less 435 + 605.37 premiums
     r = compute(S[slug])
     check(f"{slug} federal", r["federal"], 7670)

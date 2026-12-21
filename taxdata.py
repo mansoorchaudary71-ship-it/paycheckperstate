@@ -301,7 +301,7 @@ STATES = [
         "meta": "New Mexico paycheck calculator 2026: six state brackets from 1.50% to 5.90% after the federal standard deduction, dependent deduction and exemption.",
         "sources": [
             ("New Mexico Legislature analysis, income tax brackets",
-             "https://www.nmlegis.gov/sessions/25 Regular/AgencyAnalysis/SB0140_333.pdf"),
+             "https://www.nmlegis.gov/sessions/25%20Regular/AgencyAnalysis/SB0140_333.pdf"),
             ("New Mexico Taxation and Revenue Department, dependent deduction",
              "https://www.tax.newmexico.gov/wp-content/uploads/2026/08/2020.01.24_NM-Income-Tax-changes-for-the-coming-filing-season.pdf"),
         ],

@@ -2068,12 +2068,26 @@ EXTRA_CSS += """
  transform:translate(-50%,0) scale(1)}
 .has-drop.open .drop-menu a{opacity:1;transform:none}
 .has-drop.open .drop-btn .caret{transform:rotate(225deg) translateY(-1px)}
-.nav,.hero-nav{position:relative;z-index:90}
+.nav,.hero-nav{position:relative;z-index:30}
 @media(max-width:700px){
  .drop-menu,.drop-menu.states-menu{position:fixed;left:12px;right:12px;top:84px;
-  min-width:0;transform:translateY(6px) scale(.96);z-index:120}
+  min-width:0;transform:translateY(6px) scale(.96);z-index:120;
+  max-height:calc(100dvh - 96px);overflow-y:auto}
  .has-drop:hover .drop-menu,.has-drop:focus-within .drop-menu,
  .has-drop.open .drop-menu{transform:translateY(0) scale(1)}}
+"""
+
+EXTRA_CSS += """
+/* Full QA fixes (2026-12-21): dropdown panel scroll cap, header tap
+   targets, 320px search clip, search input iOS zoom. */
+.drop-menu{max-height:calc(100dvh - 96px);overflow-y:auto}
+.search-overlay input{font-size:16px}
+@media(max-width:700px){
+ .drop-btn,.guides-link{min-width:44px;min-height:44px;padding:0 6px}
+ .search-btn{min-width:44px;min-height:44px}}
+@media(max-width:340px){
+ .guides-link{display:none}
+ .logo{font-size:12.5px}}
 """
 
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'

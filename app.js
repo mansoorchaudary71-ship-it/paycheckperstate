@@ -1132,7 +1132,7 @@ function severance() {
   document.getElementById("sevRows").innerHTML =
     "<tr><td>Severance weeks (" + years + " years x " + weeksPerYear + ")</td><td>" + weeks + " weeks</td></tr>" +
     "<tr><td>Gross severance pay</td><td>" + money(gross) + "</td></tr>" +
-    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
+    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (" + (gross > TAX.bonus_high_threshold ? "22%/37%" : "22%") + ")</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
     '<tr class="ded-fica"><td class="neg fica">Social Security (6.2%)</td><td class="neg fica">-' + money(ss) + "</td></tr>" +
     '<tr class="ded-fica"><td class="neg fica">Medicare (1.45%)</td><td class="neg fica">-' + money(med) + "</td></tr>" +
     '<tr class="ded-state"><td class="neg state">State withholding (your rate)</td><td class="neg state">-' + money(state) + "</td></tr>" +
@@ -1190,8 +1190,9 @@ function retropay() {
   const diff = newRate - oldRate;
   const totalHours = hours * periods;
   const gross = diff * totalHours;
-  const fed = Math.max(0, gross) * TAX.bonus_flat_rate;
-  const ss = Math.max(0, gross) * TAX.ss_rate;
+  const fed = Math.min(Math.max(0, gross), TAX.bonus_high_threshold) * TAX.bonus_flat_rate +
+    Math.max(0, gross - TAX.bonus_high_threshold) * TAX.bonus_high_rate;
+  const ss = Math.min(Math.max(0, gross), TAX.ss_wage_base) * TAX.ss_rate;
   const med = Math.max(0, gross) * TAX.medicare_rate;
   const net = gross - fed - ss - med;
   animateFigure(document.getElementById("retroTotal"), money(net),
@@ -1200,7 +1201,7 @@ function retropay() {
     "<tr><td>Rate increase per hour</td><td>" + money(diff) + "</td></tr>" +
     "<tr><td>Hours covered (" + hours + " x " + periods + " periods)</td><td>" + totalHours + " hours</td></tr>" +
     "<tr><td>Gross back pay owed</td><td>" + money(gross) + "</td></tr>" +
-    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (22%)</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
+    '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (" + (gross > TAX.bonus_high_threshold ? "22%/37%" : "22%") + ")</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
     '<tr class="ded-fica"><td class="neg fica">Social Security and Medicare (7.65%)</td><td class="neg fica">-' + money(ss + med) + "</td></tr>" +
     '<tr class="fin"><td>Estimated net retro pay</td><td>' + money(net) + "</td></tr>";
   currentSummary = { title: "Retro pay estimate 2026",
@@ -1582,7 +1583,7 @@ function fetchStatePage(url) {
 function captureCalcInputs() {
   const ids = ["gross", "hourly", "hpw", "freq", "status", "k401",
     "otherPretax", "children", "otherDeps", "step3", "step4a", "step4b",
-    "step4c", "bonus", "bonusMethod", "stateSel"];
+    "step4c", "bonus", "bonusMethod", "stateSel", "localSel", "localRate"];
   const saved = {};
   ids.forEach(id => {
     const el = document.getElementById(id);
@@ -1590,16 +1591,24 @@ function captureCalcInputs() {
   });
   saved.advOpen = [...document.querySelectorAll("details.adv")]
     .map(d => d.open);
+  saved.premiums = {};
+  document.querySelectorAll('input[type="checkbox"][id]').forEach(el => {
+    saved.premiums[el.id] = el.checked;
+  });
   return saved;
 }
 function restoreCalcInputs(saved, fromSlug) {
   Object.entries(saved).forEach(([id, value]) => {
-    if (id === "advOpen") return;
+    if (id === "advOpen" || id === "premiums") return;
     const el = document.getElementById(id);
     if (!el) return;
     if (el.tagName === "SELECT" &&
         ![...el.options].some(o => o.value === value)) return;
     el.value = value;
+  });
+  if (saved.premiums) Object.entries(saved.premiums).forEach(([id, on]) => {
+    const el = document.getElementById(id);
+    if (el && el.type === "checkbox") el.checked = on;
   });
   const stateSel = document.getElementById("stateSel");
   if (stateSel && saved.stateSel === undefined && fromSlug &&
@@ -2121,6 +2130,19 @@ else
     if (!e.target.closest(".has-drop")) closeAll(null);
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeAll(null);
+    if (e.key === "Escape") {
+      closeAll(null);
+      if (document.activeElement &&
+          document.activeElement.closest(".has-drop")) {
+        document.activeElement.blur();
+      }
+    }
   });
+  let scrollY0 = window.scrollY;
+  window.addEventListener("scroll", () => {
+    if (Math.abs(window.scrollY - scrollY0) > 80) {
+      closeAll(null);
+      scrollY0 = window.scrollY;
+    }
+  }, { passive: true });
 })();
