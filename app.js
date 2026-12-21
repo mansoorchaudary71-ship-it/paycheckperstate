@@ -2092,3 +2092,35 @@ else
   }, true);
   render();
 })();
+
+/* Header dropdowns: click/tap toggles States and Tools; hover still
+   works on desktop. One open at a time; outside click or Esc closes. */
+(function () {
+  const drops = document.querySelectorAll(".has-drop");
+  if (!drops.length) return;
+  const closeAll = except => drops.forEach(d => {
+    if (d !== except) {
+      d.classList.remove("open");
+      const b = d.querySelector(".drop-btn");
+      if (b) b.setAttribute("aria-expanded", "false");
+    }
+  });
+  drops.forEach(d => {
+    const btn = d.querySelector(".drop-btn");
+    if (!btn) return;
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const willOpen = !d.classList.contains("open");
+      closeAll(d);
+      d.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+      if (!willOpen) btn.blur();
+    });
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".has-drop")) closeAll(null);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeAll(null);
+  });
+})();

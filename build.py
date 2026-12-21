@@ -2060,6 +2060,22 @@ EXTRA_CSS += """
  border-radius:4px!important}
 """
 
+EXTRA_CSS += """
+/* Header dropdown fix (2026-12-21): click/tap toggle (.open) in
+   addition to hover/focus, so menus work on touch and trackpads.
+   Colours, glow, card and button radius unchanged. */
+.has-drop.open .drop-menu{opacity:1;visibility:visible;pointer-events:auto;
+ transform:translate(-50%,0) scale(1)}
+.has-drop.open .drop-menu a{opacity:1;transform:none}
+.has-drop.open .drop-btn .caret{transform:rotate(225deg) translateY(-1px)}
+.nav,.hero-nav{position:relative;z-index:90}
+@media(max-width:700px){
+ .drop-menu,.drop-menu.states-menu{position:fixed;left:12px;right:12px;top:84px;
+  min-width:0;transform:translateY(6px) scale(.96);z-index:120}
+ .has-drop:hover .drop-menu,.has-drop:focus-within .drop-menu,
+ .has-drop.open .drop-menu{transform:translateY(0) scale(1)}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
@@ -2088,11 +2104,11 @@ def header_links(prefix=''):
     caret = '<span class="caret" aria-hidden="true"></span>'
     return (
         f'<span class="nav-row"><span class="has-drop"><button type="button" class="drop-btn" '
-        f'aria-haspopup="true">States{caret}</button>'
+        f'aria-haspopup="true" aria-expanded="false">States{caret}</button>'
         f'<span class="drop-menu states-menu" role="menu" aria-label="State calculators">'
         f'{states}<a class="drop-all" href="{prefix}/paycheck-calculator/">All state calculators</a></span></span>'
         f'<span class="has-drop"><button type="button" class="drop-btn" '
-        f'aria-haspopup="true">Tools{caret}</button>'
+        f'aria-haspopup="true" aria-expanded="false">Tools{caret}</button>'
         f'<span class="drop-menu" role="menu" aria-label="Pay calculators">{tools}</span></span>'
         f'<a class="guides-link" href="{prefix}/blog/">Guides</a></span>')
 
