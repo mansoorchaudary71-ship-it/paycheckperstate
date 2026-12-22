@@ -2106,9 +2106,29 @@ EXTRA_CSS += """
  .logo{font-size:12.5px}}
 """
 
+
+EXTRA_CSS += """
+/* Typography standard (2026-12-22): Plus Jakarta Sans headings,
+   Inter body/UI, tabular numerals. Layout/colours/formulas unchanged. */
+:root{--font-display:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+ --font-body:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+body,label,.check,table,input,select,textarea,button,.btn{font-family:var(--font-body)}
+h1,h2,h3,h4,.hero h1,.page-hero h1,.calc h2,.card h3,.tool-card h3,
+.stub-back h3,.hero-card h3,.cmp7 h2,.modal h1,.modal h2,.modal h3{
+ font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif}
+h1,.hero h1,.page-hero h1{font-weight:700;letter-spacing:-0.025em;line-height:1.15}
+.hero h1{font-weight:800}
+h2,.cmp7 h2{font-weight:700;letter-spacing:-0.02em;line-height:1.25}
+h3,h4{font-weight:600;letter-spacing:-0.015em;line-height:1.3}
+table,th,td,input,select,.result,.result-figure,.rail-big,.rail-keep,
+.rail-rows b,.sum-tiles b,.hero-card .net,.stub-back .gross,.mini-stub .big,
+.stat b,.tool-fig,.tool-fig b,.summary-table td,.summary-table th,
+.cmp7-cost,.ph-bal,.ph-amt{font-variant-numeric:tabular-nums}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
- '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700'
+ '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
  '&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">')
 UPDATED_DATE = "December 21, 2026"
 UPDATED_DATE_ISO = "2026-12-21"

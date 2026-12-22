@@ -277,7 +277,7 @@ for marker in ('--font-display:"Plus Jakarta Sans",sans-serif',
         failures.append(f"typography system missing {marker}")
 if "Mona" in css:
     failures.append("legacy font still in stylesheet")
-font_href = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700"
+font_href = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600"
              "&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap")
 for path in sorted(pages):
     raw = open(path).read()
