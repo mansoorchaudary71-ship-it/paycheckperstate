@@ -2134,6 +2134,22 @@ EXTRA_CSS += """
 @media(max-width:560px){.hero-copy{padding-top:76px}}
 """
 
+EXTRA_CSS += """
+/* Hero words clear of the phone (2026-12-22, owner report): between
+   901px and 1320px the heading ran underneath the phone scene and the
+   end of "Calculator" was hidden. In that band only, the phone scene
+   scales down from its right edge and the heading eases down, so the
+   words always end before the phone starts. Wide desktop and mobile
+   (phone hidden) are unchanged. */
+@media(max-width:1320px) and (min-width:901px){
+ .phone-hero{transform:scale(.92);transform-origin:100% 50%}
+ .hero h1{font-size:min(66px,5vw)}}
+@media(max-width:1180px) and (min-width:901px){
+ .phone-hero{transform:scale(.85)}
+ .hero h1{font-size:4.9vw}
+ .hero-sub{max-width:420px}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
