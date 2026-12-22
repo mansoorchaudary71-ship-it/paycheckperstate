@@ -2150,6 +2150,43 @@ EXTRA_CSS += """
  .hero-sub{max-width:420px}}
 """
 
+EXTRA_CSS += """
+/* Download Excel/PDF buttons (2026-12-22, owner reference): large dark
+   premium rounded buttons in the Gradient 5 charcoal-teal, white text,
+   hand-drawn Excel/PDF mark on the left, generous padding, soft drop
+   shadow. Download buttons only; Copy summary and everything else
+   unchanged. */
+.dl-row{gap:12px}
+.dl-row button.dl-btn,.calc .card:last-child .dl-row button.dl-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;
+ flex:1 1 200px;min-height:64px;margin-top:0;padding:18px 28px;
+ border-radius:26px;
+ background:linear-gradient(135deg,#111827 0%,#0b2027 55%,#134e4a 135%)!important;
+ color:#ffffff!important;border:1px solid rgba(255,255,255,.14)!important;
+ box-shadow:0 14px 30px rgba(11,32,39,.22),
+  inset 0 1px 0 rgba(255,255,255,.16)!important;
+ font-size:16px;font-weight:550;letter-spacing:.01em;line-height:1.2;
+ text-transform:none;cursor:pointer;
+ transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.dl-row button.dl-btn:hover,
+.calc .card:last-child .dl-row button.dl-btn:hover{
+ background:linear-gradient(135deg,#16233a 0%,#0e2a33 55%,#155e57 135%)!important;
+ color:#ffffff!important;transform:translateY(-2px);
+ box-shadow:0 18px 36px rgba(11,32,39,.28),
+  inset 0 1px 0 rgba(255,255,255,.20)!important}
+.dl-row button.dl-btn:active{transform:translateY(0) scale(.99);
+ box-shadow:0 8px 20px rgba(11,32,39,.28)!important}
+.dl-row button.dl-btn:focus-visible{outline:3px solid #0f766e;
+ outline-offset:3px}
+.dl-row button.dl-btn:disabled{opacity:.78;cursor:wait;transform:none}
+.dl-row button.dl-btn .dl-icon{width:30px;height:30px;flex:none}
+@media(max-width:560px){
+ .dl-row button.dl-btn{flex:1 1 100%;min-height:62px;padding:17px 24px}}
+@media(prefers-reduced-motion:reduce){
+ .dl-row button.dl-btn{transition:none}
+ .dl-row button.dl-btn:hover{transform:none}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
@@ -2249,8 +2286,21 @@ def download_row():
     return ('<div class="state-note empty-state" id="emptyState" role="status" hidden></div>'
             '<div class="session-note" id="sessionState" role="status" hidden></div>'
             '<div class="dl-row">'
-            '<button type="button" data-action="excel" onclick="downloadExcel(this)">DOWNLOAD EXCEL</button>'
-            '<button type="button" data-action="pdf" onclick="downloadPDF(this)">DOWNLOAD PDF</button>'
+            '<button type="button" class="dl-btn dl-excel" data-action="excel" onclick="downloadExcel(this)">'
+            '<svg class="dl-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+            '<rect x="11" y="4" width="17" height="24" rx="2.5" fill="#e9f6ef"/>'
+            '<path d="M11 11h17M11 18h17M11 25h17M17 4v24M23 4v24" stroke="#9fd3b4" stroke-width="1.4"/>'
+            '<rect x="3" y="8" width="17" height="16" rx="3" fill="#16794c"/>'
+            '<path d="M8 12.5l7 7M15 12.5l-7 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>'
+            '<span>Download Excel</span></button>'
+            '<button type="button" class="dl-btn dl-pdf" data-action="pdf" onclick="downloadPDF(this)">'
+            '<svg class="dl-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+            '<path d="M9 3h10l6 6v18a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#ffffff"/>'
+            '<path d="M19 3l6 6h-6z" fill="#f3b8b0"/>'
+            '<rect x="4" y="16" width="24" height="9" rx="1.8" fill="#d92d20"/>'
+            '<text x="16" y="22.6" text-anchor="middle" font-family="Inter,sans-serif" '
+            'font-size="6.5" font-weight="700" fill="#ffffff">PDF</text></svg>'
+            '<span>Download PDF</span></button>'
             '<button type="button" data-action="copy" onclick="copySummary(this)">Copy summary</button></div>'
             '<p class="small action-msg" id="copyMsg" role="status" aria-live="polite"></p>')
 

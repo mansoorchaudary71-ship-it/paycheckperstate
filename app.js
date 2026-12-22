@@ -543,7 +543,7 @@ function runDownload(button, label, createFile) {
     showStatus("Nothing to download yet. Enter pay first.", "error");
     return;
   }
-  const original = button?.textContent;
+  const original = button?.innerHTML;
   if (button) { button.disabled = true; button.textContent = "Preparing..."; }
   setActionMessage("Preparing your " + label + " download...", "");
   setTimeout(() => {
@@ -555,7 +555,7 @@ function runDownload(button, label, createFile) {
       setActionMessage(label + " could not be created in this browser. Try Copy summary or reload the page.", "error");
       showStatus(label + " download failed. Try Copy summary.", "error", 7000);
     } finally {
-      if (button) { button.disabled = false; button.textContent = original; }
+      if (button) { button.disabled = false; button.innerHTML = original; }
     }
   }, 30);
 }
