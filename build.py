@@ -2129,9 +2129,9 @@ table,th,td,input,select,.result,.result-figure,.rail-big,.rail-keep,
 EXTRA_CSS += """
 /* Hero copy lift (2026-12-22, owner request): heading, sub-text and
    Calculate button move a little above together. Nothing else changes. */
-.hero-copy{padding-top:124px}
-@media(max-width:900px){.hero-copy{padding-top:100px}}
-@media(max-width:560px){.hero-copy{padding-top:88px}}
+.hero-copy{padding-top:112px}
+@media(max-width:900px){.hero-copy{padding-top:88px}}
+@media(max-width:560px){.hero-copy{padding-top:76px}}
 """
 
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
