@@ -2187,6 +2187,25 @@ EXTRA_CSS += """
  .dl-row button.dl-btn:hover{transform:none}}
 """
 
+EXTRA_CSS += """
+/* Footer background (2026-12-22, owner request): solid #273057 on
+   every page, with light footer text and link pills so everything
+   stays readable on the dark background. Footer only; layout,
+   typography and figures unchanged. */
+footer{background:#273057;color:#e8ecf7;border-top:1px solid #273057}
+.foot .logo,.foot .logo:hover{color:#ffffff}
+footer p,footer .small{color:#c9d2ea}
+footer p a{color:#ffffff!important}
+footer p a:hover{color:#dbe4ff!important}
+.foot-links a,.foot-states a{background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.22);color:#eef1fb}
+.foot-links a:hover,.foot-states a:hover,
+.foot-links a:focus-visible,.foot-states a:focus-visible{
+ background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);
+ color:#ffffff;box-shadow:0 4px 12px rgba(0,0,0,.18);
+ outline:3px solid rgba(255,255,255,.35)}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
