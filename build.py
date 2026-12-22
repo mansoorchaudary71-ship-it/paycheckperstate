@@ -2126,6 +2126,14 @@ table,th,td,input,select,.result,.result-figure,.rail-big,.rail-keep,
 .cmp7-cost,.ph-bal,.ph-amt{font-variant-numeric:tabular-nums}
 """
 
+EXTRA_CSS += """
+/* Hero copy lift (2026-12-22, owner request): heading, sub-text and
+   Calculate button move a little above together. Nothing else changes. */
+.hero-copy{padding-top:124px}
+@media(max-width:900px){.hero-copy{padding-top:100px}}
+@media(max-width:560px){.hero-copy{padding-top:88px}}
+"""
+
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
