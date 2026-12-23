@@ -1,7 +1,10 @@
 "use strict";
 /* Paycheck maths in the browser. Figures come from TAX, embedded by the
    build from the same data file the static examples use. Nothing typed
-   here is sent anywhere; downloads are built on this device. */
+   here is sent anywhere; downloads are built on this device. Google
+   Analytics loads only after the visitor accepts it in the consent
+   banner at the end of this file, and never receives calculator
+   inputs. */
 function bracket(taxable, brackets) {
   let tax = 0, prev = 0;
   for (const [top, rate] of brackets) {
@@ -1664,6 +1667,7 @@ async function loadStatePage(url, push, restoreScroll) {
     syncHeadFrom(doc);
     if (push) history.pushState({ stateSwap: true, scrollY: 0 }, "", url);
     stateSwapPath = new URL(url, window.location.href).pathname;
+    if (window.ppsTrackPageView) window.ppsTrackPageView(stateSwapPath);
     restoreCalcInputs(saved, fromSlug);
     initPageContent();
     const swapped = document.getElementById("main");
@@ -2145,4 +2149,87 @@ else
       scrollY0 = window.scrollY;
     }
   }, { passive: true });
+})();
+
+/* Cookie consent + Google Analytics (2026-12-23). GA4 loads only after
+   the visitor presses Accept; Reject, or no choice, means the script
+   is never requested and no analytics cookies are set. The choice is
+   kept in local storage (key pps-consent) so the banner does not
+   reappear; the footer Cookie settings button reopens it. Calculator
+   inputs are never sent to analytics. */
+(function () {
+  var GA_ID = "G-DS88BNDHPD";
+  var KEY = "pps-consent";
+  var banner = document.getElementById("consentBanner");
+  var gaLoaded = false;
+
+  function storedChoice() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function storeChoice(value) {
+    try { window.localStorage.setItem(KEY, value); } catch (e) { /* private mode */ }
+  }
+  function loadAnalytics() {
+    if (gaLoaded) return;
+    gaLoaded = true;
+    window["ga-disable-" + GA_ID] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "granted"
+    });
+    window.gtag("js", new Date());
+    window.gtag("config", GA_ID);
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(script);
+  }
+  function stopAnalytics() {
+    window["ga-disable-" + GA_ID] = true;
+    var names = document.cookie.split(";").map(function (part) {
+      return part.split("=")[0].trim();
+    }).filter(function (name) { return name.indexOf("_ga") === 0; });
+    names.forEach(function (name) {
+      document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+      document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=." + window.location.hostname;
+    });
+  }
+  function hideBanner() { if (banner) banner.hidden = true; }
+  function showBanner() { if (banner) banner.hidden = false; }
+
+  window.ppsTrackPageView = function (path) {
+    if (gaLoaded && window.gtag) {
+      window.gtag("event", "page_view", { page_path: path });
+    }
+  };
+
+  var accept = document.getElementById("consentAccept");
+  var reject = document.getElementById("consentReject");
+  if (accept) accept.addEventListener("click", function () {
+    storeChoice("accepted");
+    hideBanner();
+    loadAnalytics();
+  });
+  if (reject) reject.addEventListener("click", function () {
+    storeChoice("rejected");
+    hideBanner();
+    stopAnalytics();
+  });
+  document.querySelectorAll("[data-consent-open]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      showBanner();
+      var target = document.getElementById("consentAccept");
+      if (target) target.focus();
+    });
+  });
+
+  if (storedChoice() === "accepted") {
+    loadAnalytics();
+  } else if (storedChoice() !== "rejected") {
+    showBanner();
+  }
 })();

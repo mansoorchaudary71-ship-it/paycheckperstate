@@ -880,7 +880,8 @@ print("7E comparing table gate done")
 
 # 20-point site checklist gate (2026-12-21): custom 404, unique meta,
 # OG/favicon, robots, sitemap 33, alt text, form thank-you, legal pages,
-# no fake analytics ID, no published phone, no pink/purple design drift.
+# consented GA4 only (exact ID, banner-gated), no published phone,
+# no pink/purple design drift.
 import re as _re
 _pages = []
 for _root, _dirs, _files in os.walk(dist):
@@ -930,12 +931,57 @@ _app = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
 if "Thank you. Opening your email app" not in _app:
     failures.append("checklist: contact thank-you message missing from app.js")
 _all = _app + open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read()
-for _bad in ("gtag(", "googletagmanager", "google-analytics",
-             "document.cookie", "localStorage", "sessionStorage"):
+# GA4 gate (2026-12-23): exactly the verified measurement ID, loaded
+# only from app.js after consent-banner Accept; reject/no choice must
+# mean the script is never requested. No other tracking/storage.
+if _re.findall(r"\bG-[A-Z0-9]{8,}\b", _all) != ["G-DS88BNDHPD"]:
+    failures.append("checklist: GA measurement ID must be exactly G-DS88BNDHPD once in app.js")
+if _re.search(r"\bUA-\d+-\d+\b", _all):
+    failures.append("checklist: legacy UA analytics ID present")
+for _marker in ('var GA_ID = "G-DS88BNDHPD"',
+                '"https://www.googletagmanager.com/gtag/js?id=" + GA_ID',
+                'storedChoice() === "accepted"',
+                'storeChoice("accepted")', 'storeChoice("rejected")',
+                '"ga-disable-" + GA_ID', "pps-consent",
+                "consentAccept", "consentReject", "data-consent-open"):
+    if _marker not in _app:
+        failures.append(f"checklist: consent/GA gate marker missing from app.js: {_marker}")
+if _app.count("googletagmanager") != 1:
+    failures.append("checklist: googletagmanager must appear once (consent-gated loader)")
+for _bad in ("google-analytics", "sessionStorage"):
     if _bad in _all:
         failures.append(f"checklist: unexpected tracking/storage code {_bad}")
-if _re.search(r"\bG-[A-Z0-9]{8,}\b", _all) or _re.search(r"\bUA-\d+-\d+\b", _all):
-    failures.append("checklist: analytics measurement ID present without verification")
+for _m in _re.finditer(r"localStorage\.(\w+)\(([^,)]*)", _app):
+    if _m.group(2).strip() != "KEY":
+        failures.append(f"checklist: localStorage used for non-consent key: {_m.group(0)}")
+for _line in _app.splitlines():
+    if "document.cookie =" in _line and "expires=Thu, 01 Jan 1970" not in _line:
+        failures.append(f"checklist: document.cookie write that is not a _ga deletion: {_line.strip()}")
+for _path in _pages:
+    _raw = open(_path, encoding="utf-8").read()
+    if 'id="consentBanner"' not in _raw or 'id="consentAccept"' not in _raw \
+            or 'id="consentReject"' not in _raw:
+        failures.append(f"checklist: consent banner missing in {_path}")
+    if "googletagmanager" in _raw or "gtag(" in _raw:
+        failures.append(f"checklist: analytics code/ID in page markup (must load only via consent): {_path}")
+_cookie_raw = open(os.path.join(dist, "cookie-policy", "index.html"), encoding="utf-8").read()
+for _marker in ("G-DS88BNDHPD", "_ga", "_ga_DS88BNDHPD", "pps-consent",
+                "only after you press Accept", "data-consent-open"):
+    if _marker not in _cookie_raw:
+        failures.append(f"checklist: cookie policy missing {_marker}")
+_privacy_ga = open(os.path.join(dist, "privacy-policy", "index.html"), encoding="utf-8").read()
+for _marker in ("Google Analytics 4", "G-DS88BNDHPD", "consent banner",
+                "never receives salary"):
+    if _marker not in _privacy_ga:
+        failures.append(f"checklist: privacy policy missing {_marker}")
+_changelog_raw = open(os.path.join(dist, "changelog", "index.html"), encoding="utf-8").read()
+if "December 23, 2026" not in _changelog_raw or "Google Analytics 4 added behind a consent banner" not in _changelog_raw:
+    failures.append("checklist: changelog GA entry missing")
+for _stale in ("No analytics code is installed", "sets no tracking cookies",
+               "No Tracking Cookies"):
+    for _path in _pages:
+        if _stale in open(_path, encoding="utf-8").read():
+            failures.append(f"checklist: stale no-analytics claim {_stale!r} in {_path}")
 _css_all = open(os.path.join(dist, "assets", "style.css"), encoding="utf-8").read().lower()
 for _bad in ("pink", "purple", "#ec4899", "#db2777", "#a855f7", "#9333ea"):
     if _bad in _css_all:
