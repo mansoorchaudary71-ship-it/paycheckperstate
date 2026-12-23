@@ -2252,6 +2252,80 @@ EXTRA_CSS += """
  .consent-banner,.consent-actions button{transition:none!important}}
 """
 
+EXTRA_CSS += """
+/* Mobile calculator stacking (2026-12-23, owner screenshot): on the
+   owner's phone the calculator and results sat side by side squeezed
+   (wide ~980px viewport), and summary-table money wrapped mid-number
+   ("$75,000. / 00"). Stack calculator/results and the state switcher
+   up to 1100px, and never wrap money figures. Desktop unchanged. */
+@media(max-width:1100px){
+ .calc{grid-template-columns:1fr}
+ .calc .card:last-child{position:static}
+ .rail-tabs{flex-direction:column}
+ .rail-nav{width:100%;display:flex;overflow-x:auto;padding:12px;gap:6px;
+  scrollbar-width:thin}
+ .rail-head{display:none}
+ .rail-nav a{flex:none;white-space:nowrap;border-radius:999px;
+  padding:9px 15px}
+ .rail-nav a span{display:none}
+ .rail-nav a.on{border-radius:999px;margin-right:0}
+ .rail-body{padding:24px}}
+.calc table.summary-table td,.calc table.summary-table th{
+ white-space:nowrap;overflow-wrap:normal}
+.calc table.summary-table td:first-child{white-space:normal}
+@media(max-width:640px){
+ .calc table.summary-table{font-size:13px}
+ .calc table.summary-table th,.calc table.summary-table td{
+  padding:9px 6px}
+ .sum-tiles b{font-size:15px}}
+@media(max-width:380px){
+ .calc table.summary-table{font-size:12px}
+ .calc table.summary-table th,.calc table.summary-table td{
+  padding:8px 4px}
+ .sum-tiles b{font-size:13.5px}}
+"""
+
+EXTRA_CSS += """
+/* Refined tables sitewide (2026-12-23, owner video): spacing not lines,
+   1px light borders, dividers inset to start at the text. */
+table{border:1px solid #e3eae8;box-shadow:0 8px 24px rgba(1,45,52,.06);
+ border-radius:18px;margin:22px 0}
+th,td{padding:14px 16px;border-bottom:0;line-height:1.45}
+th{background:transparent;color:#5b6d60;font-size:11.5px;font-weight:600;
+ letter-spacing:.07em;text-transform:uppercase}
+tbody td,tbody th{background-image:linear-gradient(#e8efec,#e8efec);
+ background-repeat:no-repeat;background-size:100% 1px;
+ background-position:0 100%}
+tbody td:first-child,tbody th:first-child{
+ background-size:calc(100% - 16px) 1px;background-position:100% 100%}
+tbody td:last-child,tbody th:last-child{
+ background-size:calc(100% - 16px) 1px;background-position:0 100%}
+tbody tr:last-child td,tbody tr:last-child th{background-image:none}
+thead th{background-image:linear-gradient(#dfe8e4,#dfe8e4);
+ background-repeat:no-repeat;background-size:100% 1px;
+ background-position:0 100%}
+thead th:first-child{background-size:calc(100% - 16px) 1px;
+ background-position:100% 100%}
+thead th:last-child{background-size:calc(100% - 16px) 1px;
+ background-position:0 100%}
+tr.hl td{background-color:#f2f7f5}
+.calc .card:last-child table{border:1px solid rgba(255,255,255,.14);
+ background:rgba(255,255,255,.05)}
+.calc .card:last-child th{background:transparent;color:#9fc4ba}
+.calc .card:last-child tbody td,.calc .card:last-child thead th{
+ background-image:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.09))}
+.calc .card:last-child tr.hl td{background-color:rgba(255,255,255,.07)}
+.rail-rows div,.mini-stub .row{border-top:0;padding:11px 0;
+ background-image:linear-gradient(#e8efec,#e8efec);background-repeat:no-repeat;
+ background-size:100% 1px;background-position:0 100%}
+.rail-rows div:last-child,.mini-stub .row:last-child{background-image:none}
+@media(max-width:640px){th,td{padding:12px 10px}
+ tbody td:first-child,tbody th:first-child,thead th:first-child{
+  background-size:calc(100% - 10px) 1px}
+ tbody td:last-child,tbody th:last-child,thead th:last-child{
+  background-size:calc(100% - 10px) 1px}}
+"""
+
 CONSENT_BANNER = ('<div class="consent-banner" id="consentBanner" hidden '
  'role="region" aria-label="Cookie consent"><h2>Analytics cookies, '
  'only if you accept</h2><p>We would like to use Google Analytics to '
