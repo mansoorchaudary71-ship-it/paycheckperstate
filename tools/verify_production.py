@@ -83,19 +83,31 @@ report("every canonical is in sitemap", set(canonicals.values()) == set(locs))
 report("all canonical/sitemap URLs end with /",
        all(u.endswith("/") for u in locs) and all(u and u.endswith("/") for u in canonicals.values()))
 
-# 4. Privacy: no street address / phone / WhatsApp anywhere in built output.
+# 4. Privacy: no street address in built output. Phone/WhatsApp icon
+# buttons were added at the owner's explicit request on 2026-12-25, so
+# the approved number must appear exactly in the footer/contact buttons.
 leaks = []
 for path in pages:
     raw = open(path, encoding="utf-8").read()
-    for needle in ("Johar Town", "9290101", "wa.me", "H3,"):
+    for needle in ("Johar Town", "9290101", "H3,"):
         if needle in raw:
             leaks.append(f"{os.path.relpath(path, DIST)}:{needle}")
-report("no street address or phone in output", not leaks, str(leaks[:5]))
+report("no street address in output", not leaks, str(leaks[:5]))
+report("footer contact icons on homepage",
+       'href="mailto:support@paycheckperstate.com"' in home
+       and 'href="https://wa.me/923055728945"' in home
+       and 'href="tel:+923055728945"' in home
+       and 'class="contact-icons on-dark"' in home)
 report("operator attribution retained",
        "Muhammad Mansoor Haidar, Founder &amp; Lead Operator, Lahore, Pakistan" in home
        and "support@paycheckperstate.com" in home)
 contact = open(os.path.join(DIST, "contact", "index.html"), encoding="utf-8").read()
 report("contact form present", 'id="contactForm"' in contact and 'action="mailto:support@paycheckperstate.com"' in contact)
+report("contact page contact icons (light + footer dark)",
+       contact.count('href="https://wa.me/923055728945"') == 2
+       and contact.count('href="tel:+923055728945"') == 2
+       and 'class="contact-icons"' in contact
+       and 'class="contact-icons on-dark"' in contact)
 report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"')) and 'Slow connection' not in home and 'sticky-cta' not in home and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
 
 # 5. Hero preview = Texas, carousel starts with Texas.
