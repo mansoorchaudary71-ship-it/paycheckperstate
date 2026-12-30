@@ -1895,13 +1895,15 @@ function initSearch() {
       if (!suggestion) return;
       input.value = suggestion.dataset.searchSuggestion === "All states"
         ? "" : suggestion.dataset.searchSuggestion;
+      clearTimeout(searchTimer);
       render();
       input.focus();
     });
+    let searchTimer = null;
     input.addEventListener("input", () => {
       list.setAttribute("aria-busy", "true");
-      list.innerHTML = '<li class="search-loading" role="status">Searching...</li>';
-      requestAnimationFrame(render);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 120);
     });
     overlay.addEventListener("keydown", e => {
       if (e.key !== "Tab") return;
@@ -2024,6 +2026,8 @@ else
     if (box.value) {
       box.value = "";
       root.querySelectorAll("[data-cmp-row]").forEach(r => { r.style.display = ""; });
+      const empty = root.querySelector("[data-cmp-empty]");
+      if (empty) empty.hidden = true;
     }
     render();
     const row = root.querySelector(`[data-cmp-row="${slug}"]`);
@@ -2055,13 +2059,27 @@ else
       render();
     }));
   const search = root.querySelector("[data-cmp-search]");
+  const emptyRow = document.createElement("tr");
+  emptyRow.setAttribute("data-cmp-empty", "");
+  emptyRow.hidden = true;
+  emptyRow.innerHTML = '<td colspan="4" role="status">No covered state matches that search. Clear it to see all 12 states.</td>';
+  const firstRow = root.querySelector("[data-cmp-row]");
+  if (firstRow) firstRow.parentNode.appendChild(emptyRow);
+  let cmpTimer = null;
   search.addEventListener("input", () => {
-    const q = search.value.trim().toLowerCase();
-    root.querySelectorAll("[data-cmp-row]").forEach(row => {
-      const st = TAX.states[row.dataset.cmpRow];
-      row.style.display = !q || st.name.toLowerCase().includes(q) ||
-        st.abbr.toLowerCase() === q ? "" : "none";
-    });
+    clearTimeout(cmpTimer);
+    cmpTimer = setTimeout(() => {
+      const q = search.value.trim().toLowerCase();
+      let visible = 0;
+      root.querySelectorAll("[data-cmp-row]").forEach(row => {
+        const st = TAX.states[row.dataset.cmpRow];
+        const show = !q || st.name.toLowerCase().includes(q) ||
+          st.abbr.toLowerCase() === q;
+        row.style.display = show ? "" : "none";
+        if (show) visible++;
+      });
+      emptyRow.hidden = visible !== 0;
+    }, 120);
   });
   search.addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
