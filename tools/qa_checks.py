@@ -20,29 +20,29 @@ def check(label, actual, expected, tol=0.01):
         failures.append(label)
 
 
-# $75,000 single, biweekly. Federal: taxable 58,900 -> 1,240 + 5,100 + 1,330.
+# $75,000 single, biweekly. Federal 2027: taxable 58,400 -> 1,280 + 4,707 + 1,402.50.
 # FICA: 75,000 x 7.65% = 5,737.50.
 for slug, state_tax, net in [
-        ("texas", 0, 61592.50),
-        ("pennsylvania", 2302.50, 59237.50),   # less 52.50 UC contribution
-        ("ohio", 1619.00, 59973.50),           # 332 + 2.75% x 46,800
-        ("illinois", 3567.71, 58024.79),       # (75,000-2,925) x 4.95%
-        ("minnesota", 3576.61, 57685.90),      # less 330 paid leave premium
-        ("washington", 0, 60552.13)]:          # less 435 + 605.37 premiums
+        ("texas", 0, 61873.00),
+        ("pennsylvania", 2302.50, 59518.00),   # less 52.50 UC contribution
+        ("ohio", 1619.00, 60254.00),           # 332 + 2.75% x 46,800
+        ("illinois", 3562.76, 58310.24),       # (75,000-3,025) x 4.95%
+        ("minnesota", 3526.95, 58016.06),      # less 330 paid leave premium
+        ("washington", 0, 60801.70)]:          # less 435 + 636.30 premiums
     r = compute(S[slug])
-    check(f"{slug} federal", r["federal"], 7670)
+    check(f"{slug} federal", r["federal"], 7389.50)
     check(f"{slug} state tax", r["state"], state_tax)
     check(f"{slug} take-home", r["net"], net)
 
-# Married filing jointly, Texas $75,000: taxable 42,800 -> 2,480 + 2,160.
+# Married filing jointly, Texas $75,000: taxable 41,800 -> 2,560 + 1,944.
 r = compute(S["texas"], status="joint")
-check("joint federal", r["federal"], 4640)
-check("joint take-home", r["net"], 64622.50)
+check("joint federal", r["federal"], 4504)
+check("joint take-home", r["net"], 64758.50)
 
 # 6% 401(k) on $75,000 = $4,500. Federal saves 22% = $990. FICA unchanged.
 # Pennsylvania state tax unchanged; Michigan saves 4.25% of $4,500.
 r = compute(S["pennsylvania"], k401_pct=6)
-check("401k federal", r["federal"], 6680)
+check("401k federal", r["federal"], 6399.50)
 check("401k FICA", r["social"] + r["medicare"], 5737.50)
 check("401k PA state tax (still taxed)", r["state"], 2302.50)
 check("401k MI state tax", compute(S["michigan"], k401_pct=6)["state"], 2745.50)
@@ -62,11 +62,11 @@ check("Detroit city tax", compute(S["michigan"], local_id="detroit_res")["local"
 check("Columbus city tax", compute(S["ohio"], local_id="columbus")["local"], 1875.00)
 
 # Audit regressions D-04 D-05 D-06 D-10.
-check("MN 400k joint state tax", compute(S["minnesota"], gross=400000, status="joint")["state"], 27778.28)
-check("MN 400k joint 2 children state tax", compute(S["minnesota"], gross=400000, status="joint", children=2)["state"], 27026.53)
+check("MN 400k joint state tax", compute(S["minnesota"], gross=400000, status="joint")["state"], 27371.83)
+check("MN 400k joint 2 children state tax", compute(S["minnesota"], gross=400000, status="joint", children=2)["state"], 26591.71)
 check("Philadelphia taxes pre-tax", compute(S["pennsylvania"], k401_pct=10, other=6000, local_id="philly_res")["local"], 2801.25)
 check("Detroit exemption per person", compute(S["michigan"], status="joint", children=2, local_id="detroit_res")["local"], 1742.40)
-check("NM dependent deduction", compute(S["new-mexico"], status="joint", children=3)["state"], 1085.40)
+check("NM dependent deduction", compute(S["new-mexico"], status="joint", children=3)["state"], 1042.40)
 
 # Built-site checks.
 dist = os.path.join(ROOT, "dist")
@@ -112,12 +112,12 @@ for path in sorted(pages):
     meta = re.search(r'name="description" content="([^"]+)"', raw)
     if not meta or not (110 <= len(meta.group(1)) <= 170):
         failures.append(f"{rel} meta description length {len(meta.group(1)) if meta else 0}")
-    if '"dateModified": "2026-12-21"' not in raw:
+    if '"dateModified": "2027-01-01"' not in raw:
         failures.append(f"{rel} dateModified mismatch")
-    if "December 21, 2026" not in raw:
+    if "January 1, 2027" not in raw:
         failures.append(f"{rel} visible date missing")
 sitemap = open(os.path.join(dist, "sitemap.xml")).read()
-if sitemap.count("<lastmod>2026-12-21</lastmod>") != 33:
+if sitemap.count("<lastmod>2027-01-01</lastmod>") != 33:
     failures.append("sitemap lastmod count/date mismatch")
 if not os.path.exists(os.path.join(dist, "ads.txt")):
     failures.append("ads.txt missing")
@@ -653,7 +653,7 @@ for marker in ("grid-template-columns:11fr 9fr","max-width:72ch",
     if marker not in css:
         failures.append(f"rulebook marker missing {marker}")
 app_raw = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
-for marker in ("function initRulebook()","Updated for 2026 Federal & State Tax Brackets",
+for marker in ("function initRulebook()","Updated for 2027 Federal & State Tax Brackets",
                "How this is calculated","Advanced deductions"):
     if marker not in app_raw and marker not in open(os.path.join(ROOT,"build.py"),encoding="utf-8").read():
         failures.append(f"rulebook control missing {marker}")
@@ -666,8 +666,8 @@ print("fintech rulebook gate done")
 # old gross/net stub cards gone, motion + reduced-motion present.
 home_raw2 = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
 for marker in ('class="phone-hero"', 'class="ph-card"', 'class="ph-phone"',
-               "Salary deposited", "+$2,368.94", "$5,132.71",
-               "You keep 82.1% of gross pay"):
+               "Salary deposited", "+$2,379.73", "$5,156.08",
+               "You keep 82.5% of gross pay"):
     if marker not in home_raw2:
         failures.append(f"phone hero marker missing: {marker}")
 if 'class="stub-back"' in home_raw2 or 'class="hero-card"' in home_raw2:

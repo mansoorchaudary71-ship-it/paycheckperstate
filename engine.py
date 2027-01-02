@@ -22,7 +22,8 @@ def persons(status, deps):
 
 
 def wi_standard_deduction(income, status):
-    """Wisconsin sliding standard deduction, 2026 Form 1-ES schedules."""
+    """Wisconsin sliding standard deduction, 2026 Form 1-ES schedules.
+    No 2027 schedule had been published at the Jan 1, 2027 rollover."""
     if status == "joint":
         if income <= 29039:
             return 25840.0
@@ -58,8 +59,9 @@ def state_tax(state, gross, status="single", k401=0.0, other=0.0, deps=0):
             return 0.0
         return state["base_tax"] + (balance - state["threshold"]) * state["rate"]
     if kind == "mn":
-        # Minn. Stat. 290.0123 subd. 5; 2026 thresholds: MN DOR inflation
-        # amounts https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf
+        # Minn. Stat. 290.0123 subd. 5; phase-out thresholds below are the
+        # last verified (2026) amounts: 2027 indexed thresholds were not
+        # confirmed at an official source at the Jan 1, 2027 rollover.
         ded = state["ded"][status]
         reduction = 0.03 * max(0.0, min(wages, 337800) - 244400) + 0.10 * max(0.0, wages - 337800)
         ded -= min(reduction, 0.8 * ded)

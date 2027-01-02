@@ -62,7 +62,7 @@ for path in pages:
 home = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
 h1 = re.search(r"<h1>(.*?)</h1>", home, re.S).group(1)
 h1_text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", h1)).split())
-report("homepage H1 spacing", h1_text == "Paycheck Calculator by State (2026)", repr(h1_text))
+report("homepage H1 spacing", h1_text == "Paycheck Calculator by State (2027)", repr(h1_text))
 report("zero concatenated heading words", not bad_headings, str(bad_headings[:5]))
 
 # 3. Canonical / sitemap parity with trailing slashes.
@@ -111,10 +111,10 @@ report("contact page contact icons (light + footer dark)",
 report("complete UI states present", all(marker in home for marker in ('id="appStatus"','id="pageProgress"')) and 'Slow connection' not in home and 'sticky-cta' not in home and os.path.exists(os.path.join(DIST, 'sw.js')) and os.path.exists(os.path.join(DIST, 'offline.html')))
 
 # 5. Hero preview = Texas, carousel starts with Texas.
-report("phone hero is Texas $5,132.71 / 82.1%",
-       'class="phone-hero"' in home and "$5,132.71" in home
-       and "You keep 82.1% of gross pay" in home
-       and "Salary deposited" in home and "+$2,368.94" in home)
+report("phone hero is Texas $5,156.08 / 82.1%",
+       'class="phone-hero"' in home and "$5,156.08" in home
+       and "You keep 82.5% of gross pay" in home
+       and "Salary deposited" in home and "+$2,379.73" in home)
 first_tab = re.search(r'class="(photo-tab[^"]*)" href="([^"]+)"', home)
 report("carousel first/active card is Texas",
        bool(first_tab) and "featured" in first_tab.group(1)
@@ -140,19 +140,19 @@ report("phase-out fraction example $162,500 MAGI -> $7,700",
        nt_deduction(9000, 12500, 162500, 150000) == 7700)
 report("joint cap + threshold", nt_deduction(30000, 25000, 300000, 300000) == 25000)
 
-# 7. $75,000 single tax spot-checks (federal $7,670, FICA $5,737.50 for all).
+# 7. $75,000 single tax spot-checks (federal $7,389.50, FICA $5,737.50 for all).
 expected = {  # slug: (state tax, net)
-    "texas": (0.00, 61592.50),
-    "illinois": (3567.71, 58024.79),
-    "ohio": (1619.00, 59973.50),
-    "pennsylvania": (2302.50, 59237.50),
-    "minnesota": (3576.61, 57685.89),
-    "utah": (3103.45, 58489.05),
-    "washington": (0.00, 60552.13),
+    "texas": (0.00, 61873.00),
+    "illinois": (3562.76, 58310.24),
+    "ohio": (1619.00, 60254.00),
+    "pennsylvania": (2302.50, 59518.00),
+    "minnesota": (3526.95, 58016.06),
+    "utah": (3073.45, 58799.55),
+    "washington": (0.00, 60801.70),
 }
 for slug, (state_tax, net) in expected.items():
     r = compute(STATE_BY_SLUG[slug])
-    ok = (abs(r["federal"] - 7670) <= 0.01 and abs(r["social"] + r["medicare"] - 5737.50) <= 0.01
+    ok = (abs(r["federal"] - 7389.50) <= 0.01 and abs(r["social"] + r["medicare"] - 5737.50) <= 0.01
           and abs(r["state"] - state_tax) <= 0.01 and abs(r["net"] - net) <= 0.01)
     report(f"$75k single {slug}", ok,
            f"federal {r['federal']:,.2f} state {r['state']:,.2f} net {r['net']:,.2f}")

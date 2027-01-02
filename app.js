@@ -482,7 +482,7 @@ function calc() {
       : "";
   }
   currentSummary = {
-    title: st.name + " paycheck estimate 2026",
+    title: st.name + " paycheck estimate 2027",
     inputs: [["State", st.name], ["Annual gross salary", money(inp.gross)],
       ["Pay frequency (periods a year)", periods], ["Filing status", {single:"Single",joint:"Married filing jointly",head:"Head of household"}[inp.status] || inp.status],
       ["401(k) / 403(b) %", inp.k401Pct], ["Other pre-tax per year", money(inp.other)],
@@ -1099,7 +1099,7 @@ function ntcalc() {
     "<tr><td>Annual overtime gross pay</td><td>" + money(overtimeGross) + "</td></tr>" +
     "<tr><td>Social Security on overtime (6.2%, before wage-base limit)</td><td>" + money(socialSecurity) + "</td></tr>" +
     "<tr><td>Medicare on overtime (1.45%, before additional Medicare)</td><td>" + money(medicare) + "</td></tr>";
-  currentSummary = { title: "No tax on overtime deduction estimate 2026",
+  currentSummary = { title: "No tax on overtime deduction estimate 2027",
     inputs: [["Hourly rate", money(rate)], ["Overtime hours a week", otHours],
       ["Weeks with overtime", weeks], ["Filing status", joint ? "Married filing jointly" : (mfs ? "Married filing separately (not eligible)" : "Single / head of household")],
       ["Modified adjusted gross income", money(magi)]],
@@ -1140,7 +1140,7 @@ function severance() {
     '<tr class="ded-fica"><td class="neg fica">Medicare (1.45%)</td><td class="neg fica">-' + money(med) + "</td></tr>" +
     '<tr class="ded-state"><td class="neg state">State withholding (your rate)</td><td class="neg state">-' + money(state) + "</td></tr>" +
     '<tr class="fin"><td>Estimated net severance</td><td>' + money(net) + "</td></tr>";
-  currentSummary = { title: "Severance pay estimate 2026",
+  currentSummary = { title: "Severance pay estimate 2027",
     inputs: [["Annual salary", money(salary)], ["Years of service", years],
       ["Weeks per year of service", weeksPerYear], ["State withholding rate", (stateRate * 100) + "%"]],
     rows: [["Gross severance pay", gross, gross], ["Federal supplemental withholding", -fed, -fed],
@@ -1207,7 +1207,7 @@ function retropay() {
     '<tr class="ded-fed"><td class="neg fed">Federal supplemental withholding (" + (gross > TAX.bonus_high_threshold ? "22%/37%" : "22%") + ")</td><td class="neg fed">-' + money(fed) + "</td></tr>" +
     '<tr class="ded-fica"><td class="neg fica">Social Security and Medicare (7.65%)</td><td class="neg fica">-' + money(ss + med) + "</td></tr>" +
     '<tr class="fin"><td>Estimated net retro pay</td><td>' + money(net) + "</td></tr>";
-  currentSummary = { title: "Retro pay estimate 2026",
+  currentSummary = { title: "Retro pay estimate 2027",
     inputs: [["Old hourly rate", money(oldRate)], ["New hourly rate", money(newRate)],
       ["Hours per pay period", hours], ["Pay periods covered", periods]],
     rows: [["Gross back pay owed", gross, gross], ["Federal supplemental withholding", -fed, -fed],
@@ -1409,7 +1409,7 @@ function initRulebook() {
     const heading = firstCard && firstCard.querySelector("h2");
     if (heading && !firstCard.querySelector(".trust-badge")) {
       const badge = document.createElement("p"); badge.className = "trust-badge";
-      badge.textContent = "Updated for 2026 Federal & State Tax Brackets";
+      badge.textContent = "Updated for 2027 Federal & State Tax Brackets";
       heading.after(badge);
     }
     const cards = calcSection.querySelectorAll(":scope > .card");
